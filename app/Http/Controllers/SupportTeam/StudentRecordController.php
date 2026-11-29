@@ -41,6 +41,9 @@ class StudentRecordController extends Controller
             return redirect()->route('students.list', $my_classes->first()->id);
         }
         $d['my_classes'] = $my_classes;
+        $d['my_class'] = null;
+        $d['students'] = collect();
+        $d['sections'] = collect();
         return view('pages.support_team.students.list', $d);
     }
 
@@ -317,6 +320,7 @@ class StudentRecordController extends Controller
 
         $data['students'] = $this->student->findStudentsByClass($class_id);
         $data['sections'] = $this->my_class->getClassSections($class_id);
+        $data['my_classes'] = $this->my_class->all();
 
         return view('pages.support_team.students.list', $data);
     }

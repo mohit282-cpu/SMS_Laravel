@@ -2,9 +2,24 @@
 @section('page_title', 'Exam Pins')
 @section('content')
 
-    <div class="card">
-        <div class="card-header header-elements-inline">
-            <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">{{ __('Exam Pins Management') }}</h2>
+    <div class="card sms-card mb-4">
+        <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem;">{{ __('Exam Pins Management') }}</h2>
+                <p class="text-muted mb-0 font-size-sm">{{ __('Monitor unused exam access pins and student pin redemptions') }}</p>
+            </div>
+            <a href="{{ route('pins.create') }}" class="btn btn-primary btn-sm"><i class="icon-plus2 mr-1"></i>{{ __('Generate Pins') }}</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3 mb-md-0"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Valid Pins') }}</span><h3 class="font-weight-bold text-success mb-0">{{ $pin_count }}</h3></div></div></div>
+        <div class="col-md-6"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Used Pins') }}</span><h3 class="font-weight-bold text-primary mb-0">{{ $used_pins->count() }}</h3></div></div></div>
+    </div>
+
+    <div class="card sms-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title font-weight-bold mb-0">{{ __('Pins Directory') }}</h5>
             {!! Qs::getPanelOptions() !!}
         </div>
 

@@ -193,5 +193,70 @@ class UiShellAndNavigationTest extends TestCase
         $this->assertEquals('New Baneshwor', $record->tole);
         $this->assertEquals('Madan Bhandari Path', $record->street);
     }
+
+    public function test_student_list_and_sibling_directory_pages_render_upgraded_ui_and_valid_links()
+    {
+        $admin = $this->makeUser('super_admin');
+        $class = \App\Models\MyClass::firstOrFail();
+        $section = \App\Models\Section::where('my_class_id', $class->id)->firstOrFail();
+
+        $stUser = $this->makeUser('student');
+        $sr = \App\Models\StudentRecord::create([
+            'user_id' => $stUser->id,
+            'my_class_id' => $class->id,
+            'section_id' => $section->id,
+            'adm_no' => 'LIST-' . mt_rand(1000, 9999),
+            'session' => \App\Helpers\Qs::getCurrentSession(),
+            'year_admitted' => '2083',
+        ]);
+
+        $listResp = $this->actingAs($admin)->get(route('students.list', $class->id));
+        $listResp->assertStatus(200)
+            ->assertSee('sms-card', false)
+            ->assertSee('sms-stat-card', false)
+            ->assertSee('data-boundary="window"', false)
+            ->assertSee(route('students.edit', \App\Helpers\Qs::hash($sr->id)), false)
+            ->assertSee(route('marks.year_selector', \App\Helpers\Qs::hash($stUser->id)), false)
+            ->assertSee($stUser->name);
+
+        // Password reset banner shows generated temporary password cleanly
+        $resetResp = $this->actingAs($admin)->followingRedirects()
+            ->from(route('students.list', $class->id))
+            ->post(route('st.reset_pass', \App\Helpers\Qs::hash($stUser->id)));
+        $resetResp->assertStatus(200)->assertSee(__('Temporary Password'));
+
+        // /students redirects to the first class list cleanly when classes exist
+        $this->actingAs($admin)->followingRedirects()
+            ->get(route('students.index'))
+            ->assertStatus(200)
+            ->assertSee('sms-card', false);
+
+        $originalLockExam = \App\Helpers\Qs::getSetting('lock_exam');
+        \App\Models\Setting::updateOrCreate(['type' => 'lock_exam'], ['description' => 1]);
+        $pin = \App\Models\Pin::create([
+            'code' => '12345-67890-' . mt_rand(10000, 99999),
+            'used' => 0,
+            'times_used' => 0,
+        ]);
+
+        try {
+            foreach ([
+                route('students.graduated'),
+                route('students.show', \App\Helpers\Qs::hash($sr->id)),
+                route('students.edit', \App\Helpers\Qs::hash($sr->id)),
+                route('students.promotion'),
+                route('users.index'),
+                route('grades.index'),
+                route('pins.index'),
+            ] as $url) {
+                $resp = $this->actingAs($admin)->get($url);
+                $this->assertEquals(200, $resp->getStatusCode(), "Expected HTTP 200 for {$url}");
+                $resp->assertSee('sms-card', false);
+            }
+        } finally {
+            $pin->delete();
+            \App\Models\Setting::updateOrCreate(['type' => 'lock_exam'], ['description' => $originalLockExam ?? 0]);
+        }
+    }
 }
 

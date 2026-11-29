@@ -106,6 +106,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 6. Peak-End Rule: Smooth Auto-Dismiss for Success Flash Alerts (paused on hover/focus)
     document.querySelectorAll('.alert-success.alert-dismissible').forEach(function(alertEl) {
+        if (alertEl.querySelector('code.user-select-all')) {
+            return; // Keep password banners visible until manually closed
+        }
         var timer = null;
         var startDismissTimer = function() {
             timer = setTimeout(function() {
@@ -121,5 +124,15 @@ document.addEventListener('DOMContentLoaded', function() {
         alertEl.addEventListener('mouseenter', function() { clearTimeout(timer); });
         alertEl.addEventListener('mouseleave', startDismissTimer);
     });
+
+    // 7. Prevent DataTable / .table-responsive containers from clipping action dropdown menus
+    if (typeof $ !== 'undefined') {
+        $(document).on('show.bs.dropdown', '.table-responsive .dropdown, .dataTables_wrapper .dropdown', function() {
+            var $toggle = $(this).find('[data-toggle="dropdown"]');
+            if ($toggle.length && !$toggle.attr('data-boundary')) {
+                $toggle.attr('data-boundary', 'window');
+            }
+        });
+    }
 
 });

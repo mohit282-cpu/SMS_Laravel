@@ -792,6 +792,19 @@ a:hover {
   font-size: 0.82rem;
 }
 
+.dataTables_wrapper .dt-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.dataTables_wrapper .dt-buttons .btn {
+  border-radius: 8px !important;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.7rem;
+}
+
 .page-item.active .page-link {
   background-color: var(--sms-primary);
   border-color: var(--sms-primary);

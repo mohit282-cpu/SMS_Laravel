@@ -2,9 +2,19 @@
 @section('page_title', 'Manage Grades')
 @section('content')
 
-    <div class="card">
-        <div class="card-header header-elements-inline">
-            <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">{{ __('Manage Grades & GPA Evaluation') }}</h2>
+    <div class="card sms-card mb-4">
+        <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem;">{{ __('Grades & GPA Evaluation Rules') }}</h2>
+                <p class="text-muted mb-0 font-size-sm">{{ __('Configure letter grades, percentage thresholds, and institutional grading remarks') }}</p>
+            </div>
+            <span class="badge badge-primary px-3 py-2">{{ __('Total Rules') }}: {{ $grades->count() }}</span>
+        </div>
+    </div>
+
+    <div class="card sms-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title font-weight-bold mb-0">{{ __('Manage Grades & GPA Evaluation') }}</h5>
             {!! Qs::getPanelOptions() !!}
         </div>
 
@@ -33,7 +43,7 @@
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $gr->name }}</td>
-                                    <td>{{ $gr->class_type_id ? $class_types->where('id', $gr->class_type_id)->first()->name : ''}}</td>
+                                    <td>{{ $gr->class_type_id ? optional($class_types->where('id', $gr->class_type_id)->first())->name : __('All Levels') }}</td>
                                     <td>{{ $gr->mark_from.' - '.$gr->mark_to }}</td>
                                     <td>{{ $gr->remark }}</td>
                                     <td class="text-center">

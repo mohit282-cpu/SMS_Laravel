@@ -2,11 +2,35 @@
 @section('page_title', __('Manage Users'))
 @section('content')
 
-    <div class="card">
-        <div class="card-header header-elements-inline">
-            <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">
+    <div class="card sms-card mb-4">
+        <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+            <div class="d-flex align-items-center">
+                <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
+                    <i class="icon-users4 icon-2x" style="color: #FF5700;"></i>
+                </div>
+                <div>
+                    <h2 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem;">{{ __('System Users & Staff Directory') }}</h2>
+                    <p class="text-muted mb-0 font-size-sm">{{ __('Manage administrators, teachers, accountants, librarians, and parent accounts') }}</p>
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm mt-2 mt-md-0 font-weight-semibold" onclick="$('a[href=\'#new-user\']').tab('show');">
+                <i class="icon-user-plus mr-1"></i>{{ __('Create New User') }}
+            </button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Total Users') }}</span><h3 class="font-weight-bold mb-0">{{ $users->count() }}</h3></div></div></div>
+        <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Teachers') }}</span><h3 class="font-weight-bold text-primary mb-0">{{ $users->where('user_type', 'teacher')->count() }}</h3></div></div></div>
+        <div class="col-sm-6 col-xl-3 mb-3 mb-sm-0"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Parents') }}</span><h3 class="font-weight-bold text-info mb-0">{{ $users->where('user_type', 'parent')->count() }}</h3></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Admins & Support') }}</span><h3 class="font-weight-bold text-success mb-0">{{ $users->whereIn('user_type', ['super_admin', 'admin', 'accountant', 'librarian'])->count() }}</h3></div></div></div>
+    </div>
+
+    <div class="card sms-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title font-weight-bold mb-0">
                 <i class="icon-users4 mr-2" style="color: #FF5700;"></i>{{ __('Manage System Users') }}
-            </h2>
+            </h5>
             {!! Qs::getPanelOptions() !!}
         </div>
 

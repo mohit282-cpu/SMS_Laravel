@@ -2,9 +2,9 @@
 @section('page_title', 'Edit Student')
 @section('content')
 
-        <div class="card">
-            <div class="card-header bg-white header-elements-inline">
-                <h2 id="ajax-title" class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">{{ __('Edit Student Record') }} &bull; {{ $sr->user->name }}</h2>
+        <div class="card sms-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 id="ajax-title" class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">{{ __('Edit Student Record') }} &bull; {{ optional($sr->user)->name }}</h2>
 
                 {!! Qs::getPanelOptions() !!}
             </div>
@@ -142,7 +142,7 @@
                             <div class="form-group">
                                 <label for="section_id">Section: </label>
                                 <select name="section_id" required id="section_id" class="form-control select" data-placeholder="Select Section">
-                                    <option value="{{ $sr->section_id }}">{{ $sr->section->name }}</option>
+                                    <option value="{{ $sr->section_id }}">{{ optional($sr->section)->name }}</option>
                                 </select>
                             </div>
                         </div>
@@ -153,7 +153,7 @@
                                 <select data-placeholder="Choose..."  name="my_parent_id" id="my_parent_id" class="select-search form-control">
                                     <option  value=""></option>
                                     @foreach($parents as $p)
-                                        <option {{ (Qs::hash($sr->parent_id) == Qs::hash($p->id)) ? 'selected' : '' }} value="{{ Qs::hash($p->id) }}">{{ $p->name }}</option>
+                                        <option {{ ($sr->my_parent_id && Qs::hash($sr->my_parent_id) == Qs::hash($p->id)) ? 'selected' : '' }} value="{{ Qs::hash($p->id) }}">{{ $p->name }}</option>
                                     @endforeach
                                 </select>
                             </div>

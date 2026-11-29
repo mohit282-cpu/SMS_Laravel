@@ -30,6 +30,21 @@
                 <div class="alert alert-success border-0 alert-dismissible shadow-sm fade show" role="alert">
                     <i class="icon-checkmark-circle mr-2 text-success" style="font-size: 1.15rem;"></i>
                     <span class="font-weight-medium">{{ session('flash_success') }}</span>
+                    @if(session('temp_password'))
+                        <div class="mt-2 pt-2 border-top small">
+                            <strong>{{ __('Temporary Password') }}:</strong>
+                            <code class="px-2 py-1 bg-white text-dark rounded border font-weight-bold user-select-all">{{ session('temp_password') }}</code>
+                        </div>
+                    @endif
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @elseif(session('temp_password'))
+                <div class="alert alert-info border-0 alert-dismissible shadow-sm fade show" role="alert">
+                    <i class="icon-lock mr-2 text-info" style="font-size: 1.15rem;"></i>
+                    <strong>{{ __('Temporary Password') }}:</strong>
+                    <code class="px-2 py-1 bg-white text-dark rounded border font-weight-bold user-select-all">{{ session('temp_password') }}</code>
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
