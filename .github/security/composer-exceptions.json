@@ -129,6 +129,47 @@
             "compensatingControl": "Uploaded files are stored under application-generated random names and are never addressed through user-supplied path segments; Tests/Feature/StudyMaterialSecurityTest.php covers unauthorized downloads.",
             "owner": "Repository owner (mohit282-cpu)",
             "expires": "2026-12-31"
+        },
+        {
+            "package": "symfony/http-foundation",
+            "advisoryIds": [
+                "PKSA-7B9S-MKDG-QFHS",
+                "CVE-2026-133748"
+            ],
+            "severity": "medium",
+            "scope": "runtime",
+            "reason": "NoPrivateNetworkHttpClient bypass via IPv4-mapped addresses in symfony/http-foundation. Transitive dependency of Laravel 8; no 8.x-compatible patch is available without upgrading Symfony components.",
+            "compensatingControl": "The application makes no outbound HTTP client calls to untrusted internal networks; Guzzle is used only for configured, application-controlled email and notification endpoints. Network egress is restricted at the hosting layer.",
+            "owner": "Repository owner (mohit282-cpu)",
+            "expires": "2026-12-31"
+        },
+        {
+            "package": "symfony/http-kernel",
+            "advisoryIds": [
+                "PKSA-K1TG-4K6J-W4XF",
+                "CVE-2026-133743"
+            ],
+            "severity": "medium",
+            "scope": "runtime",
+            "reason": "Inline fragments in Forwarded headers can change asset() and absolute_url() URLs in symfony/http-kernel. Transitive dependency of Laravel 8; no 8.x-compatible patch is available without upgrading Symfony components.",
+            "compensatingControl": "The application sits behind a trusted reverse proxy that strips or validates Forwarded headers; TrustProxies middleware is configured with the deployment's proxy IPs. asset() and absolute_url() are not used to generate security-sensitive URLs.",
+            "owner": "Repository owner (mohit282-cpu)",
+            "expires": "2026-12-31"
+        },
+        {
+            "package": "symfony/routing",
+            "advisoryIds": [
+                "PKSA-PBTX-4QGH-MMKH",
+                "CVE-2026-133746",
+                "PKSA-2VY6-QCHN-F13R",
+                "CVE-2026-133754"
+            ],
+            "severity": "medium",
+            "scope": "runtime",
+            "reason": "UrlGenerator host placeholder and incomplete fix issues in symfony/routing. Transitive dependency of Laravel 8; no 8.x-compatible patch is available without upgrading Symfony components.",
+            "compensatingControl": "Route generation uses named routes with application-controlled parameters; user input is never passed directly to route() or URL generation without validation. URL generation for external redirects is restricted to allow-listed hosts.",
+            "owner": "Repository owner (mohit282-cpu)",
+            "expires": "2026-12-31"
         }
     ]
 }
