@@ -41,6 +41,7 @@ class LandingController extends Controller
             'director_title' => (string) ($allSettings->get('director_title') ?? ''),
             'principal_name' => (string) ($allSettings->get('principal_name') ?? ''),
             'principal_title' => (string) ($allSettings->get('principal_title') ?? ''),
+            'pamphlet_image' => (string) ($allSettings->get('pamphlet_image') ?? ''),
             'phone' => (string) ($allSettings->get('phone') ?: ''),
             'address' => (string) ($allSettings->get('address') ?: ''),
             'system_email' => (string) ($allSettings->get('system_email') ?: ''),

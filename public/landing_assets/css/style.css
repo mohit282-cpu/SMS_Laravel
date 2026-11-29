@@ -815,6 +815,10 @@ img, video {
     gap: 1.5rem;
 }
 
+.streams-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
 .stream-card {
     background-color: var(--surface-white);
     border-radius: var(--radius-lg);
@@ -1420,7 +1424,7 @@ input:checked + .slider-round:before {
 
 /* STRICT MOBILE RESPONSIVE ENGINE (< 768px) */
 @media (max-width: 1024px) {
-    .streams-grid { grid-template-columns: repeat(2, 1fr); }
+    .streams-grid, .streams-grid-3 { grid-template-columns: repeat(2, 1fr); }
     .facilities-grid, .events-grid { grid-template-columns: repeat(2, 1fr); }
     .footer-grid { grid-template-columns: repeat(2, 1fr); }
     .admin-grid-4 { grid-template-columns: repeat(2, 1fr); }
@@ -1507,7 +1511,7 @@ input:checked + .slider-round:before {
         line-height: 1.35;
     }
     .metrics-grid { grid-template-columns: repeat(2, 1fr); divide-x: none; }
-    .streams-grid, .facilities-grid, .events-grid, .leadership-grid { grid-template-columns: 1fr; }
+    .streams-grid, .streams-grid-3, .facilities-grid, .events-grid, .leadership-grid { grid-template-columns: 1fr; }
     .footer-grid { grid-template-columns: 1fr; }
     .notice-item-card { flex-direction: column; }
     .leader-header-block { flex-direction: column; text-align: center; }
