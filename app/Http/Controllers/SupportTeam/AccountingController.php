@@ -33,7 +33,7 @@ class AccountingController extends Controller
             ->orderBy('id', 'desc');
 
         if ($request->filled('fiscal_year_id')) {
-            $query->where('fiscal_year_id', $request->integer('fiscal_year_id'));
+            $query->where('fiscal_year_id', (int) $request->input('fiscal_year_id'));
         }
         if ($request->filled('entry_type')) {
             $query->where('entry_type', $request->query('entry_type'));

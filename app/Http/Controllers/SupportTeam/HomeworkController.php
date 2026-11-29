@@ -42,7 +42,7 @@ class HomeworkController extends Controller
         }
 
         if ($request->filled('class_id')) {
-            $query->where('my_class_id', $request->integer('class_id'));
+            $query->where('my_class_id', (int) $request->input('class_id'));
         }
         if ($request->filled('homework_type')) {
             $query->where('homework_type', $request->query('homework_type'));

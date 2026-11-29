@@ -168,10 +168,10 @@ class CertificateDocumentController extends Controller
         } else {
             $query = StudentRecord::with(['user.blood_group', 'my_class', 'section'])->where('grad', 0);
             if ($request->filled('my_class_id')) {
-                $query->where('my_class_id', $request->integer('my_class_id'));
+                $query->where('my_class_id', (int) $request->input('my_class_id'));
             }
             if ($request->filled('section_id')) {
-                $query->where('section_id', $request->integer('section_id'));
+                $query->where('section_id', (int) $request->input('section_id'));
             }
             $studentCards = $query->orderBy('adm_no')->take(60)->get();
         }
@@ -191,8 +191,8 @@ class CertificateDocumentController extends Controller
 
         $exams = Exam::orderBy('id', 'desc')->get();
         $classes = MyClass::orderBy('name')->get();
-        $selectedExam = $request->filled('exam_id') ? Exam::find($request->integer('exam_id')) : $exams->first();
-        $selectedClass = $request->filled('my_class_id') ? MyClass::find($request->integer('my_class_id')) : $classes->first();
+        $selectedExam = $request->filled('exam_id') ? Exam::find((int) $request->input('exam_id')) : $exams->first();
+        $selectedClass = $request->filled('my_class_id') ? MyClass::find((int) $request->input('my_class_id')) : $classes->first();
 
         $students = ($selectedClass)
             ? StudentRecord::with(['user', 'my_class', 'section'])

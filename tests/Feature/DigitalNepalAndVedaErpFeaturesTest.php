@@ -384,11 +384,15 @@ class DigitalNepalAndVedaErpFeaturesTest extends TestCase
         $this->actingAs($admin)->post(route('visitors.checkout', $visitor->id))->assertStatus(302)->assertSessionHasNoErrors();
         $this->assertNotNull($visitor->fresh()->check_out_time);
 
-        // Printable Certificate, ID Cards & Admit Cards + Wellness Log + Groups + EMIS + E-Learning Online Class/Forum
+        // Printable Certificate, ID Cards & Admit Cards + Filter Query Params (Laravel 8 compatibility) + Wellness + E-Learning + EMIS
+        $exam = Exam::first();
         $this->actingAs($admin)->get(route('certificates.print', $cert->id))->assertStatus(200);
-        $this->actingAs($admin)->get(route('documents.id_cards', ['mode' => 'student']))->assertStatus(200);
+        $this->actingAs($admin)->get(route('documents.id_cards', ['mode' => 'student', 'my_class_id' => $class->id, 'section_id' => $section->id]))->assertStatus(200);
         $this->actingAs($admin)->get(route('documents.id_cards', ['mode' => 'staff']))->assertStatus(200);
-        $this->actingAs($admin)->get(route('documents.admit_cards'))->assertStatus(200);
+        $this->actingAs($admin)->get(route('documents.admit_cards', ['exam_id' => $exam ? $exam->id : 1, 'my_class_id' => $class->id]))->assertStatus(200);
+        $this->actingAs($admin)->get(route('homework.index', ['class_id' => $class->id]))->assertStatus(200);
+        $this->actingAs($admin)->get(route('lesson_plans.index', ['class_id' => $class->id]))->assertStatus(200);
+        $this->actingAs($admin)->get(route('accounting.index', ['fiscal_year_id' => 1]))->assertStatus(200);
 
         $this->actingAs($admin)->post(route('wellness.logs.store'), [
             'student_record_id' => $sr->id,

@@ -35,7 +35,7 @@ class LessonPlanController extends Controller
         }
 
         if ($request->filled('class_id')) {
-            $query->where('my_class_id', $request->integer('class_id'));
+            $query->where('my_class_id', (int) $request->input('class_id'));
         }
         if ($request->filled('completion_status')) {
             $query->where('completion_status', $request->query('completion_status'));
