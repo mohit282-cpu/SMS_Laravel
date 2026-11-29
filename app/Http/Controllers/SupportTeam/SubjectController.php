@@ -62,6 +62,12 @@ class SubjectController extends Controller
 
     public function destroy($id)
     {
+        if (\App\Models\Mark::where('subject_id', $id)->exists()
+            || \App\Models\TimeTable::where('subject_id', $id)->exists()
+        ) {
+            return back()->with('flash_danger', __('Cannot delete subject with existing examination marks or timetable entries.'));
+        }
+
         $this->my_class->deleteSubject($id);
         return back()->with('flash_success', __('msg.del_ok'));
     }

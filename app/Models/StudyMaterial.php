@@ -71,23 +71,25 @@ class StudyMaterial extends Model
                 }
 
                 // 3. Class-wide materials (section_id IS NULL):
-                // Permitted if teacher teaches a section in that class or teaches the subject
-                $q->orWhere(function ($classQ) use ($assignedClassIds, $taughtSubjectIds) {
-                    $classQ->whereNull('section_id')
-                           ->where(function ($subQ) use ($assignedClassIds, $taughtSubjectIds) {
-                               if (!empty($assignedClassIds)) {
-                                   $subQ->whereIn('my_class_id', $assignedClassIds);
-                               }
-                               if (!empty($taughtSubjectIds)) {
-                                   $subQ->orWhereIn('subject_id', $taughtSubjectIds);
-                               }
-                           });
-                });
+                // Permitted ONLY if teacher teaches a section in that class or teaches the subject
+                if (!empty($assignedClassIds) || !empty($taughtSubjectIds)) {
+                    $q->orWhere(function ($classQ) use ($assignedClassIds, $taughtSubjectIds) {
+                        $classQ->whereNull('section_id')
+                               ->where(function ($subQ) use ($assignedClassIds, $taughtSubjectIds) {
+                                   if (!empty($assignedClassIds)) {
+                                       $subQ->whereIn('my_class_id', $assignedClassIds);
+                                   }
+                                   if (!empty($taughtSubjectIds)) {
+                                       $subQ->orWhereIn('subject_id', $taughtSubjectIds);
+                                   }
+                               });
+                    });
+                }
             });
         }
 
         if ($user->user_type === 'student') {
-            $studentRecord = StudentRecord::where('user_id', $user->id)->first();
+            $studentRecord = StudentRecord::where('user_id', $user->id)->where('grad', 0)->first();
             if (!$studentRecord) {
                 return $query->whereRaw('0 = 1');
             }

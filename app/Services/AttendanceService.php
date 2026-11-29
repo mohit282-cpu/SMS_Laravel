@@ -171,21 +171,22 @@ class AttendanceService
         $updated = 0;
 
         $studentIds = array_keys($studentsData);
-        $studentRecords = StudentRecord::whereIn('id', $studentIds)->get()->keyBy('id');
-        $existingAttendances = StudentAttendance::whereIn('student_record_id', $studentIds)
-            ->where('attendance_date', $adDate)
-            ->get()
-            ->keyBy('student_record_id');
+        $studentRecords = StudentRecord::whereIn('id', $studentIds)->where('grad', 0)->get()->keyBy('id');
 
         $teacherAssignedSectionIds = ($actor->user_type === 'teacher')
             ? Section::where('teacher_id', $actor->id)->pluck('id')->map(fn($id) => (int)$id)->all()
             : [];
 
         DB::transaction(function () use (
-            $studentsData, $studentRecords, $existingAttendances, $teacherAssignedSectionIds,
+            $studentsData, $studentRecords, $studentIds, $teacherAssignedSectionIds,
             $classId, $sectionId, $academicYearId, $session,
             $adDate, $bsDate, $actor, $ipAddress, &$created, &$updated
         ) {
+            $existingAttendances = StudentAttendance::whereIn('student_record_id', $studentIds)
+                ->where('attendance_date', $adDate)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('student_record_id');
             foreach ($studentsData as $studentId => $row) {
                 // Reject invalid status with validation exception; never silently convert
                 if (!isset($row['status']) || !in_array($row['status'], ['present', 'absent', 'late', 'leave', 'half_day'], true)) {
@@ -336,15 +337,16 @@ class AttendanceService
         $updated = 0;
 
         $userIds = array_keys($staffData);
-        $existingStaffAttendances = StaffAttendance::whereIn('user_id', $userIds)
-            ->where('attendance_date', $adDate)
-            ->get()
-            ->keyBy('user_id');
 
         DB::transaction(function () use (
-            $staffData, $existingStaffAttendances, $academicYearId, $session,
+            $staffData, $userIds, $academicYearId, $session,
             $adDate, $bsDate, $actor, $ipAddress, &$created, &$updated
         ) {
+            $existingStaffAttendances = StaffAttendance::whereIn('user_id', $userIds)
+                ->where('attendance_date', $adDate)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('user_id');
             foreach ($staffData as $userId => $row) {
                 if (!isset($row['status']) || !in_array($row['status'], ['present', 'absent', 'late', 'leave', 'half_day'], true)) {
                     throw \Illuminate\Validation\ValidationException::withMessages([
@@ -384,7 +386,7 @@ class AttendanceService
                         $updated++;
                     }
                 } else {
-                    $staffUser = User::findOrFail($userId);
+                    $staffUser = User::where('id', $userId)->whereIn('user_type', \App\Helpers\Qs::getStaff())->firstOrFail();
                     $staffRecord = $staffUser->staff_record ? $staffUser->staff_record->first() : null;
 
                     $record = StaffAttendance::create([

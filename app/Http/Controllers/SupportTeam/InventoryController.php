@@ -74,7 +74,7 @@ class InventoryController extends Controller
         $validated = $request->validate([
             'inventory_item_id' => 'required|exists:inventory_items,id',
             'transaction_type' => 'required|in:purchase,issue,return,adjustment',
-            'quantity' => 'required|integer|min:1|max:100000',
+            'quantity' => 'required|integer|not_in:0|min:-100000|max:100000',
             'unit_cost' => 'nullable|numeric|min:0|max:9999999',
             'vendor_or_recipient' => 'nullable|string|max:150',
             'transaction_date_ad' => 'nullable|date',
@@ -90,15 +90,29 @@ class InventoryController extends Controller
             $qty = (int) $validated['quantity'];
 
             if ($validated['transaction_type'] === 'issue') {
-                if ($item->current_stock < $qty) {
+                $absQty = abs($qty);
+                if ($item->current_stock < $absQty) {
                     abort(422, __('Insufficient stock to issue :qty unit(s). Available: :avail', [
-                        'qty' => $qty,
+                        'qty' => $absQty,
                         'avail' => $item->current_stock,
                     ]));
                 }
-                $item->decrement('current_stock', $qty);
+                $item->decrement('current_stock', $absQty);
+                $qty = $absQty;
+            } elseif ($validated['transaction_type'] === 'adjustment') {
+                if ($qty < 0) {
+                    $absQty = abs($qty);
+                    if ($item->current_stock < $absQty) {
+                        abort(422, __('Adjustment exceeds available stock (:avail).', ['avail' => $item->current_stock]));
+                    }
+                    $item->decrement('current_stock', $absQty);
+                } else {
+                    $item->increment('current_stock', $qty);
+                }
             } else {
-                $item->increment('current_stock', $qty);
+                $absQty = abs($qty);
+                $item->increment('current_stock', $absQty);
+                $qty = $absQty;
             }
 
             InventoryTransaction::create([

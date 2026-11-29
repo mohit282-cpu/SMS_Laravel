@@ -36,6 +36,12 @@
                             <code class="px-2 py-1 bg-white text-dark rounded border font-weight-bold user-select-all">{{ session('temp_password') }}</code>
                         </div>
                     @endif
+                    @if(session('parent_activation_url'))
+                        <div class="mt-2 pt-2 border-top small">
+                            <strong>{{ __('Parent Activation Link') }}:</strong>
+                            <code class="px-2 py-1 bg-white text-dark rounded border font-weight-bold user-select-all">{{ session('parent_activation_url') }}</code>
+                        </div>
+                    @endif
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>

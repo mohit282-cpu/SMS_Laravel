@@ -20,6 +20,7 @@ class UserTypesTableSeeder extends Seeder
             ['title' => 'parent', 'name' => 'Parent', 'level' => 4],
             ['title' => 'accountant', 'name' => 'Accountant', 'level' => 5],
             ['title' => 'librarian', 'name' => 'Librarian', 'level' => 6],
+            ['title' => 'student', 'name' => 'Student', 'level' => 7],
         ];
 
         foreach ($data as $d) {

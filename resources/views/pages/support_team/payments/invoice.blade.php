@@ -44,8 +44,12 @@
                             {{--Amount Paid--}}
                             <td id="amt_paid-{{ Qs::hash($uc->id) }}" data-amount="{{ $uc->amt_paid ?: 0 }}" class="text-blue font-weight-bold">{{ $uc->amt_paid ?: '0.00' }}</td>
 
+                            @php
+                                $effectiveTotal = max(0, round((float) $uc->payment->amount - (float) ($uc->discount_amt ?? 0), 2));
+                                $displayBal = $uc->balance !== null ? (float) $uc->balance : $effectiveTotal;
+                            @endphp
                             {{--Balance--}}
-                            <td id="bal-{{ Qs::hash($uc->id) }}" class="text-danger font-weight-bold">{{ $uc->balance ?: $uc->payment->amount }}</td>
+                            <td id="bal-{{ Qs::hash($uc->id) }}" class="text-danger font-weight-bold">{{ number_format($displayBal, 2, '.', '') }}</td>
 
                             {{--Pay Now Form--}}
                             <td>
@@ -53,7 +57,7 @@
                                     @csrf
                              <div class="row">
                                  <div class="col-md-7">
-                                     <input min="1" max="{{ $uc->balance ?: $uc->payment->amount }}" id="val-{{ Qs::hash($uc->id) }}" class="form-control" required placeholder="Pay Now" title="Pay Now" name="amt_paid" type="number">
+                                     <input min="0.01" step="0.01" max="{{ $displayBal }}" id="val-{{ Qs::hash($uc->id) }}" class="form-control" required placeholder="Pay Now" title="Pay Now" name="amt_paid" type="number">
                                  </div>
                                  <div class="col-md-5">
                                      <button data-text="Pay" class="btn btn-danger" type="submit">Pay <i class="icon-paperplane ml-2"></i></button>
@@ -82,7 +86,7 @@
                                             {{--Receipt--}}
                                                 <a target="_blank" href="{{ route('payments.receipts', Qs::hash($uc->id)) }}" class="dropdown-item"><i class="icon-printer"></i> Print Receipt</a>
                                             {{--PDF Receipt--}}
-                            {{--                    <a  href="{{ route('payments.pdf_receipts', Qs::hash($uc->id)) }}" class="dropdown-item download-receipt"><i class="icon-download"></i> Download Receipt</a>--}}
+                                                <a href="{{ route('payments.pdf_receipts', Qs::hash($uc->id)) }}" class="dropdown-item download-receipt"><i class="icon-download"></i> Download Receipt</a>
 
                                         </div>
                                     </div>
@@ -138,7 +142,7 @@
                                             <a target="_blank" href="{{ route('payments.receipts', Qs::hash($cl->id)) }}" class="dropdown-item"><i class="icon-printer"></i> Print Receipt</a>
 
                                             {{--PDF Receipt--}}
-                                            {{--                    <a  href="{{ route('payments.pdf_receipts', Qs::hash($uc->id)) }}" class="dropdown-item download-receipt"><i class="icon-download"></i> Download Receipt</a>--}}
+                                            <a href="{{ route('payments.pdf_receipts', Qs::hash($cl->id)) }}" class="dropdown-item download-receipt"><i class="icon-download"></i> Download Receipt</a>
 
                                         </div>
                                     </div>

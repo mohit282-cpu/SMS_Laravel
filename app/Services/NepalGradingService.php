@@ -52,7 +52,7 @@ class NepalGradingService
         $p = max(0, min(100, (float)$percentage));
 
         foreach (self::STANDARD_SCALE as $item) {
-            if ($p >= $item['min'] && $p <= $item['max']) {
+            if ($p >= $item['min']) {
                 return [
                     'grade' => $item['grade'],
                     'gpa' => $item['gpa'],
@@ -86,7 +86,7 @@ class NepalGradingService
         if ($gpa >= 2.4) return 'B';
         if ($gpa >= 2.0) return 'C+';
         if ($gpa >= 1.6) return 'C';
-        if ($gpa >= 1.2) return 'D';
+        if ($gpa >= 1.6) return 'D';
         return 'NG';
     }
 

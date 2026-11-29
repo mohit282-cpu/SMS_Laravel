@@ -87,10 +87,10 @@
     <tr style="background-color: #f2f2f2; font-weight: bold;">
         <td colspan="4" style="text-align: right; padding-right: 10px;">{{ __('GRADE POINT AVERAGE (GPA)') }}:</td>
         <td colspan="2" style="text-align: center; font-size: 16px; color: #1b0c80;">
-            {{ $exr->gpa ? number_format($exr->gpa, 2) : ($totalCredits > 0 ? number_format(round($totalWeightedGpa / $totalCredits, 2), 2) : '-') }}
+            {{ $exr->gpa !== null ? number_format($exr->gpa, 2) : ($totalCredits > 0 ? number_format(round($totalWeightedGpa / $totalCredits, 2), 2) : '-') }}
         </td>
         <td colspan="2" style="text-align: center; font-size: 16px; color: {{ ($exr->result_status === 'FAIL') ? '#d9534f' : '#28a745' }};">
-            {{ $exr->grade ?: '-' }} ({{ $exr->result_status ?: 'PASS' }})
+            {{ $exr->grade ?: '-' }} ({{ $exr->result_status ?: '-' }})
         </td>
     </tr>
     </tbody>

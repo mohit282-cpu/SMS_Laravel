@@ -97,7 +97,7 @@ class PaymentController extends Controller
             }
         }
 
-        $d['sr'] = $sr = $this->student->findByUserId($st_id)->first();
+        $d['sr'] = $sr = \App\Models\StudentRecord::with(['user', 'my_class', 'section'])->where('user_id', $st_id)->first();
         if(!$sr) {
             return Qs::goWithDanger('payments.manage');
         }
@@ -128,7 +128,7 @@ class PaymentController extends Controller
             return $dataOrResponse;
         }
 
-        $pdf_name = 'Receipt_' . $dataOrResponse['pr']->ref_no;
+        $pdf_name = 'Receipt_' . $dataOrResponse['pr']->ref_no . '.pdf';
 
         return PDF::loadView('pages.support_team.payments.receipt', $dataOrResponse)->download($pdf_name);
     }
@@ -166,7 +166,7 @@ class PaymentController extends Controller
         $d['pr'] = $pr;
         $d['receipts'] = $pr->receipt;
         $d['payment'] = $pr->payment;
-        $d['sr'] = $this->student->findByUserId($pr->student_id)->first();
+        $d['sr'] = \App\Models\StudentRecord::with(['user', 'my_class', 'section'])->where('user_id', $pr->student_id)->first();
         $d['s'] = Setting::all()->flatMap(function($s){
             return [$s->type => $s->description];
         });
@@ -280,8 +280,15 @@ class PaymentController extends Controller
                 }
             }
 
+            $releaseIdemKey = function () use ($idemId) {
+                if ($idemId) {
+                    \Illuminate\Support\Facades\DB::table('payment_idempotency_keys')->where('id', $idemId)->delete();
+                }
+            };
+
             $pr = \App\Models\PaymentRecord::where('id', $pr_id)->lockForUpdate()->first();
             if(!$pr) {
+                $releaseIdemKey();
                 return response()->json(['msg' => __('msg.rnf')], 404);
             }
 
@@ -298,11 +305,13 @@ class PaymentController extends Controller
             }
 
             if ($pr->paid) {
+                $releaseIdemKey();
                 return response()->json(['msg' => __('This invoice has already been fully paid.')], 422);
             }
 
             $payment = \App\Models\Payment::where('id', $pr->payment_id)->lockForUpdate()->first();
             if(!$payment) {
+                $releaseIdemKey();
                 return response()->json(['msg' => __('msg.rnf')], 404);
             }
 
@@ -315,11 +324,13 @@ class PaymentController extends Controller
                 if (!$pr->paid) {
                     $this->pay->updateRecord($pr_id, ['paid' => 1, 'balance' => 0.00]);
                 }
+                $releaseIdemKey();
                 return response()->json(['msg' => __('This invoice has already been fully paid.')], 422);
             }
 
             // Strict server-side rejection of overpayments
             if ($payAmt > $outstanding) {
+                $releaseIdemKey();
                 return response()->json([
                     'msg' => __('Payment amount exceeds the outstanding balance of :amount', ['amount' => $outstanding])
                 ], 422);
@@ -356,6 +367,25 @@ class PaymentController extends Controller
                 'msg' => __('msg.update_ok'),
                 'duplicate' => true,
             ];
+
+            // Record student tuition collection in Accounting Day Book
+            if (class_exists(\App\Models\FinanceLedger::class)) {
+                $todayAd = now()->toDateString();
+                \App\Models\FinanceLedger::create([
+                    'fiscal_year_id' => optional(\App\Models\FiscalYear::current())->id,
+                    'entry_date_ad' => $todayAd,
+                    'entry_date_bs' => \App\Helpers\NepaliHelper::adToBs($todayAd),
+                    'entry_type' => 'income',
+                    'voucher_type' => 'receipt',
+                    'category' => 'Student Fee Collection',
+                    'account_head' => strtolower((string) ($payment->method ?? 'cash')) === 'bank' ? 'bank' : 'cash',
+                    'amount' => $payAmt,
+                    'reference_no' => $pr->ref_no,
+                    'party_name' => optional($pr->student)->name ?? ('Student #' . $pr->student_id),
+                    'description' => "Fee receipt for {$payment->title}",
+                    'recorded_by' => \Illuminate\Support\Facades\Auth::id(),
+                ]);
+            }
 
             // Mark database idempotency record as completed with stored response
             if ($idemId) {
@@ -421,16 +451,30 @@ class PaymentController extends Controller
         $students = $this->student->getRecord($wh)->get();
 
         if($payments->count() && $students->count()){
-            foreach($payments as $p){
-                foreach($students as $st){
-                    $pr['student_id'] = $st->user_id;
-                    $pr['payment_id'] = $p->id;
-                    $pr['year'] = $this->year;
-                    $rec = $this->pay->createRecord($pr);
-                    $rec->ref_no ?: $rec->update(['ref_no' => mt_rand(100000, 99999999)]);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($payments, $students) {
+                foreach($payments as $p){
+                    foreach($students as $st){
+                        $existing = \App\Models\PaymentRecord::where('payment_id', $p->id)
+                            ->where('student_id', $st->user_id)
+                            ->first();
+                        if ($existing) {
+                            continue;
+                        }
+                        $discount = $this->computeStudentConcession((int) $st->id, (float) $p->amount);
+                        $netBal = max(0, round((float) $p->amount - $discount, 2));
 
+                        $pr['student_id'] = $st->user_id;
+                        $pr['payment_id'] = $p->id;
+                        $pr['year'] = $this->year;
+                        $pr['amt_paid'] = 0.00;
+                        $pr['discount_amt'] = $discount;
+                        $pr['balance'] = $netBal;
+                        $pr['paid'] = $netBal <= 0 ? 1 : 0;
+                        $rec = $this->pay->createRecord($pr);
+                        $rec->ref_no ?: $rec->update(['ref_no' => mt_rand(100000, 99999999)]);
+                    }
                 }
-            }
+            });
         }
 
         return Qs::goToRoute(['payments.manage', $class_id]);
@@ -474,7 +518,7 @@ class PaymentController extends Controller
 
     public function update(PaymentUpdate $req, $id)
     {
-        $data = $req->all();
+        $data = $req->only(['title', 'description']);
         $this->pay->update($id, $data);
 
         return Qs::jsonUpdateOk();
@@ -512,21 +556,40 @@ class PaymentController extends Controller
         $id = Qs::decodeHash($id) ?: $id;
 
         return \Illuminate\Support\Facades\DB::transaction(function() use ($id) {
-            $pr = $this->pay->findRecord($id);
+            $pr = \App\Models\PaymentRecord::where('id', $id)->lockForUpdate()->first();
             if (!$pr) {
                 return back()->with('flash_danger', __('msg.rnf'));
             }
 
             $payment = $this->pay->find($pr->payment_id);
-            $oldPaid = $pr->amt_paid;
-            $oldBalance = $pr->balance;
+            $oldPaid = (float) $pr->amt_paid;
+            $oldBalance = (float) $pr->balance;
+            $netTotal = max(0, round(($payment ? (float) $payment->amount : 0) - (float) ($pr->discount_amt ?? 0), 2));
 
             $data['amt_paid'] = 0;
             $data['paid'] = 0;
-            $data['balance'] = $payment ? $payment->amount : 0;
+            $data['balance'] = $netTotal;
 
             $this->pay->updateRecord($id, $data);
             $this->pay->deleteReceipts(['pr_id' => $id]);
+
+            if ($oldPaid > 0 && class_exists(\App\Models\FinanceLedger::class)) {
+                $todayAd = now()->toDateString();
+                \App\Models\FinanceLedger::create([
+                    'fiscal_year_id' => optional(\App\Models\FiscalYear::current())->id,
+                    'entry_date_ad' => $todayAd,
+                    'entry_date_bs' => \App\Helpers\NepaliHelper::adToBs($todayAd),
+                    'entry_type' => 'expense',
+                    'voucher_type' => 'journal',
+                    'category' => 'Student Fee Reversal',
+                    'account_head' => strtolower((string) ($payment->method ?? 'cash')) === 'bank' ? 'bank' : 'cash',
+                    'amount' => $oldPaid,
+                    'reference_no' => 'REV-' . $pr->ref_no,
+                    'party_name' => optional($pr->student)->name ?? ('Student #' . $pr->student_id),
+                    'description' => "Reversal of payment record #{$pr->ref_no}",
+                    'recorded_by' => \Illuminate\Support\Facades\Auth::id(),
+                ]);
+            }
 
             app(\App\Services\AuditLogService::class)->log(
                 'payment.reset',
@@ -674,6 +737,7 @@ class PaymentController extends Controller
             foreach ($classes as $cls) {
                 // Determine eligible active students in this class
                 $students = \App\Models\StudentRecord::where('my_class_id', $cls->id)
+                    ->where('grad', 0)
                     ->with('user')
                     ->get();
 
@@ -728,19 +792,22 @@ class PaymentController extends Controller
                             continue;
                         }
 
+                        $discount = $this->computeStudentConcession((int) $st->id, (float) $payment->amount);
+                        $netBal = max(0, round((float) $payment->amount - $discount, 2));
+
                         $pr = new \App\Models\PaymentRecord();
                         $pr->payment_id = $payment->id;
                         $pr->student_id = $st->user_id;
                         $pr->ref_no = mt_rand(10000000, 99999999);
                         $pr->amt_paid = 0.00;
-                        $pr->balance = (float)$payment->amount;
-                        $pr->paid = 0;
+                        $pr->balance = $netBal;
+                        $pr->paid = $netBal <= 0 ? 1 : 0;
                         $pr->year = $payment->year;
                         $pr->bs_year = $bsYear;
                         $pr->bs_month = $bsMonth;
                         $pr->due_date = $dueDateAd;
                         $pr->due_date_bs = $dueDateBs;
-                        $pr->discount_amt = 0.00;
+                        $pr->discount_amt = $discount;
                         $pr->save();
 
                         $createdCount++;
@@ -804,7 +871,8 @@ class PaymentController extends Controller
             $records = $query->get();
 
             $billed = $records->sum(function($r) {
-                return (float) ($r->payment ? $r->payment->amount : 0);
+                $gross = (float) ($r->payment ? $r->payment->amount : 0);
+                return max(0, round($gross - (float) ($r->discount_amt ?? 0), 2));
             });
             $collected = $records->sum(function($r) {
                 return (float) $r->amt_paid;
@@ -840,7 +908,8 @@ class PaymentController extends Controller
         // Class-wise breakdown for selected year
         $classBreakdown = [];
         $classes = $this->my_class->all();
-        foreach ($classes as $cls) {
+        $breakdownClasses = $classId ? $classes->where('id', (int) $classId) : $classes;
+        foreach ($breakdownClasses as $cls) {
             $clsQuery = \App\Models\PaymentRecord::where('bs_year', $selectedYear)
                 ->whereHas('student.student_record', function($q) use ($cls) {
                     $q->where('my_class_id', $cls->id);
@@ -849,7 +918,8 @@ class PaymentController extends Controller
 
             $clsRecords = $clsQuery->get();
             $clsBilled = $clsRecords->sum(function($r) {
-                return (float) ($r->payment ? $r->payment->amount : 0);
+                $gross = (float) ($r->payment ? $r->payment->amount : 0);
+                return max(0, round($gross - (float) ($r->discount_amt ?? 0), 2));
             });
             $clsCollected = $clsRecords->sum(function($r) {
                 return (float) $r->amt_paid;
@@ -882,5 +952,30 @@ class PaymentController extends Controller
         ];
 
         return view('pages.support_team.payments.reports', $d);
+    }
+
+    /**
+     * Calculate total active scholarship/fee concession discount for a student invoice.
+     */
+    protected function computeStudentConcession(int $studentRecordId, float $grossAmount): float
+    {
+        if (!class_exists(\App\Models\FeeConcession::class) || $grossAmount <= 0) {
+            return 0.0;
+        }
+
+        $concessions = \App\Models\FeeConcession::where('student_record_id', $studentRecordId)
+            ->where('is_active', true)
+            ->get();
+
+        $totalDiscount = 0.0;
+        foreach ($concessions as $c) {
+            if ($c->concession_type === 'percentage') {
+                $totalDiscount += round($grossAmount * min(100, (float) $c->amount_or_percent) / 100, 2);
+            } else {
+                $totalDiscount += (float) $c->amount_or_percent;
+            }
+        }
+
+        return min($grossAmount, round($totalDiscount, 2));
     }
 }

@@ -13,14 +13,15 @@ class DormitoriesTableSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('dormitories')->delete();
         $data = [
-            ['name' => 'Faith Hostel'],
-            ['name' => 'Peace Hostel'],
-            ['name' => 'Grace Hostel'],
-            ['name' => 'Success Hostel'],
-            ['name' => 'Trust Hostel'],
+            ['name' => 'Faith Hostel', 'description' => 'Junior Boarding Hostel'],
+            ['name' => 'Peace Hostel', 'description' => 'Girls Dormitory Block'],
+            ['name' => 'Grace Hostel', 'description' => 'Senior Boarding Hostel'],
+            ['name' => 'Success Hostel', 'description' => 'Boys Dormitory Block'],
+            ['name' => 'Trust Hostel', 'description' => 'International / Guest Hostel'],
         ];
-        DB::table('dormitories')->insert($data);
+        foreach ($data as $row) {
+            DB::table('dorms')->updateOrInsert(['name' => $row['name']], $row);
+        }
     }
 }

@@ -349,7 +349,7 @@ class DatabaseRestoreCommand extends Command
 
             // Optional companion files extraction
             if ($this->option('restore-files')) {
-                $this->restoreCompanionFiles($realPath);
+                $this->restoreCompanionFiles($realPath, $meta);
             }
 
             // Perform post-restoration verification
@@ -416,7 +416,7 @@ class DatabaseRestoreCommand extends Command
     /**
      * Restore companion files archive if available
      */
-    protected function restoreCompanionFiles(string $realSqlPath): void
+    protected function restoreCompanionFiles(string $realSqlPath, ?array $meta = null): void
     {
         if (!class_exists('ZipArchive')) {
             $this->warn("ZipArchive extension not available. Skipping files restoration.");
@@ -435,10 +435,38 @@ class DatabaseRestoreCommand extends Command
             return;
         }
 
+        if ($meta && isset($meta['files_archive']['sha256'])) {
+            $actualZipSha = hash_file('sha256', $filesZipPath);
+            if ($actualZipSha !== $meta['files_archive']['sha256']) {
+                throw new Exception("Companion files archive checksum mismatch! Expected [{$meta['files_archive']['sha256']}], got [{$actualZipSha}].");
+            }
+        }
+
         $zip = new ZipArchive();
         if ($zip->open($filesZipPath) === true) {
-            $extractTarget = storage_path('app');
-            $zip->extractTo($extractTarget);
+            $extractTarget = realpath(storage_path('app')) ?: storage_path('app');
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $entryName = str_replace('\\', '/', (string) $zip->getNameIndex($i));
+                if ($entryName === '' || str_contains($entryName, '..') || str_starts_with($entryName, '/') || str_contains($entryName, "\0")) {
+                    $zip->close();
+                    throw new Exception("Unsafe path detected in companion files archive: {$entryName}");
+                }
+                // Map legacy 'public_uploads/' entries cleanly to 'public/uploads/'
+                $mappedName = str_starts_with($entryName, 'public_uploads/')
+                    ? 'public/uploads/' . substr($entryName, strlen('public_uploads/'))
+                    : $entryName;
+                $destPath = $extractTarget . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $mappedName);
+                if (str_ends_with($entryName, '/')) {
+                    File::ensureDirectoryExists($destPath);
+                    continue;
+                }
+                File::ensureDirectoryExists(dirname($destPath));
+                $stream = $zip->getStream($zip->getNameIndex($i));
+                if ($stream !== false) {
+                    file_put_contents($destPath, stream_get_contents($stream));
+                    fclose($stream);
+                }
+            }
             $zip->close();
             $this->info("Companion files successfully extracted into [{$extractTarget}].");
         } else {

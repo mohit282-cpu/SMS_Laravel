@@ -13,6 +13,10 @@ class Pay
 
     public static function genRefCode()
     {
-        return date('Y').'/'.mt_rand(10000, 999999);
+        do {
+            $code = date('Y') . '/' . mt_rand(10000, 999999);
+        } while (\App\Models\Payment::where('ref_no', $code)->exists());
+
+        return $code;
     }
 }

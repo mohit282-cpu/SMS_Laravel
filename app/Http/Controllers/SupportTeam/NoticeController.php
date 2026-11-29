@@ -110,7 +110,7 @@ class NoticeController extends Controller
         $data = $validated;
         $data['created_by'] = Auth::id();
         $data['role_visibility'] = $data['role_visibility'] ?? 'all';
-        $data['is_published'] = $request->has('is_published') ? (bool)$request->is_published : true;
+        $data['is_published'] = $request->has('is_published') ? $request->boolean('is_published') : false;
 
         if (!empty($data['notice_date_bs'])) {
             $adNotice = NepaliHelper::bsToAd($data['notice_date_bs']);

@@ -20,7 +20,8 @@ class PaymentUpdate extends FormRequest
     public function rules()
     {
         return [
-            'title' => 'required|string|min:3',
+            'title' => 'required|string|min:3|max:191',
+            'description' => 'sometimes|nullable|string|max:500',
         ];
     }
 

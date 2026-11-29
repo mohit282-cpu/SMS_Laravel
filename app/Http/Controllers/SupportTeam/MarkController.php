@@ -304,7 +304,13 @@ class MarkController extends Controller
         }
 
         $exam = $this->exam->find($exam_id);
-        $examYear = $exam ? $exam->year : $this->year;
+        if (!$exam) {
+            return response()->json(['ok' => false, 'msg' => __('msg.rnf')], 404);
+        }
+        if ($exam->status === 'published' && !Qs::userIsTeamSA()) {
+            return response()->json(['ok' => false, 'msg' => __('Published exam marks are locked. Please ask an administrator to unpublish the exam first.')], 403);
+        }
+        $examYear = $exam->year ?: $this->year;
         $d = ['exam_id' => $exam_id, 'my_class_id' => $class_id, 'section_id' => $section_id, 'subject_id' => $subject_id, 'year' => $examYear];
 
         $d['marks'] = $this->exam->getMark($d);
@@ -343,7 +349,13 @@ class MarkController extends Controller
         }
 
         $exam = $this->exam->find($exam_id);
-        $examYear = $exam ? $exam->year : $this->year;
+        if (!$exam) {
+            return response()->json(['ok' => false, 'msg' => __('msg.rnf')], 404);
+        }
+        if ($exam->status === 'published' && !Qs::userIsTeamSA()) {
+            return response()->json(['ok' => false, 'msg' => __('Published exam marks are locked. Please ask an administrator to unpublish the exam first.')], 403);
+        }
+        $examYear = $exam->year ?: $this->year;
         $p = ['exam_id' => $exam_id, 'my_class_id' => $class_id, 'section_id' => $section_id, 'subject_id' => $subject_id, 'year' => $examYear];
         $marks = $this->exam->getMark($p);
         $class_type = $this->my_class->findTypeByClass($class_id);
@@ -362,9 +374,25 @@ class MarkController extends Controller
 
                 $isAbsent = isset($mks['absent_'.$mk->id]) && $mks['absent_'.$mk->id] == '1';
                 $isExempt = isset($mks['exempt_'.$mk->id]) && $mks['exempt_'.$mk->id] == '1';
+                if ($isAbsent && $isExempt) {
+                    \Illuminate\Support\Facades\DB::rollBack();
+                    return response()->json(['ok' => false, 'msg' => __('A student cannot be marked both Absent and Exempt for the same subject.')], 422);
+                }
 
-                $theoryMark = isset($mks['theory_'.$mk->id]) && $mks['theory_'.$mk->id] !== '' ? (float)$mks['theory_'.$mk->id] : (isset($mks['exm_'.$mk->id]) && $mks['exm_'.$mk->id] !== '' ? (float)$mks['exm_'.$mk->id] : null);
-                $practicalMark = isset($mks['practical_'.$mk->id]) && $mks['practical_'.$mk->id] !== '' ? (float)$mks['practical_'.$mk->id] : (isset($mks['t1_'.$mk->id]) && $mks['t1_'.$mk->id] !== '' ? (float)$mks['t1_'.$mk->id] : null);
+                $rawTheory = $mks['theory_'.$mk->id] ?? ($mks['exm_'.$mk->id] ?? null);
+                $rawPractical = $mks['practical_'.$mk->id] ?? ($mks['t1_'.$mk->id] ?? null);
+
+                if ($rawTheory !== null && $rawTheory !== '' && !is_numeric($rawTheory)) {
+                    \Illuminate\Support\Facades\DB::rollBack();
+                    return response()->json(['ok' => false, 'msg' => __('Theory marks must be numeric.')], 422);
+                }
+                if ($rawPractical !== null && $rawPractical !== '' && !is_numeric($rawPractical)) {
+                    \Illuminate\Support\Facades\DB::rollBack();
+                    return response()->json(['ok' => false, 'msg' => __('Practical marks must be numeric.')], 422);
+                }
+
+                $theoryMark = ($rawTheory !== null && $rawTheory !== '') ? (float) $rawTheory : null;
+                $practicalMark = ($rawPractical !== null && $rawPractical !== '') ? (float) $rawPractical : null;
 
                 // Enforce marks boundaries
                 $theoryMax = $subject ? ($subject->has_practical ? $subject->theory_max : $subject->total_max) : 100;
@@ -390,16 +418,32 @@ class MarkController extends Controller
                     }
                 }
 
-                // Percentage calculation for grading
+                // Percentage calculation & pass-threshold enforcement
                 $percentage = ($totalMax > 0 && !$isAbsent && !$isExempt) ? ($total / $totalMax) * 100 : 0;
                 $gradeResult = $gradingService->getGradeAndGpa($percentage, $isAbsent, $isExempt);
 
+                if (!$isAbsent && !$isExempt && $subject) {
+                    $theoryPass = (float) ($subject->theory_pass ?? 0);
+                    $practicalPass = $subject->has_practical ? (float) ($subject->practical_pass ?? 0) : 0;
+                    $totalPass = (float) ($subject->total_pass ?? 0);
+
+                    $failedTheory = ($theoryPass > 0 && ($theoryMark ?? 0) < $theoryPass);
+                    $failedPractical = ($practicalPass > 0 && ($practicalMark ?? 0) < $practicalPass);
+                    $failedTotal = ($totalPass > 0 && $total < $totalPass);
+
+                    if ($failedTheory || $failedPractical || $failedTotal) {
+                        $gradeResult['grade'] = 'NG';
+                        $gradeResult['gpa'] = 0.0;
+                        $gradeResult['remark'] = 'Non-Graded';
+                        $gradeResult['is_passed'] = false;
+                    }
+                }
+
                 $d = [
-                    't1' => $practicalMark,
+                    't1' => $practicalMark !== null ? (int) round($practicalMark) : null,
                     't2' => null,
-                    'tca' => $practicalMark,
-                    'exm' => $theoryMark,
-                    'tex'.$exam->term => $total,
+                    'tca' => $practicalMark !== null ? (int) round($practicalMark) : null,
+                    'exm' => $theoryMark !== null ? (int) round($theoryMark) : null,
                     'theory_mark' => $theoryMark,
                     'practical_mark' => $practicalMark,
                     'total_mark' => $total,
@@ -411,6 +455,9 @@ class MarkController extends Controller
                     'remarks' => $gradeResult['remark'],
                     'updated_by' => Auth::id(),
                 ];
+                if (in_array((int) $exam->term, [1, 2, 3], true)) {
+                    $d['tex' . (int) $exam->term] = (int) round($total);
+                }
 
                 // Check traditional grade fallback for backward compatibility
                 $legacyGrade = $this->mark->getGrade($total, $class_type->id);
@@ -518,7 +565,13 @@ class MarkController extends Controller
         $section_id = $req->section_id;
 
         $exam = $this->exam->find($exam_id);
-        $examYear = $exam ? $exam->year : $this->year;
+        if (!$exam) {
+            return response()->json(['ok' => false, 'msg' => __('msg.rnf')], 404);
+        }
+        if ($exam->status === 'published' && !Qs::userIsTeamSA()) {
+            return response()->json(['ok' => false, 'msg' => __('Published exam marks are locked. Please ask an administrator to unpublish the exam first.')], 403);
+        }
+        $examYear = $exam->year ?: $this->year;
         $w = ['exam_id' => $exam_id, 'my_class_id' => $class_id, 'section_id' => $section_id, 'year' => $examYear];
 
         $exrs = $this->exam->getRecord($w);
@@ -527,12 +580,13 @@ class MarkController extends Controller
         /** Marks Fix Begin **/
 
         $class_type = $this->my_class->findTypeByClass($class_id);
-        $tex = 'tex'.$exam->term;
+        $tex = in_array((int) $exam->term, [1, 2, 3], true) ? 'tex' . (int) $exam->term : 'total_mark';
 
         foreach($marks as $mk){
 
-            $total = $mk->$tex;
-            $d['grade_id'] = $this->mark->getGrade($total, $class_type->id);
+            $total = $mk->total_mark !== null ? (float) $mk->total_mark : (float) ($mk->$tex ?? 0);
+            $grade = $this->mark->getGrade($total, $class_type->id);
+            $d['grade_id'] = $grade ? $grade->id : null;
 
             /*      if($exam->term == 3){
                       $d['cum'] = $this->mark->getSubCumTotal($total, $mk->student_id, $mk->subject_id, $class_id, $this->year);
@@ -600,7 +654,8 @@ class MarkController extends Controller
         $d = [];
         if($skill == 'AF' || $skill == 'PS'){
             $sk = strtolower($skill);
-            $d[$skill] = implode(',', $req->$sk);
+            $values = $req->input($sk);
+            $d[$skill] = is_array($values) ? implode(',', $values) : (string) ($values ?? '');
         }
 
         $this->exam->updateRecord(['id' => $exr_id], $d);
@@ -692,7 +747,13 @@ class MarkController extends Controller
     public function print_tabulation($exam_id, $class_id, $section_id)
     {
         $exam = $this->exam->find($exam_id);
-        $examYear = $exam ? $exam->year : $this->year;
+        if (!$exam) {
+            return response()->json(['ok' => false, 'msg' => __('msg.rnf')], 404);
+        }
+        if ($exam->status === 'published' && !Qs::userIsTeamSA()) {
+            return response()->json(['ok' => false, 'msg' => __('Published exam marks are locked. Please ask an administrator to unpublish the exam first.')], 403);
+        }
+        $examYear = $exam->year ?: $this->year;
 
         $wh = ['my_class_id' => $class_id, 'section_id' => $section_id, 'exam_id' => $exam_id, 'year' => $examYear];
 
@@ -739,7 +800,7 @@ class MarkController extends Controller
     protected function verifyStudentExamYear($student_id, $year = null)
     {
         $st_id = $this->decodeStudentId($student_id);
-        $student_exists = $this->student->exists($st_id);
+        $student_exists = \App\Models\StudentRecord::where('user_id', $st_id)->exists();
 
         if (!$student_exists) {
             return $year ? false : $this->noStudentRecord();
@@ -767,7 +828,11 @@ class MarkController extends Controller
 
     protected function checkPinVerified($st_id)
     {
-        return Session::has('pin_verified') && Session::get('pin_verified') == $st_id;
+        $verified = (array) Session::get('pin_verified_ids', []);
+        if (in_array((int) $st_id, $verified, true)) {
+            return true;
+        }
+        return Session::has('pin_verified') && (string) Session::get('pin_verified') === (string) $st_id;
     }
 
     /**

@@ -85,8 +85,8 @@ class Qs
 
     public static function hash($id)
     {
-        $date = date('dMY').'CJ';
-        $hash = new Hashids($date, 14);
+        $salt = hash_hmac('sha256', 'sms_hash_id', (string) config('app.key', 'sms_fallback_key'));
+        $hash = new Hashids($salt, 14);
         return $hash->encode($id);
     }
 
@@ -118,25 +118,30 @@ class Qs
 
     public static function decodeHash($str, $toString = true)
     {
-        $date = date('dMY').'CJ';
-        $hash = new Hashids($date, 14);
-        $decoded = $hash->decode($str);
+        $salt = hash_hmac('sha256', 'sms_hash_id', (string) config('app.key', 'sms_fallback_key'));
+        $hash = new Hashids($salt, 14);
+        $decoded = $hash->decode((string) $str);
+        if (empty($decoded)) {
+            // Backward compatibility fallback for legacy daily-salted links opened before upgrade
+            $legacyHash = new Hashids(date('dMY') . 'CJ', 14);
+            $decoded = $legacyHash->decode((string) $str);
+        }
         return $toString ? implode(',', $decoded) : $decoded;
     }
 
     public static function userIsTeamAccount()
     {
-        return in_array(Auth::user()->user_type, self::getTeamAccount());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamAccount());
     }
 
     public static function userIsTeamSA()
     {
-        return in_array(Auth::user()->user_type, self::getTeamSA());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamSA());
     }
 
     public static function userIsTeamSAT()
     {
-        return in_array(Auth::user()->user_type, self::getTeamSAT());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamSAT());
     }
 
     public static function userIsTeamLibrary()
@@ -156,47 +161,47 @@ class Qs
 
     public static function userIsAcademic()
     {
-        return in_array(Auth::user()->user_type, self::getTeamAcademic());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamAcademic());
     }
 
     public static function userIsAdministrative()
     {
-        return in_array(Auth::user()->user_type, self::getTeamAdministrative());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamAdministrative());
     }
 
     public static function userIsAdmin()
     {
-        return Auth::user()->user_type == 'admin';
+        return Auth::check() && Auth::user()->user_type == 'admin';
     }
 
     public static function getUserType()
     {
-        return Auth::user()->user_type;
+        return Auth::check() ? Auth::user()->user_type : null;
     }
 
     public static function userIsSuperAdmin()
     {
-        return Auth::user()->user_type == 'super_admin';
+        return Auth::check() && Auth::user()->user_type == 'super_admin';
     }
 
     public static function userIsStudent()
     {
-        return Auth::user()->user_type == 'student';
+        return Auth::check() && Auth::user()->user_type == 'student';
     }
 
     public static function userIsTeacher()
     {
-        return Auth::user()->user_type == 'teacher';
+        return Auth::check() && Auth::user()->user_type == 'teacher';
     }
 
     public static function userIsParent()
     {
-        return Auth::user()->user_type == 'parent';
+        return Auth::check() && Auth::user()->user_type == 'parent';
     }
 
     public static function userIsStaff()
     {
-        return in_array(Auth::user()->user_type, self::getStaff());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getStaff());
     }
 
     public static function getStaff($remove=[])

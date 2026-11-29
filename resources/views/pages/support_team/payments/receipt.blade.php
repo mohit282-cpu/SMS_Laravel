@@ -1,6 +1,6 @@
 <html>
 <head>
-    <title>Receipt_{{ $pr->ref_no.'_'.$sr->user->name }}</title>
+    <title>Receipt_{{ $pr->ref_no.'_'.($sr->user->name ?? 'Student') }}</title>
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/receipt.css') }}"/>
 </head>
 <body>
@@ -48,22 +48,22 @@
 
         {{--Photo--}}
         <div style="margin: 15px;">
-            <img style="width: 100px; height: 100px; float: left;" src="{{ $sr->user->photo }}" alt="...">
+            <img style="width: 100px; height: 100px; float: left;" src="{{ $sr && $sr->user ? $sr->user->photo : Qs::getDefaultUserImage() }}" alt="...">
         </div>
 
        <div style="float: left; margin-left: 20px">
            <table style="font-size: 16px" class="td-left" cellspacing="5" cellpadding="5">
                <tr>
                    <td class="bold">NAME:</td>
-                   <td>{{ $sr->user->name }}</td>
+                   <td>{{ $sr && $sr->user ? $sr->user->name : '-' }}</td>
                </tr>
                <tr>
                    <td class="bold">ADM_NO:</td>
-                   <td>{{ $sr->adm_no }}</td>
+                   <td>{{ $sr ? $sr->adm_no : '-' }}</td>
                </tr>
                <tr>
                    <td class="bold">CLASS:</td>
-                   <td>{{ $sr->my_class->name }}</td>
+                   <td>{{ $sr && $sr->my_class ? $sr->my_class->name : '-' }}</td>
                </tr>
            </table>
        </div>

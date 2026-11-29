@@ -167,8 +167,12 @@
                                 @foreach($book->activeLoans as $loan)
                                     <tr>
                                         <td>
-                                            <div class="font-weight-semibold">{{ $loan->user ? $loan->user->name : '-' }}</div>
-                                            <div class="text-muted font-size-xs">{{ $loan->user ? $loan->user->email : '' }}</div>
+                                            @if(Qs::userIsTeamLibrary())
+                                                <div class="font-weight-semibold">{{ $loan->user ? $loan->user->name : '-' }}</div>
+                                                <div class="text-muted font-size-xs">{{ $loan->user ? $loan->user->email : '' }}</div>
+                                            @else
+                                                <span class="text-muted">{{ __('Restricted') }}</span>
+                                            @endif
                                         </td>
                                         <td><span class="badge badge-light">{{ ucfirst($loan->borrower_type) }}</span></td>
                                         <td>{{ $loan->issue_date_bs ?: $loan->issue_date }}</td>

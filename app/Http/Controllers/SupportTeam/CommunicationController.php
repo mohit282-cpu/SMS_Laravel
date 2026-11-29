@@ -74,8 +74,15 @@ class CommunicationController extends Controller
         $query = Survey::with('creator')->withCount('responses')->orderBy('id', 'desc');
         if (!Qs::userIsTeamSA()) {
             $query->where('is_active', true)
+                ->where(function ($q) {
+                    $q->whereNull('closes_at')->orWhere('closes_at', '>=', now());
+                })
                 ->where(function ($q) use ($user) {
-                    $q->where('target_role', 'all')->orWhere('target_role', $user->user_type);
+                    $q->where('target_role', 'all')
+                      ->orWhere('target_role', $user->user_type);
+                    if (Qs::userIsStaff()) {
+                        $q->orWhere('target_role', 'staff');
+                    }
                 });
         }
 
@@ -112,8 +119,12 @@ class CommunicationController extends Controller
     public function submitSurveyResponse(Request $request, $surveyId)
     {
         $survey = Survey::where('is_active', true)->findOrFail($surveyId);
+        if ($survey->closes_at && \Carbon\Carbon::parse($survey->closes_at)->isPast() && !Qs::userIsTeamSA()) {
+            abort(403, __('This survey is closed.'));
+        }
         $user = Auth::user();
-        if ($survey->target_role !== 'all' && $survey->target_role !== $user->user_type && !Qs::userIsTeamSA()) {
+        $isTargetStaff = $survey->target_role === 'staff' && Qs::userIsStaff();
+        if ($survey->target_role !== 'all' && $survey->target_role !== $user->user_type && !$isTargetStaff && !Qs::userIsTeamSA()) {
             abort(403);
         }
 

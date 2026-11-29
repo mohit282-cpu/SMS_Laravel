@@ -158,28 +158,50 @@
 
     $('form.ajax-pay').on('submit', function(ev){
         ev.preventDefault();
-        submitForm($(this), 'store');
+        var form = $(this);
+        var btn = form.find('button[type=submit]');
+        disableBtn(btn);
 
-//        Retrieve IDS
-        var form_id = $(this).attr('id');
-        var td_amt = $('td#amt-'+form_id);
-        var td_amt_paid = $('td#amt_paid-'+form_id);
-        var td_bal = $('td#bal-'+form_id);
-        var input = $('#val-'+form_id);
+        var form_id = form.attr('id');
+        var td_amt = $('td#amt-' + form_id);
+        var td_amt_paid = $('td#amt_paid-' + form_id);
+        var td_bal = $('td#bal-' + form_id);
+        var input = $('#val-' + form_id);
 
-        // Get Values
-        var amt = parseInt(td_amt.data('amount'));
-        var amt_paid = parseInt(td_amt_paid.data('amount'));
-        var amt_input = parseInt(input.val());
+        $.ajax({
+            url: form.attr('action'),
+            type: 'POST',
+            data: new FormData(form[0]),
+            cache: false,
+            contentType: false,
+            processData: false,
+            success: function (resp) {
+                enableBtn(btn);
+                if (resp && resp.ok === true) {
+                    var amt = parseFloat(td_amt.data('amount')) || 0;
+                    var paidBefore = parseFloat(td_amt_paid.data('amount')) || 0;
+                    var paidNow = parseFloat(input.val()) || 0;
+                    var balBefore = parseFloat(td_bal.text()) || amt;
+                    var paidAfter = Math.round((paidBefore + paidNow) * 100) / 100;
+                    var balAfter = Math.max(0, Math.round((balBefore - paidNow) * 100) / 100);
 
-//        Update Values
-        amt_paid = amt_paid + amt_input;
-        var bal = amt - amt_paid;
-
-        td_bal.text(''+bal);
-        td_amt_paid.text(''+amt_paid).data('amount', ''+amt_paid);
-        input.attr('max', bal);
-        bal < 1 ? $('#'+form_id).fadeOut('slow').remove() : '';
+                    td_bal.text(balAfter.toFixed(2));
+                    td_amt_paid.text(paidAfter.toFixed(2)).data('amount', paidAfter.toFixed(2));
+                    input.attr('max', balAfter.toFixed(2)).val('');
+                    if (balAfter <= 0.001) {
+                        $('#' + form_id).fadeOut('slow').remove();
+                    }
+                    flash({msg: resp.msg, type: 'success'});
+                } else {
+                    flash({msg: (resp && resp.msg) ? resp.msg : 'Payment failed.', type: 'danger'});
+                }
+            },
+            error: function (xhr) {
+                enableBtn(btn);
+                var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Payment request failed.';
+                flash({msg: msg, type: 'danger'});
+            }
+        });
     });
 
     $('form.ajax-store').on('submit', function(ev){

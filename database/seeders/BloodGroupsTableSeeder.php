@@ -16,11 +16,9 @@ class BloodGroupsTableSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('blood_groups')->delete();
-
         $bgs = ['O-', 'O+', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
-        foreach($bgs as  $bg){
-            BloodGroup::create(['name' => $bg]);
+        foreach($bgs as $bg){
+            BloodGroup::firstOrCreate(['name' => $bg]);
         }
     }
 

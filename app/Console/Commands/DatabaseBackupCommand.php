@@ -307,8 +307,11 @@ class DatabaseBackupCommand extends Command
 
         $sourceDirs = [
             'uploads' => storage_path('app/uploads'),
-            'public_uploads' => storage_path('app/public/uploads'),
+            'public/uploads' => storage_path('app/public/uploads'),
             'study_materials' => storage_path('app/study_materials'),
+            'student_documents' => storage_path('app/student_documents'),
+            'homeworks' => storage_path('app/homeworks'),
+            'homework_submissions' => storage_path('app/homework_submissions'),
         ];
 
         $filesAdded = 0;
@@ -316,7 +319,8 @@ class DatabaseBackupCommand extends Command
             if (File::isDirectory($dir)) {
                 $files = File::allFiles($dir);
                 foreach ($files as $file) {
-                    $relativePath = $prefix . '/' . $file->getRelativePathname();
+                    $rel = str_replace('\\', '/', $file->getRelativePathname());
+                    $relativePath = $prefix . '/' . ltrim($rel, '/');
                     $zip->addFile($file->getRealPath(), $relativePath);
                     $filesAdded++;
                 }

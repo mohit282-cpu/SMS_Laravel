@@ -68,6 +68,15 @@ class MyClassController extends Controller
 
     public function destroy($id)
     {
+        if (\App\Models\StudentRecord::where('my_class_id', $id)->exists()
+            || \App\Models\Payment::where('my_class_id', $id)->exists()
+            || \App\Models\Mark::where('my_class_id', $id)->exists()
+            || \App\Models\ExamRecord::where('my_class_id', $id)->exists()
+            || \App\Models\TimeTableRecord::where('my_class_id', $id)->exists()
+        ) {
+            return back()->with('flash_danger', __('Cannot delete class with existing students, payments, marks, or timetables.'));
+        }
+
         $this->my_class->delete($id);
         return back()->with('flash_success', __('msg.del_ok'));
     }

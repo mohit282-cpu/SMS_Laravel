@@ -54,10 +54,15 @@ class CertificateDocumentController extends Controller
         $verifiedCertificate = null;
         if ($request->filled('verify_code')) {
             $code = trim((string) $request->query('verify_code'));
-            $verifiedCertificate = StudentCertificate::with(['studentRecord.user', 'studentRecord.my_class'])
-                ->where('verification_code', $code)
-                ->orWhere('certificate_number', $code)
-                ->first();
+            $verifyQuery = StudentCertificate::with(['studentRecord.user', 'studentRecord.my_class'])
+                ->where(function ($q) use ($code) {
+                    $q->where('verification_code', $code)
+                      ->orWhere('certificate_number', $code);
+                });
+            if ($allowedSrIds !== null) {
+                $verifyQuery->whereIn('student_record_id', $allowedSrIds ?: [0]);
+            }
+            $verifiedCertificate = $verifyQuery->first();
         }
 
         return view('pages.support_team.certificates.index', compact(

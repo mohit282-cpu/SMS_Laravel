@@ -42,13 +42,13 @@ class AccountingController extends Controller
             $query->where('account_head', $request->query('account_head'));
         }
 
-        $entries = $query->paginate(20)->appends($request->query());
+        $entries = (clone $query)->paginate(20)->appends($request->query());
 
-        $totalIncome = (float) FinanceLedger::where('entry_type', 'income')->sum('amount');
-        $totalExpense = (float) FinanceLedger::where('entry_type', 'expense')->sum('amount');
+        $totalIncome = (float) (clone $query)->where('entry_type', 'income')->sum('amount');
+        $totalExpense = (float) (clone $query)->where('entry_type', 'expense')->sum('amount');
         $netBalance = $totalIncome - $totalExpense;
-        $cashBalance = (float) FinanceLedger::where('account_head', 'cash')->where('entry_type', 'income')->sum('amount')
-            - (float) FinanceLedger::where('account_head', 'cash')->where('entry_type', 'expense')->sum('amount');
+        $cashBalance = (float) (clone $query)->where('account_head', 'cash')->where('entry_type', 'income')->sum('amount')
+            - (float) (clone $query)->where('account_head', 'cash')->where('entry_type', 'expense')->sum('amount');
 
         $concessions = FeeConcession::with(['studentRecord.user', 'studentRecord.my_class', 'approver'])
             ->orderBy('id', 'desc')
@@ -81,6 +81,12 @@ class AccountingController extends Controller
 
         $dates = $this->erp->resolveDualDates($validated['entry_date_ad'] ?? null, $validated['entry_date_bs'] ?? null, true);
         $activeFy = $validated['fiscal_year_id'] ?? optional(FiscalYear::current())->id;
+        if ($activeFy) {
+            $fy = FiscalYear::find($activeFy);
+            if ($fy && $fy->is_closed) {
+                return back()->withInput()->with('flash_danger', __('Cannot post vouchers into a closed fiscal year.'));
+            }
+        }
 
         $entry = FinanceLedger::create([
             'fiscal_year_id' => $activeFy,
@@ -114,17 +120,21 @@ class AccountingController extends Controller
             'end_date_bs' => 'required|string|max:10',
         ]);
 
-        if ($request->boolean('is_active')) {
-            FiscalYear::query()->update(['is_active' => false]);
-        }
+        $makeActive = $request->has('is_active') ? $request->boolean('is_active') : true;
 
-        FiscalYear::create([
-            'name' => $validated['name'],
-            'start_date_bs' => $validated['start_date_bs'],
-            'end_date_bs' => $validated['end_date_bs'],
-            'is_active' => $request->boolean('is_active', true),
-            'is_closed' => false,
-        ]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $makeActive) {
+            if ($makeActive) {
+                FiscalYear::query()->update(['is_active' => false]);
+            }
+
+            FiscalYear::create([
+                'name' => $validated['name'],
+                'start_date_bs' => $validated['start_date_bs'],
+                'end_date_bs' => $validated['end_date_bs'],
+                'is_active' => $makeActive,
+                'is_closed' => false,
+            ]);
+        });
 
         return back()->with('flash_success', __('Fiscal year created.'));
     }
@@ -135,7 +145,12 @@ class AccountingController extends Controller
             'student_record_id' => 'required|exists:student_records,id',
             'title' => 'required|string|max:150',
             'concession_type' => 'required|in:fixed,percentage',
-            'amount_or_percent' => 'required|numeric|min:0.01|max:999999',
+            'amount_or_percent' => [
+                'required',
+                'numeric',
+                'min:0.01',
+                $request->input('concession_type') === 'percentage' ? 'max:100' : 'max:999999',
+            ],
             'reason' => 'nullable|string|max:1000',
         ]);
 

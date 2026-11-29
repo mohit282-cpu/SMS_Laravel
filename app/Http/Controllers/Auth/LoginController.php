@@ -105,10 +105,12 @@ class LoginController extends Controller
         }
 
         $normPhone = \App\Helpers\Qs::normalizePhone($rawIdentity);
-        if ($normPhone && \App\User::where(function($q) use ($normPhone) {
-            $q->where('phone', $normPhone)->orWhere('phone2', $normPhone);
-        })->exists()) {
-            return ['phone' => $normPhone, 'password' => $password];
+        if ($normPhone) {
+            $phoneUser = \App\User::where('phone', $normPhone)->orWhere('phone2', $normPhone)->first();
+            if ($phoneUser) {
+                $phoneCol = ($phoneUser->phone === $normPhone) ? 'phone' : 'phone2';
+                return [$phoneCol => $normPhone, 'password' => $password];
+            }
         }
 
         return [

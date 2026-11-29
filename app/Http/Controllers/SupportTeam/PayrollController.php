@@ -43,8 +43,13 @@ class PayrollController extends Controller
             : collect();
         $fiscalYears = FiscalYear::orderBy('is_active', 'desc')->get();
 
-        $totalNetPaid = (float) StaffPayroll::where('payment_status', 'paid')->sum('net_salary');
-        $pendingPayrolls = StaffPayroll::where('payment_status', 'pending')->count();
+        if (Qs::userIsTeamAccount()) {
+            $totalNetPaid = (float) StaffPayroll::where('payment_status', 'paid')->sum('net_salary');
+            $pendingPayrolls = StaffPayroll::where('payment_status', 'pending')->count();
+        } else {
+            $totalNetPaid = (float) StaffPayroll::where('user_id', $user->id)->where('payment_status', 'paid')->sum('net_salary');
+            $pendingPayrolls = StaffPayroll::where('user_id', $user->id)->where('payment_status', 'pending')->count();
+        }
         $currentMonthBs = substr((string) NepaliHelper::adToBs(now()->toDateString()), 0, 7);
 
         return view('pages.support_team.payroll.index', compact(
@@ -72,6 +77,17 @@ class PayrollController extends Controller
             'remarks' => 'nullable|string|max:1000',
         ]);
 
+        $staffUser = User::where('id', $validated['user_id'])->whereIn('user_type', Qs::getStaff())->first();
+        if (!$staffUser) {
+            return back()->withInput()->with('flash_danger', __('Payroll can only be generated for staff members.'));
+        }
+
+        $existingPayroll = StaffPayroll::where('user_id', $validated['user_id'])
+            ->where('salary_month_bs', $validated['salary_month_bs'])
+            ->first();
+        if ($existingPayroll && $existingPayroll->payment_status === 'paid') {
+            return back()->withInput()->with('flash_danger', __('Paid payroll records cannot be overwritten.'));
+        }
         $basic = (float) $validated['basic_salary'];
         $allow = (float) ($validated['allowances'] ?? 0);
         $deduct = (float) ($validated['deductions'] ?? 0);
@@ -106,14 +122,14 @@ class PayrollController extends Controller
             abort(403);
         }
 
-        $payroll = StaffPayroll::with('staff')->findOrFail($id);
-        if ($payroll->payment_status === 'paid') {
-            return back()->with('flash_info', __('Payroll already marked paid.'));
-        }
-
         $dates = $this->erp->resolveDualDates(null, null, true);
 
-        DB::transaction(function () use ($payroll, $dates) {
+        $alreadyPaid = DB::transaction(function () use ($id, $dates) {
+            $payroll = StaffPayroll::with('staff')->where('id', $id)->lockForUpdate()->firstOrFail();
+            if ($payroll->payment_status === 'paid') {
+                return true;
+            }
+
             $payroll->update([
                 'payment_status' => 'paid',
                 'paid_date_ad' => $dates['ad'],
@@ -135,7 +151,13 @@ class PayrollController extends Controller
                 'description' => "Salary disbursement for {$payroll->salary_month_bs}",
                 'recorded_by' => Auth::id(),
             ]);
+
+            return false;
         });
+
+        if ($alreadyPaid) {
+            return back()->with('flash_info', __('Payroll already marked paid.'));
+        }
 
         return back()->with('flash_success', __('Salary marked paid and posted to Accounting Day Book.'));
     }

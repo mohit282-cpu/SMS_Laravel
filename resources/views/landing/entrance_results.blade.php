@@ -458,17 +458,43 @@
                     totalFM += parseFloat(item.full_marks || 0);
                     const tr = document.createElement('tr');
                     tr.className = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
-                    tr.innerHTML = `
-                        <td class="border border-slate-300 px-3 py-2 text-center font-bold text-slate-600">${item.sn || (idx + 1)}</td>
-                        <td class="border border-slate-300 px-4 py-2 font-bold text-slate-800">${item.subject}</td>
-                        <td class="border border-slate-300 px-3 py-2 text-center text-slate-700">${item.full_marks}</td>
-                        <td class="border border-slate-300 px-3 py-2 text-center font-extrabold ${getGradeColor(item.grade)}">${item.grade}</td>
-                        <td class="border border-slate-300 px-3 py-2 text-center font-mono font-bold text-slate-900">${parseFloat(item.gp).toFixed(2)}</td>
-                    `;
+
+                    const tdSn = document.createElement('td');
+                    tdSn.className = 'border border-slate-300 px-3 py-2 text-center font-bold text-slate-600';
+                    tdSn.textContent = String(item.sn || (idx + 1));
+
+                    const tdSubject = document.createElement('td');
+                    tdSubject.className = 'border border-slate-300 px-4 py-2 font-bold text-slate-800';
+                    tdSubject.textContent = String(item.subject ?? '');
+
+                    const tdFull = document.createElement('td');
+                    tdFull.className = 'border border-slate-300 px-3 py-2 text-center text-slate-700';
+                    tdFull.textContent = String(item.full_marks ?? '');
+
+                    const tdGrade = document.createElement('td');
+                    tdGrade.className = 'border border-slate-300 px-3 py-2 text-center font-extrabold ' + getGradeColor(item.grade);
+                    tdGrade.textContent = String(item.grade ?? '');
+
+                    const tdGp = document.createElement('td');
+                    tdGp.className = 'border border-slate-300 px-3 py-2 text-center font-mono font-bold text-slate-900';
+                    const gpNum = parseFloat(item.gp);
+                    tdGp.textContent = Number.isFinite(gpNum) ? gpNum.toFixed(2) : '0.00';
+
+                    tr.appendChild(tdSn);
+                    tr.appendChild(tdSubject);
+                    tr.appendChild(tdFull);
+                    tr.appendChild(tdGrade);
+                    tr.appendChild(tdGp);
                     tbody.appendChild(tr);
                 });
             } else {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500">No detailed subjects found.</td></tr>`;
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 5;
+                td.className = 'px-4 py-4 text-center text-slate-500';
+                td.textContent = 'No detailed subjects found.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
             }
 
             marksheetContainer.classList.remove('hidden');
@@ -487,7 +513,7 @@
 
         @if(isset($initialData) && $initialData)
         document.addEventListener('DOMContentLoaded', function() {
-            const initialData = {!! json_encode($initialData) !!};
+            const initialData = {!! json_encode($initialData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
             renderMarksheet(initialData);
         });
         @endif

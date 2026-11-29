@@ -280,7 +280,7 @@ class HealthCheckController extends Controller
         }
 
         // 2. Secret Token in Header (X-Health-Key or Bearer token)
-        $configuredKey = config('app.health_key') ?: env('HEALTH_CHECK_SECRET');
+        $configuredKey = config('app.health_key');
         if (!empty($configuredKey)) {
             $headerKey = $request->header('X-Health-Key');
             if ($headerKey && hash_equals($configuredKey, $headerKey)) {

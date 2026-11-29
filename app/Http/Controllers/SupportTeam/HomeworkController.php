@@ -37,8 +37,21 @@ class HomeworkController extends Controller
             ->orderBy('id', 'desc');
 
         if ($allowedSrIds !== null) {
-            $classIds = StudentRecord::whereIn('id', $allowedSrIds)->pluck('my_class_id')->unique()->all();
-            $query->where('is_published', true)->whereIn('my_class_id', $classIds ?: [0]);
+            $pairs = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->get(['my_class_id', 'section_id']);
+            if ($pairs->isEmpty()) {
+                $query->whereRaw('0 = 1');
+            } else {
+                $query->where('is_published', true)->where(function ($sub) use ($pairs) {
+                    foreach ($pairs as $pair) {
+                        $sub->orWhere(function ($q2) use ($pair) {
+                            $q2->where('my_class_id', $pair->my_class_id)
+                               ->where(function ($secQ) use ($pair) {
+                                   $secQ->whereNull('section_id')->orWhere('section_id', $pair->section_id);
+                               });
+                        });
+                    }
+                });
+            }
         }
 
         if ($request->filled('class_id')) {
@@ -54,8 +67,10 @@ class HomeworkController extends Controller
         $sections = Section::with('my_class')->orderBy('name')->get();
 
         $totalHomeworks = (clone $query)->toBase()->getCountForPagination();
-        $diaryCount = Homework::where('homework_type', 'daily_diary')->count();
-        $pendingEvaluations = HomeworkSubmission::where('status', 'submitted')->count();
+        $diaryCount = (clone $query)->where('homework_type', 'daily_diary')->count();
+        $pendingEvaluations = $allowedSrIds === null
+            ? HomeworkSubmission::where('status', 'submitted')->count()
+            : HomeworkSubmission::where('status', 'submitted')->whereIn('student_record_id', $allowedSrIds ?: [0])->count();
         $todayBs = NepaliHelper::adToBs(now()->toDateString());
 
         return view('pages.support_team.homework.index', compact(
@@ -82,7 +97,7 @@ class HomeworkController extends Controller
             'assigned_date_bs' => 'nullable|string|max:20',
             'due_date_ad' => 'nullable|date',
             'due_date_bs' => 'nullable|string|max:20',
-            'reference_link' => 'nullable|url|max:500',
+            'reference_link' => ['nullable', 'url', 'max:500', 'regex:/^https?:\/\//i'],
             'max_marks' => 'nullable|integer|min:1|max:500',
             'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,ppt,pptx,txt,zip,jpg,jpeg,png',
         ]);
@@ -134,8 +149,12 @@ class HomeworkController extends Controller
 
         $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
         if ($allowedSrIds !== null) {
-            $allowedClasses = StudentRecord::whereIn('id', $allowedSrIds)->pluck('my_class_id')->all();
-            if (!in_array((int) $homework->my_class_id, array_map('intval', $allowedClasses), true) || !$homework->is_published) {
+            $records = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->get(['my_class_id', 'section_id']);
+            $matches = $records->contains(function ($r) use ($homework) {
+                return (int) $r->my_class_id === (int) $homework->my_class_id
+                    && ($homework->section_id === null || (int) $r->section_id === (int) $homework->section_id);
+            });
+            if (!$matches || !$homework->is_published) {
                 abort(403);
             }
         }
@@ -163,22 +182,29 @@ class HomeworkController extends Controller
 
         $homework = Homework::where('is_published', true)->findOrFail($id);
         $sr = StudentRecord::where('user_id', $user->id)->firstOrFail();
-        if ((int) $sr->my_class_id !== (int) $homework->my_class_id) {
+        if ((int) $sr->my_class_id !== (int) $homework->my_class_id || ($homework->section_id !== null && (int) $sr->section_id !== (int) $homework->section_id)) {
             abort(403);
         }
 
         $validated = $request->validate([
             'submission_text' => 'required_without:attachment|nullable|string|max:5000',
-            'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,txt,zip,jpg,jpeg,png',
+            'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,ppt,pptx,txt,zip,jpg,jpeg,png',
         ]);
 
         $existing = HomeworkSubmission::where('homework_id', $homework->id)
             ->where('student_record_id', $sr->id)
             ->first();
 
+        if ($existing && $existing->status === 'evaluated') {
+            abort(403, __('This homework submission has already been evaluated and cannot be overwritten.'));
+        }
+
         $attachmentPath = $existing ? $existing->attachment_path : null;
         if ($request->hasFile('attachment')) {
             $stored = $this->erp->storePrivateUpload($request->file('attachment'), 'homework_submissions');
+            if ($attachmentPath && Storage::disk('local')->exists($attachmentPath)) {
+                Storage::disk('local')->delete($attachmentPath);
+            }
             $attachmentPath = $stored['path'];
         }
 
@@ -204,6 +230,9 @@ class HomeworkController extends Controller
         }
 
         $submission = HomeworkSubmission::with('homework')->findOrFail($submissionId);
+        if (Qs::userIsTeacher() && (int) $submission->homework->teacher_id !== (int) Auth::id() && !$this->erp->canAccessStudentRecord(Auth::user(), (int) $submission->student_record_id)) {
+            abort(403);
+        }
         $max = max(1, (int) ($submission->homework->max_marks ?? 100));
 
         $validated = $request->validate([
@@ -229,8 +258,12 @@ class HomeworkController extends Controller
         $hw = Homework::findOrFail($id);
         $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
         if ($allowedSrIds !== null) {
-            $allowedClasses = StudentRecord::whereIn('id', $allowedSrIds)->pluck('my_class_id')->all();
-            if (!in_array((int) $hw->my_class_id, array_map('intval', $allowedClasses), true)) {
+            $records = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->get(['my_class_id', 'section_id']);
+            $matches = $records->contains(function ($r) use ($hw) {
+                return (int) $r->my_class_id === (int) $hw->my_class_id
+                    && ($hw->section_id === null || (int) $r->section_id === (int) $hw->section_id);
+            });
+            if (!$matches || (!$hw->is_published && !Qs::userIsTeamSAT())) {
                 abort(403);
             }
         }

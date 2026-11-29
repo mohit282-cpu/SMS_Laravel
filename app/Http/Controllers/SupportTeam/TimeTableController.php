@@ -191,8 +191,16 @@ class TimeTableController extends Controller
         }
 
         $tms = $this->tt->findTimeSlot($req->ts_id);
+        if (!$tms) {
+            return response()->json(['msg' => __('Time slot not found.'), 'ok' => false], 404);
+        }
         $d_date = $req->exam_date ?? $req->day;
         $day_col = $req->exam_date ? 'exam_date' : 'day';
+
+        $subject = \App\Models\Subject::find($req->subject_id);
+        if (!$subject || (int) $subject->my_class_id !== (int) $ttr->my_class_id) {
+            return response()->json(['msg' => __('Selected subject does not belong to this class.'), 'ok' => false], 422);
+        }
 
         // Conflict check 1: Class already has a subject scheduled in this slot
         $classConflict = \App\Models\TimeTable::where('ttr_id', $req->ttr_id)
@@ -203,30 +211,38 @@ class TimeTableController extends Controller
             return response()->json(['msg' => __('This class already has a subject scheduled for this time slot.'), 'ok' => false], 422);
         }
 
-        // Conflict check 2: Teacher scheduling conflict across all classes
-        $subject = \App\Models\Subject::find($req->subject_id);
-        if ($subject && $subject->teacher_id) {
+        // Conflict check 2: Teacher scheduling conflict across all classes in same academic year
+        if ($subject->teacher_id) {
             $teacherId = $subject->teacher_id;
-            $teacherConflict = \App\Models\TimeTable::where($day_col, $d_date)
+            $slotStart = strtotime('1970-01-01 ' . $tms->time_from);
+            $slotEnd = strtotime('1970-01-01 ' . $tms->time_to);
+
+            $teacherEntries = \App\Models\TimeTable::with('time_slot')
+                ->where($day_col, $d_date)
+                ->whereHas('tt_record', function ($q) use ($ttr) {
+                    $q->where('year', $ttr->year);
+                })
                 ->whereHas('subject', function($q) use ($teacherId) {
                     $q->where('teacher_id', $teacherId);
                 })
-                ->where(function($q) use ($req, $tms) {
-                    $q->where('ts_id', $req->ts_id)
-                      ->orWhere(function($sub) use ($tms) {
-                          $sub->where('timestamp_from', '<', $tms->timestamp_to)
-                              ->where('timestamp_to', '>', $tms->timestamp_from);
-                      });
-                })
-                ->exists();
+                ->get();
 
-            if ($teacherConflict) {
-                return response()->json(['msg' => __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'), 'ok' => false], 422);
+            foreach ($teacherEntries as $entry) {
+                if ((int) $entry->ts_id === (int) $req->ts_id) {
+                    return response()->json(['msg' => __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'), 'ok' => false], 422);
+                }
+                if ($entry->time_slot && $slotStart !== false && $slotEnd !== false) {
+                    $eStart = strtotime('1970-01-01 ' . $entry->time_slot->time_from);
+                    $eEnd = strtotime('1970-01-01 ' . $entry->time_slot->time_to);
+                    if ($eStart !== false && $eEnd !== false && $eStart < $slotEnd && $eEnd > $slotStart) {
+                        return response()->json(['msg' => __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'), 'ok' => false], 422);
+                    }
+                }
             }
         }
 
-        $data['timestamp_from'] = strtotime($d_date.' '.$tms->time_from);
-        $data['timestamp_to'] = strtotime($d_date.' '.$tms->time_to);
+        $data['timestamp_from'] = (string) (strtotime('1970-01-01 ' . $tms->time_from) ?: time());
+        $data['timestamp_to'] = (string) (strtotime('1970-01-01 ' . $tms->time_to) ?: time());
 
         $this->tt->create($data);
 
@@ -318,12 +334,18 @@ class TimeTableController extends Controller
     public function use_time_slot(Request $req, $ttr_id)
     {
         $this->validate($req, ['ttr_id' => 'required'], [], ['ttr_id' => 'TimeTable Record']);
+        if ((int) $req->ttr_id === (int) $ttr_id) {
+            return back()->with('flash_danger', __('Cannot copy time slots from the same timetable record.'));
+        }
 
-        $d = [];  //  Empty Current Time Slot Before Adding New
+        $sourceSlots = $this->tt->getTimeSlotByTTR($req->ttr_id)->toArray();
+        if (empty($sourceSlots)) {
+            return back()->with('flash_danger', __('Selected timetable record has no time slots to copy.'));
+        }
+
         $this->tt->deleteTimeSlots(['ttr_id' => $ttr_id]);
-        $time_slots = $this->tt->getTimeSlotByTTR($req->ttr_id)->toArray();
 
-        foreach($time_slots as $ts){
+        foreach($sourceSlots as $ts){
             $ts['ttr_id'] = $ttr_id;
             $this->tt->createTimeSlot($ts);
         }

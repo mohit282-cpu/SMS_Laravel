@@ -108,6 +108,10 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    'force_https' => env('FORCE_HTTPS', false),
+
+    'health_key' => env('HEALTH_CHECK_SECRET'),
+
     /*
     |--------------------------------------------------------------------------
     | Autoloaded Service Providers

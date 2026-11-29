@@ -30,12 +30,33 @@ class SettingController extends Controller
 
     public function update(SettingUpdate $req)
     {
-        $sets = $req->except('_token', '_method', 'logo');
-        $sets['lock_exam'] = $sets['lock_exam'] == 1 ? 1 : 0;
-        $keys = array_keys($sets);
-        $values = array_values($sets);
-        for($i=0; $i<count($sets); $i++){
-            $this->setting->update($keys[$i], $values[$i]);
+        $allowedKeys = [
+            'system_name',
+            'current_session',
+            'system_title',
+            'phone',
+            'system_email',
+            'alt_email',
+            'email_host',
+            'email_pass',
+            'address',
+            'term_ends',
+            'term_begins',
+            'lock_exam',
+            'calendar_display',
+        ];
+
+        $classTypeCodes = $this->my_class->getTypes()->pluck('code')->map(function ($code) {
+            return 'next_term_fees_' . strtolower((string) $code);
+        })->all();
+
+        $allowedKeys = array_merge($allowedKeys, $classTypeCodes);
+
+        $sets = $req->only($allowedKeys);
+        $sets['lock_exam'] = (isset($sets['lock_exam']) && (int) $sets['lock_exam'] === 1) ? 1 : 0;
+
+        foreach ($sets as $key => $value) {
+            $this->setting->update($key, $value);
         }
 
         if($req->hasFile('logo')) {

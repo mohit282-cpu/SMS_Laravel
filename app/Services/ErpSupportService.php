@@ -22,6 +22,9 @@ class ErpSupportService
 
         if ($bs && !$ad) {
             $ad = NepaliHelper::bsToAd($bs);
+            if (!$ad) {
+                $bs = null;
+            }
         }
 
         if ($ad && !$bs) {
@@ -30,7 +33,7 @@ class ErpSupportService
 
         if (!$ad && $defaultToday) {
             $ad = now()->toDateString();
-            $bs = $bs ?: NepaliHelper::adToBs($ad);
+            $bs = NepaliHelper::adToBs($ad);
         }
 
         return ['ad' => $ad, 'bs' => $bs];
@@ -43,8 +46,26 @@ class ErpSupportService
      */
     public function accessibleStudentRecordIds(User $user): ?array
     {
-        if (Qs::userIsStaff()) {
+        if (in_array($user->user_type, ['super_admin', 'admin'], true)) {
             return null;
+        }
+
+        if ($user->user_type === 'teacher') {
+            $sectionIds = \App\Models\Section::where('teacher_id', $user->id)->pluck('id')->all();
+            $subjectClassIds = \App\Models\Subject::where('teacher_id', $user->id)->pluck('my_class_id')->all();
+
+            if (empty($sectionIds) && empty($subjectClassIds)) {
+                return [];
+            }
+
+            return StudentRecord::where(function ($q) use ($sectionIds, $subjectClassIds) {
+                if (!empty($sectionIds)) {
+                    $q->whereIn('section_id', $sectionIds);
+                }
+                if (!empty($subjectClassIds)) {
+                    $q->orWhereIn('my_class_id', $subjectClassIds);
+                }
+            })->pluck('id')->all();
         }
 
         if ($user->user_type === 'student') {
@@ -79,7 +100,7 @@ class ErpSupportService
     public function storePrivateUpload(UploadedFile $file, string $directory): array
     {
         $ext = strtolower((string) $file->getClientOriginalExtension());
-        $dangerous = ['php', 'phtml', 'phar', 'exe', 'sh', 'bat', 'cmd', 'js', 'vbs', 'ps1', 'cgi', 'pl', 'py', 'htm', 'html'];
+        $dangerous = ['php', 'phtml', 'phar', 'exe', 'sh', 'bat', 'cmd', 'js', 'vbs', 'ps1', 'cgi', 'pl', 'py', 'htm', 'html', 'svg'];
         if (in_array($ext, $dangerous, true)) {
             abort(422, __('Executable and script files are strictly prohibited.'));
         }

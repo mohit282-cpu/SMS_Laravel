@@ -20,11 +20,16 @@ class StudentRecordUpdate extends FormRequest
      */
     public function rules()
     {
+        $srHash = $this->route('student');
+        $srId = $srHash ? (Qs::decodeHash($srHash) ?: (is_numeric($srHash) ? (int) $srHash : null)) : null;
+        $studentRecord = $srId ? \App\Models\StudentRecord::find($srId) : null;
+        $studentUserId = $studentRecord ? $studentRecord->user_id : null;
+
         return [
             'name' => 'required|string|min:6|max:150',
             'gender' => 'required|string',
             'phone' => 'sometimes|nullable|string|min:6|max:20',
-            'email' => 'sometimes|nullable|email|max:100|unique:users,id',
+            'email' => ['sometimes', 'nullable', 'email', 'max:100', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($studentUserId)],
             'photo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg|max:2048',
             'address' => 'required|string|min:6|max:120',
             'bg_id' => 'sometimes|nullable',

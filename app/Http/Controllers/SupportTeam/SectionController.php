@@ -68,6 +68,13 @@ class SectionController extends Controller
             return back()->with('pop_warning', 'Every class must have a default section, You Cannot Delete It');
         }
 
+        if (\App\Models\StudentRecord::where('section_id', $id)->exists()
+            || \App\Models\Mark::where('section_id', $id)->exists()
+            || \App\Models\ExamRecord::where('section_id', $id)->exists()
+        ) {
+            return back()->with('flash_danger', __('Cannot delete section with existing students or examination records.'));
+        }
+
         $this->my_class->deleteSection($id);
         return back()->with('flash_success', __('msg.del_ok'));
     }

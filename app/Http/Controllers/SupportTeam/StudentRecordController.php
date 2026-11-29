@@ -202,6 +202,10 @@ class StudentRecordController extends Controller
                     $parentId = $matchedParent->id;
                     $parentUser = $matchedParent;
                     $parentAccountAction = 'associated_existing';
+                } elseif ($parentEmail && User::where('email', $parentEmail)->exists()) {
+                    return response()->json([
+                        'msg' => __('The parent email address is already registered to another non-parent account.')
+                    ], 422);
                 } elseif ($parentName) {
                     // Automatically create new Parent account
                     $parentCode = strtoupper(Str::random(10));
@@ -489,6 +493,23 @@ class StudentRecordController extends Controller
 
         if (class_exists(\App\Models\StudentAttendance::class) && \App\Models\StudentAttendance::where('user_id', $st_id)->exists()) {
             return back()->with('flash_danger', __('Cannot delete student with existing attendance history. Please graduate or archive the record.'));
+        }
+
+        if ($sr && (
+            \App\Models\Promotion::where('student_id', $st_id)->exists()
+            || \App\Models\BookRequest::where('user_id', $st_id)->exists()
+            || \App\Models\StudentCertificate::where('student_record_id', $sr->id)->exists()
+            || \App\Models\StudentDocument::where('student_record_id', $sr->id)->exists()
+            || \App\Models\HomeworkSubmission::where('student_record_id', $sr->id)->exists()
+            || \App\Models\QuizAttempt::where('student_record_id', $sr->id)->exists()
+            || \App\Models\FeeConcession::where('student_record_id', $sr->id)->exists()
+            || \App\Models\LeaveRequest::where('student_record_id', $sr->id)->exists()
+            || \App\Models\StudentWellnessLog::where('student_record_id', $sr->id)->exists()
+            || \App\Models\StudentTransport::where('student_record_id', $sr->id)->exists()
+            || \App\Models\HostelAllocation::where('student_record_id', $sr->id)->exists()
+            || \App\Models\SeeCandidate::where('student_record_id', $sr->id)->exists()
+        )) {
+            return back()->with('flash_danger', __('Cannot delete student with existing institutional, library, LMS, or wellness records. Please graduate or archive the record.'));
         }
 
         $studentName = $studentUser ? $studentUser->name : ($sr && $sr->user ? $sr->user->name : "Student #{$st_id}");

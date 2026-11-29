@@ -40,6 +40,8 @@ class AuditLogService
         'password_confirmation',
         'current_password',
         'old_password',
+        'email_pass',
+        'smtp_pass',
         'remember_token',
         'activation_token',
         'temp_password',

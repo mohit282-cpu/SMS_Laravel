@@ -38,8 +38,21 @@ class OnlineLearningController extends Controller
             ->orderBy('id', 'desc');
 
         if ($allowedSrIds !== null) {
-            $classIds = StudentRecord::whereIn('id', $allowedSrIds)->pluck('my_class_id')->unique()->all();
-            $query->whereIn('my_class_id', $classIds ?: [0]);
+            $pairs = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->get(['my_class_id', 'section_id']);
+            if ($pairs->isEmpty()) {
+                $query->whereRaw('0 = 1');
+            } else {
+                $query->where(function ($sub) use ($pairs) {
+                    foreach ($pairs as $pair) {
+                        $sub->orWhere(function ($q2) use ($pair) {
+                            $q2->where('my_class_id', $pair->my_class_id)
+                               ->where(function ($secQ) use ($pair) {
+                                   $secQ->whereNull('section_id')->orWhere('section_id', $pair->section_id);
+                               });
+                        });
+                    }
+                });
+            }
         }
 
         $onlineClasses = $query->paginate(15);
@@ -48,8 +61,8 @@ class OnlineLearningController extends Controller
         $subjects = Subject::with('my_class')->orderBy('name')->get();
 
         $totalSessions = (clone $query)->toBase()->getCountForPagination();
-        $liveCount = OnlineClass::where('status', 'live')->count();
-        $scheduledCount = OnlineClass::where('status', 'scheduled')->count();
+        $liveCount = (clone $query)->where('status', 'live')->count();
+        $scheduledCount = (clone $query)->where('status', 'scheduled')->count();
 
         return view('pages.support_team.elearning.classes', compact(
             'onlineClasses', 'classes', 'sections', 'subjects',
@@ -66,7 +79,7 @@ class OnlineLearningController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:191',
             'platform' => 'required|in:zoom,google_meet,ms_teams,jitsi,other',
-            'meeting_url' => 'required|url|max:500',
+            'meeting_url' => ['required', 'url', 'max:500', 'regex:/^https?:\/\//i'],
             'meeting_code' => 'nullable|string|max:100',
             'meeting_passcode' => 'nullable|string|max:60',
             'my_class_id' => 'required|exists:my_classes,id',
@@ -108,6 +121,9 @@ class OnlineLearningController extends Controller
             abort(403);
         }
         $oc = OnlineClass::findOrFail($id);
+        if (Qs::userIsTeacher() && (int) $oc->teacher_id !== (int) Auth::id()) {
+            abort(403);
+        }
         $validated = $request->validate(['status' => 'required|in:scheduled,live,completed,cancelled']);
         $oc->update(['status' => $validated['status']]);
 
@@ -124,8 +140,21 @@ class OnlineLearningController extends Controller
             ->orderBy('id', 'desc');
 
         if ($allowedSrIds !== null) {
-            $classIds = StudentRecord::whereIn('id', $allowedSrIds)->pluck('my_class_id')->unique()->all();
-            $query->where('is_published', true)->whereIn('my_class_id', $classIds ?: [0]);
+            $pairs = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->get(['my_class_id', 'section_id']);
+            if ($pairs->isEmpty()) {
+                $query->whereRaw('0 = 1');
+            } else {
+                $query->where('is_published', true)->where(function ($sub) use ($pairs) {
+                    foreach ($pairs as $pair) {
+                        $sub->orWhere(function ($q2) use ($pair) {
+                            $q2->where('my_class_id', $pair->my_class_id)
+                               ->where(function ($secQ) use ($pair) {
+                                   $secQ->whereNull('section_id')->orWhere('section_id', $pair->section_id);
+                               });
+                        });
+                    }
+                });
+            }
         }
 
         $quizzes = $query->paginate(15);
@@ -186,8 +215,12 @@ class OnlineLearningController extends Controller
 
         $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
         if ($allowedSrIds !== null) {
-            $classIds = StudentRecord::whereIn('id', $allowedSrIds)->pluck('my_class_id')->all();
-            if (!$quiz->is_published || !in_array((int) $quiz->my_class_id, array_map('intval', $classIds), true)) {
+            $records = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->get(['my_class_id', 'section_id']);
+            $matches = $records->contains(function ($r) use ($quiz) {
+                return (int) $r->my_class_id === (int) $quiz->my_class_id
+                    && ($quiz->section_id === null || (int) $r->section_id === (int) $quiz->section_id);
+            });
+            if (!$quiz->is_published || !$matches) {
                 abort(403);
             }
         }
@@ -207,6 +240,9 @@ class OnlineLearningController extends Controller
             abort(403);
         }
         $quiz = OnlineQuiz::findOrFail($id);
+        if (Qs::userIsTeacher() && (int) $quiz->created_by !== (int) Auth::id()) {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'question_text' => 'required|string|max:2000',
@@ -230,6 +266,9 @@ class OnlineLearningController extends Controller
             abort(403);
         }
         $quiz = OnlineQuiz::findOrFail($id);
+        if (Qs::userIsTeacher() && (int) $quiz->created_by !== (int) Auth::id()) {
+            abort(403);
+        }
         $quiz->update(['is_published' => !$quiz->is_published]);
 
         return back()->with('flash_success', $quiz->is_published ? __('Quiz published to students.') : __('Quiz moved back to draft.'));
@@ -244,11 +283,20 @@ class OnlineLearningController extends Controller
 
         $quiz = OnlineQuiz::with('questions')->where('is_published', true)->findOrFail($id);
         $sr = StudentRecord::where('user_id', $user->id)->firstOrFail();
-        if ((int) $sr->my_class_id !== (int) $quiz->my_class_id) {
+        if ((int) $sr->my_class_id !== (int) $quiz->my_class_id || ($quiz->section_id !== null && (int) $sr->section_id !== (int) $quiz->section_id)) {
             abort(403);
         }
 
-        $submitted = (array) $request->input('answers', []);
+        if (QuizAttempt::where('online_quiz_id', $quiz->id)->where('student_record_id', $sr->id)->exists()) {
+            return back()->with('flash_danger', __('You have already submitted this quiz. Multiple attempts are not allowed.'));
+        }
+
+        $validated = $request->validate([
+            'answers' => 'required|array',
+            'answers.*' => 'nullable|in:a,b,c,d,A,B,C,D',
+        ]);
+
+        $submitted = $validated['answers'];
         $score = 0;
         $totalMarks = 0;
         foreach ($quiz->questions as $q) {
@@ -262,17 +310,16 @@ class OnlineLearningController extends Controller
         $percentage = $totalMarks > 0 ? round(($score / $totalMarks) * 100, 2) : 0;
         $passed = $percentage >= (float) $quiz->pass_marks;
 
-        QuizAttempt::updateOrCreate(
-            ['online_quiz_id' => $quiz->id, 'student_record_id' => $sr->id],
-            [
-                'answers_json' => $submitted,
-                'score' => $score,
-                'total_marks' => $totalMarks,
-                'percentage' => $percentage,
-                'passed' => $passed,
-                'submitted_at' => now(),
-            ]
-        );
+        QuizAttempt::create([
+            'online_quiz_id' => $quiz->id,
+            'student_record_id' => $sr->id,
+            'answers_json' => $submitted,
+            'score' => $score,
+            'total_marks' => $totalMarks,
+            'percentage' => $percentage,
+            'passed' => $passed,
+            'submitted_at' => now(),
+        ]);
 
         return back()->with('flash_success', __('Quiz submitted and auto-graded! Score: :score / :total (:pct%)', [
             'score' => $score,
@@ -283,11 +330,28 @@ class OnlineLearningController extends Controller
 
     public function forumIndex()
     {
-        $threads = ForumThread::with(['author', 'my_class', 'subject', 'replies.author'])
+        $user = Auth::user();
+        if (!Qs::userIsAcademic() && !Qs::userIsParent()) {
+            abort(403);
+        }
+
+        $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
+        $query = ForumThread::with(['author', 'my_class', 'subject', 'replies.author'])
             ->withCount('replies')
             ->orderBy('is_pinned', 'desc')
-            ->orderBy('id', 'desc')
-            ->paginate(15);
+            ->orderBy('id', 'desc');
+
+        if ($allowedSrIds !== null) {
+            $classIds = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->pluck('my_class_id')->unique()->all();
+            $query->where(function ($q) use ($classIds) {
+                $q->whereNull('my_class_id');
+                if (!empty($classIds)) {
+                    $q->orWhereIn('my_class_id', $classIds);
+                }
+            });
+        }
+
+        $threads = $query->paginate(15);
         $classes = MyClass::orderBy('name')->get();
         $subjects = Subject::with('my_class')->orderBy('name')->get();
 
@@ -296,12 +360,25 @@ class OnlineLearningController extends Controller
 
     public function storeThread(Request $request)
     {
+        $user = Auth::user();
+        if (!Qs::userIsAcademic() && !Qs::userIsParent()) {
+            abort(403);
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:191',
             'body' => 'required|string|max:5000',
             'my_class_id' => 'nullable|exists:my_classes,id',
             'subject_id' => 'nullable|exists:subjects,id',
         ]);
+
+        $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
+        if ($allowedSrIds !== null && !empty($validated['my_class_id'])) {
+            $classIds = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->pluck('my_class_id')->map(fn($c) => (int)$c)->all();
+            if (!in_array((int) $validated['my_class_id'], $classIds, true)) {
+                abort(403);
+            }
+        }
 
         ForumThread::create([
             'user_id' => Auth::id(),
@@ -317,7 +394,20 @@ class OnlineLearningController extends Controller
 
     public function replyThread(Request $request, $id)
     {
+        $user = Auth::user();
+        if (!Qs::userIsAcademic() && !Qs::userIsParent()) {
+            abort(403);
+        }
+
         $thread = ForumThread::findOrFail($id);
+        $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
+        if ($allowedSrIds !== null && $thread->my_class_id !== null) {
+            $classIds = StudentRecord::whereIn('id', $allowedSrIds ?: [0])->pluck('my_class_id')->map(fn($c) => (int)$c)->all();
+            if (!in_array((int) $thread->my_class_id, $classIds, true)) {
+                abort(403);
+            }
+        }
+
         if ($thread->is_locked && !Qs::userIsTeamSAT()) {
             return back()->with('flash_danger', __('This thread is locked by staff.'));
         }

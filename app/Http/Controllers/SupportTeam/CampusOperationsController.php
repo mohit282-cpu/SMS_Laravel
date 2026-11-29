@@ -213,22 +213,28 @@ class CampusOperationsController extends Controller
 
         $dates = $this->erp->resolveDualDates(null, $validated['assigned_date_bs'] ?? null, true);
 
-        HostelAllocation::create([
-            'student_record_id' => $validated['student_record_id'],
-            'dorm_id' => $validated['dorm_id'],
-            'room_no' => $validated['room_no'],
-            'bed_no' => $validated['bed_no'] ?? null,
-            'monthly_fee' => $validated['monthly_fee'],
-            'meal_plan' => $validated['meal_plan'] ?? 'Full Board',
-            'assigned_date_bs' => $dates['bs'],
-            'status' => 'active',
-            'remarks' => $validated['remarks'] ?? null,
-        ]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $dates) {
+            HostelAllocation::where('student_record_id', $validated['student_record_id'])
+                ->where('status', 'active')
+                ->update(['status' => 'vacated']);
 
-        StudentRecord::where('id', $validated['student_record_id'])->update([
-            'dorm_id' => $validated['dorm_id'],
-            'dorm_room_no' => $validated['room_no'],
-        ]);
+            HostelAllocation::create([
+                'student_record_id' => $validated['student_record_id'],
+                'dorm_id' => $validated['dorm_id'],
+                'room_no' => $validated['room_no'],
+                'bed_no' => $validated['bed_no'] ?? null,
+                'monthly_fee' => $validated['monthly_fee'],
+                'meal_plan' => $validated['meal_plan'] ?? 'Full Board',
+                'assigned_date_bs' => $dates['bs'],
+                'status' => 'active',
+                'remarks' => $validated['remarks'] ?? null,
+            ]);
+
+            StudentRecord::where('id', $validated['student_record_id'])->update([
+                'dorm_id' => $validated['dorm_id'],
+                'dorm_room_no' => $validated['room_no'],
+            ]);
+        });
 
         return back()->with('flash_success', __('Hostel room and bed allocated cleanly.'));
     }

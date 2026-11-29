@@ -96,7 +96,9 @@ class BookController extends Controller
 
         $d['book'] = $book;
         $d['categories'] = $this->bookRepo->allCategories();
-        $d['active_loans'] = $book->activeLoans()->with('user')->get();
+        $d['active_loans'] = Qs::userIsTeamLibrary()
+            ? $book->activeLoans()->with('user')->get()
+            : collect();
 
         return view('pages.support_team.books.show', $d);
     }
@@ -123,7 +125,7 @@ class BookController extends Controller
             $image = $req->file('cover_image');
             $ext = $image->extension() ?: 'jpg';
             $filename = 'book_' . time() . '_' . Str::random(8) . '.' . $ext;
-            $image->storeAs('public/uploads/books', $filename);
+            $image->storeAs('uploads/books', $filename, 'public');
             $data['cover_image'] = 'uploads/books/' . $filename;
         }
 
@@ -165,7 +167,7 @@ class BookController extends Controller
             $image = $req->file('cover_image');
             $ext = $image->extension() ?: 'jpg';
             $filename = 'book_' . time() . '_' . Str::random(8) . '.' . $ext;
-            $image->storeAs('public/uploads/books', $filename);
+            $image->storeAs('uploads/books', $filename, 'public');
             $data['cover_image'] = 'uploads/books/' . $filename;
         }
 

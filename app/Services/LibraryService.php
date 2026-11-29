@@ -104,6 +104,11 @@ class LibraryService
             if ($bookRequestId) {
                 $loan = BookRequest::where('id', $bookRequestId)->lockForUpdate()->first();
                 if ($loan) {
+                    if (!in_array($loan->status, ['pending', 'approved'], true)) {
+                        throw ValidationException::withMessages([
+                            'loan_id' => [__('Only pending or approved book requests can be issued.')],
+                        ]);
+                    }
                     $loan->update($data);
                     return $loan;
                 }
@@ -141,9 +146,9 @@ class LibraryService
                 ]);
             }
 
-            if ($loan->status === 'returned' || $loan->returned === '1') {
+            if ($loan->status !== 'issued' || $loan->returned === '1') {
                 throw ValidationException::withMessages([
-                    'loan_id' => [__('This book copy has already been returned.')],
+                    'loan_id' => [__('Only actively issued book copies can be returned.')],
                 ]);
             }
 
