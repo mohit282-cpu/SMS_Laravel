@@ -1,7 +1,14 @@
 @extends('layouts.landing')
 
-@section('title', 'Contact & Admissions Desk - ' . ($settings['system_name'] ?? 'Apex Model Secondary School'))
-@section('meta_description', 'Contact Apex Model Secondary School admissions office. Enquire about admissions from Nursery to Grade 12 in Koshi Province, Nepal.')
+@php
+    $schoolName = !empty($settings['system_name']) ? $settings['system_name'] : 'Apex Model Secondary School';
+    $schoolAddress = !empty($settings['address']) ? $settings['address'] : 'Campus Administration Desk';
+    $mapQuery = urlencode(!empty($settings['address']) ? $settings['address'] : 'Sunsari, Koshi Province, Nepal');
+    $admissionsOpen = ($settings['admissions_open'] ?? '1') === '1';
+@endphp
+
+@section('title', 'Contact & Admissions Desk - ' . $schoolName)
+@section('meta_description', 'Contact ' . $schoolName . ' admissions office' . (!empty($settings['address']) ? ' in ' . $settings['address'] : '') . '. Enquire about admissions, campus visits, and academic programs.')
 
 @section('extra_css')
 <style>
@@ -75,14 +82,20 @@
                     <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 0.4rem;">Send an Inquiry</h2>
                     <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 1.5rem;">Submit your details below and our admissions desk will get back to you.</p>
 
+                    @if(!$admissionsOpen)
+                        <div style="background-color: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 0.9rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.875rem;">
+                            <strong>Admissions Notice:</strong> Online admissions are currently closed for this cycle. You may still submit a general inquiry below and our administration desk will respond.
+                        </div>
+                    @endif
+
                     @if(session('success_msg'))
-                        <div style="background-color: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.9rem;">
+                        <div role="status" style="background-color: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.9rem;">
                             {{ session('success_msg') }}
                         </div>
                     @endif
 
                     @if(isset($errors) && $errors->any())
-                        <div style="background-color: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.9rem;">
+                        <div role="alert" style="background-color: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.9rem;">
                             <ul style="margin: 0; padding-left: 1.2rem;">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -96,35 +109,35 @@
 
                         <div>
                             <label class="form-label" for="full_name">Full Name *</label>
-                            <input type="text" name="full_name" id="full_name" class="form-control" placeholder="e.g. Ramesh Kumar Adhikari" value="{{ old('full_name') }}" required>
+                            <input type="text" name="full_name" id="full_name" class="form-control" maxlength="255" placeholder="e.g. Ramesh Kumar Adhikari" value="{{ old('full_name') }}" aria-invalid="{{ isset($errors) && $errors->has('full_name') ? 'true' : 'false' }}" required>
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="admin-grid-2col">
                             <div>
                                 <label class="form-label" for="phone">Phone / Mobile *</label>
-                                <input type="tel" name="phone" id="phone" class="form-control" placeholder="+977-9800000000" value="{{ old('phone') }}" required>
+                                <input type="tel" name="phone" id="phone" class="form-control" maxlength="100" placeholder="+977-9800000000" value="{{ old('phone') }}" aria-invalid="{{ isset($errors) && $errors->has('phone') ? 'true' : 'false' }}" required>
                             </div>
                             <div>
                                 <label class="form-label" for="email">Email Address</label>
-                                <input type="email" name="email" id="email" class="form-control" placeholder="name@example.com" value="{{ old('email') }}">
+                                <input type="email" name="email" id="email" class="form-control" maxlength="255" placeholder="name@example.com" value="{{ old('email') }}" aria-invalid="{{ isset($errors) && $errors->has('email') ? 'true' : 'false' }}">
                             </div>
                         </div>
 
                         <div>
                             <label class="form-label" for="academic_level">Seeking Admission Level</label>
-                            <select name="academic_level" id="academic_level" class="form-control">
-                                <option value="Pre-Primary & Primary (PG - Grade 5)">Pre-Primary & Primary (PG - Grade 5)</option>
-                                <option value="Lower Secondary (Grades 6 - 8)">Lower Secondary (Grades 6 - 8)</option>
-                                <option value="Secondary SEE (Grades 9 & 10)">Secondary SEE (Grades 9 & 10)</option>
-                                <option value="Senior Secondary 10+2 Science">Senior Secondary 10+2 Science</option>
-                                <option value="Senior Secondary 10+2 Management">Senior Secondary 10+2 Management</option>
-                                <option value="Senior Secondary 10+2 Humanities">Senior Secondary 10+2 Humanities</option>
+                            <select name="academic_level" id="academic_level" class="form-control" aria-invalid="{{ isset($errors) && $errors->has('academic_level') ? 'true' : 'false' }}">
+                                <option value="Pre-Primary & Primary (PG - Grade 5)" @selected(old('academic_level') === 'Pre-Primary & Primary (PG - Grade 5)')>Pre-Primary & Primary (PG - Grade 5)</option>
+                                <option value="Lower Secondary (Grades 6 - 8)" @selected(old('academic_level') === 'Lower Secondary (Grades 6 - 8)')>Lower Secondary (Grades 6 - 8)</option>
+                                <option value="Secondary SEE (Grades 9 & 10)" @selected(old('academic_level') === 'Secondary SEE (Grades 9 & 10)')>Secondary SEE (Grades 9 & 10)</option>
+                                <option value="Senior Secondary 10+2 Science" @selected(old('academic_level') === 'Senior Secondary 10+2 Science')>Senior Secondary 10+2 Science</option>
+                                <option value="Senior Secondary 10+2 Management" @selected(old('academic_level') === 'Senior Secondary 10+2 Management')>Senior Secondary 10+2 Management</option>
+                                <option value="Senior Secondary 10+2 Humanities" @selected(old('academic_level') === 'Senior Secondary 10+2 Humanities')>Senior Secondary 10+2 Humanities</option>
                             </select>
                         </div>
 
                         <div>
                             <label class="form-label" for="message">Inquiry Message *</label>
-                            <textarea name="message" id="message" rows="4" class="form-control" placeholder="Write your inquiry or question here..." required>{{ old('message') }}</textarea>
+                            <textarea name="message" id="message" rows="4" maxlength="2000" class="form-control" placeholder="Write your inquiry or question here..." aria-invalid="{{ isset($errors) && $errors->has('message') ? 'true' : 'false' }}" required>{{ old('message') }}</textarea>
                         </div>
 
                         <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; margin-top: 0.25rem;">
@@ -141,26 +154,41 @@
                         <div style="display: flex; flex-direction: column; gap: 1.25rem;">
                             <div class="info-item">
                                 <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Address & Location</span>
-                                <div style="font-size: 0.95rem; font-weight: 700; color: var(--primary-navy); margin-top: 0.2rem;">{{ $settings['system_name'] ?? 'School Management System Academy' }}</div>
-                                <div style="font-size: 0.875rem; color: var(--text-body);">{{ !empty($settings['address']) ? $settings['address'] : 'Campus Administration Desk' }}</div>
+                                <div style="font-size: 0.95rem; font-weight: 700; color: var(--primary-navy); margin-top: 0.2rem;">{{ $schoolName }}</div>
+                                <div style="font-size: 0.875rem; color: var(--text-body);">{{ $schoolAddress }}</div>
                             </div>
 
                             <div class="info-item">
                                 <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Telephone & Email</span>
-                                <div style="font-size: 0.875rem; color: var(--text-body); margin-top: 0.2rem;">Phone: <strong>{{ !empty($settings['phone']) ? $settings['phone'] : 'Not Configured' }}</strong></div>
-                                <div style="font-size: 0.875rem; color: var(--text-body);">Email: <strong>{{ !empty($settings['system_email']) ? $settings['system_email'] : 'Not Configured' }}</strong></div>
+                                <div style="font-size: 0.875rem; color: var(--text-body); margin-top: 0.2rem;">
+                                    Phone:
+                                    @if(!empty($settings['phone']))
+                                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings['phone']) }}" style="font-weight: 700; color: var(--primary-navy); text-decoration: none;">{{ $settings['phone'] }}</a>
+                                    @else
+                                        <strong>Not Configured</strong>
+                                    @endif
+                                </div>
+                                <div style="font-size: 0.875rem; color: var(--text-body); overflow-wrap: anywhere;">
+                                    Email:
+                                    @if(!empty($settings['system_email']))
+                                        <a href="mailto:{{ $settings['system_email'] }}" style="font-weight: 700; color: var(--primary-navy); text-decoration: none;">{{ $settings['system_email'] }}</a>
+                                    @else
+                                        <strong>Not Configured</strong>
+                                    @endif
+                                </div>
                             </div>
 
                             <div class="info-item">
                                 <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Office Operating Hours</span>
-                                <div style="font-size: 0.875rem; color: var(--text-body); margin-top: 0.2rem;">Sunday – Friday: <strong>8:00 AM – 4:00 PM (B.S.)</strong></div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Closed on Saturdays and official Nepalese public holidays.</div>
+                                <div style="font-size: 0.875rem; color: var(--text-body); margin-top: 0.2rem;">Sunday – Thursday: <strong>9:00 AM – 4:00 PM (NPT)</strong></div>
+                                <div style="font-size: 0.875rem; color: var(--text-body);">Friday: <strong>9:00 AM – 1:30 PM (NPT)</strong></div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">Closed on Saturdays and official Nepalese public holidays.</div>
                             </div>
                         </div>
                     </div>
 
                     <div style="margin-top: 1.5rem; height: 220px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle);">
-                        <iframe src="https://maps.google.com/maps?q=Sunsari,%20Koshi%20Province,%20Nepal&t=&z=13&ie=UTF8&iwloc=&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                        <iframe title="Campus Location Map - {{ $schoolName }}" src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=13&ie=UTF8&iwloc=&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
                     </div>
                 </div>
 

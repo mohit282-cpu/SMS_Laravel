@@ -113,7 +113,7 @@ class LandingController extends Controller
 
         AdmissionInquiry::create($validated);
 
-        return back()->with('success_msg', 'Thank you, ' . htmlspecialchars($validated['full_name']) . '. Your admissions inquiry has been recorded successfully. Our admissions desk will contact you shortly.');
+        return back()->with('success_msg', 'Thank you, ' . $validated['full_name'] . '. Your admissions inquiry has been recorded successfully. Our admissions desk will contact you shortly.');
     }
 
     /**
