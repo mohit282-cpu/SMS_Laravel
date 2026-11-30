@@ -54,9 +54,17 @@
   font-weight: 500;
 }
 
-.select-bs-month { min-width: 145px; }
-.select-bs-year { min-width: 118px; }
-.select-bs-category { min-width: 210px; }
+.select-bs-month {
+  min-width: 145px;
+}
+
+.select-bs-year {
+  min-width: 118px;
+}
+
+.select-bs-category {
+  min-width: 210px;
+}
 
 .nepali-calendar-weekdays-grid {
   display: grid;
@@ -221,24 +229,11 @@
   line-height: 1.2;
 }
 
-.nepali-cal-mobile-bar,
-.nepali-cal-mobile-top,
-.nepali-cal-mobile-selectors-grid,
-.nepali-cal-mobile-view-switch {
-  min-width: 0;
-  max-width: 100%;
-}
-
 .nepali-cal-mobile-selectors-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 0.45rem;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.5rem;
   width: 100%;
-}
-
-.nepali-cal-mobile-selectors-grid > *,
-.nepali-cal-mobile-top > * {
-  min-width: 0;
 }
 
 .nepali-cal-mobile-view-switch {
@@ -276,14 +271,17 @@
     padding: 0.25rem 0;
     overflow-x: hidden;
   }
+
   .nepali-calendar-header {
     padding-bottom: 0.9rem;
     margin-bottom: 0.9rem;
   }
+
   .nepali-calendar-day-cell {
     min-height: 64px;
     padding: 4px;
   }
+
   .nepali-event-pill {
     padding: 2px 3px;
     font-size: 0.62rem;
@@ -295,24 +293,30 @@
     padding: 0.45rem 0;
     gap: 2px;
   }
+
   .nepali-calendar-weekday-col .weekday-name-en {
     display: none;
   }
+
   .nepali-calendar-days-grid {
     gap: 3px;
     width: 100%;
   }
+
   .nepali-calendar-day-cell {
     min-height: 50px;
     padding: 3px;
     border-radius: 6px;
   }
+
   .day-num-ne {
     font-size: 0.78rem;
   }
+
   .day-num-en {
     font-size: 0.6rem;
   }
+
   .nepali-event-pill {
     font-size: 0;
     line-height: 0;

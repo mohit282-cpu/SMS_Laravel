@@ -257,7 +257,7 @@ a:hover {
   -webkit-overflow-scrolling: touch;
 }
 
-.table-responsive > .dataTables_wrapper {
+.table-responsive>.dataTables_wrapper {
   overflow-x: visible;
 }
 
@@ -428,10 +428,8 @@ a:hover {
   width: 252px;
 }
 
-@media (min-width: 768px) {
-  .sidebar-xs .sidebar-main.sms-sidebar {
-    width: 76px;
-  }
+.sidebar-xs .sidebar-main.sms-sidebar {
+  width: 76px;
 }
 
 @media (min-width: 768px) {
@@ -1366,12 +1364,10 @@ a:hover {
 
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .sms-mobile-dock {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(246, 250, 253, 0.44) 55%,
-        rgba(179, 207, 229, 0.34) 100%
-      );
+      background: linear-gradient(180deg,
+          rgba(255, 255, 255, 0.56) 0%,
+          rgba(246, 250, 253, 0.44) 55%,
+          rgba(179, 207, 229, 0.34) 100%);
       -webkit-backdrop-filter: saturate(200%) contrast(1.06) brightness(1.05) blur(14px);
       backdrop-filter: saturate(200%) contrast(1.06) brightness(1.05) blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.78);
@@ -1716,31 +1712,25 @@ a:hover {
 }
 
 @media (max-width: 767.98px) {
-  .sms-select-desktop-only,
-  .sms-select-desktop-only + .select2-container,
-  .sms-select-desktop-only ~ .select2-container {
-    display: none !important;
-  }
 
-  .sidebar-mobile-main .sidebar-main.sms-sidebar {
-    width: 268px !important;
+  .sms-select-desktop-only,
+  .sms-select-desktop-only+.select2-container {
+    display: none !important;
   }
 
   #admission-steps.nav-pills-bordered {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: 0.45rem;
   }
 
   #admission-steps.nav-pills-bordered .nav-item {
     width: 100%;
-    margin: 0 !important;
   }
 
   #admission-steps.nav-pills-bordered .nav-link {
     width: 100%;
     height: 100%;
-    margin: 0 !important;
     min-height: 46px;
     padding: 0.5rem 0.65rem !important;
     font-size: 0.78rem;
@@ -1797,14 +1787,6 @@ a:hover {
   .dataTables_wrapper .dataTables_filter label {
     width: 100%;
     display: block;
-    position: relative;
-  }
-
-  .dataTables_wrapper .dataTables_filter > label::after {
-    top: auto;
-    bottom: 14px;
-    right: 12px;
-    transform: none;
   }
 
   .dataTables_wrapper .dataTables_filter input {
@@ -1812,7 +1794,6 @@ a:hover {
     margin-left: 0 !important;
     min-height: 44px;
     font-size: 16px;
-    padding-right: 2.25rem !important;
   }
 
   .dataTables_wrapper .dt-buttons {
@@ -1845,7 +1826,7 @@ a:hover {
     margin-right: -0.35rem;
   }
 
-  .row:has(> [class*="col-"] > .sms-stat-card) > [class*="col-"] {
+  .row:has(> [class*="col-"] > .sms-stat-card)>[class*="col-"] {
     flex: 0 0 50%;
     max-width: 50%;
     padding-left: 0.35rem;

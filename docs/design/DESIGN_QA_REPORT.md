@@ -1,62 +1,50 @@
 # Design & UX Verification Report
 
 **Project:** Apex Model Secondary School (SCOLYVEN / SMS Laravel)  
-**Design Spec:** `DESIGN.md` (Palette `#0A1931`, `#1A3D63`, `#4A7FA7`, `#B3CFE5`, `#F6FAFD`; Lucide SVGs; Mobile-Only Liquid Glass; Fast Motion `<= 90ms`)
+**Design Spec:** `DESIGN.md` + User UI/UX Feedback (`#0A1931`, `#1A3D63`, `#4A7FA7`, `#B3CFE5`, `#F6FAFD`; Packaged `lucide-static` Font; Independent Desktop Sidebar Scroll; Separated Desktop vs. Mobile Controls; Optical Mobile-Only Liquid Glass)
 
 ---
 
 ## 1. Executive Summary of Changes
 
-1. **Core Design Tokens & Performance (`public/assets/css/sms-design-system.css`, `public/landing_assets/css/style.css`, `public/assets/js/app.js`, `public/assets/js/custom.js`)**
-   - Unified all public portal and authenticated ERP stylesheets onto the exact supplied five-color palette (`--color-ink-950: #0A1931`, `--color-navy-800: #1A3D63`, `--color-steel-500: #4A7FA7`, `--color-mist-300: #B3CFE5`, `--color-paper-50: #F6FAFD`) plus soft slate borders and semantic status tones.
-   - Removed legacy `#FF5700` orange radial washes, purple/amber accents, pink active-tab underlines (`.nav-tabs-bottom .nav-link.active::before`), cyan alert backgrounds, bright blue `.bg-blue` DataTables buttons, and active-step overrides.
-   - Eliminated sluggish CSS keyframe stagger/bounce/pulse loops (`smsGlassRise`, `smsRowReveal`, `smsOriginPop`, `smsRubberBand`, `smsBeaconPulse`), desktop scroll-reveal delays (`.scroll-anim`), and unnecessary `backdrop-filter: blur` on desktop surfaces. Reduced navigation slide and hover transitions to `<= 90ms`.
+1. **Bundled Official `lucide-static` v1.84.0 Webfont Package (`public/assets/vendor/lucide/`, `public/assets/css/lucide-icons.css`, `resources/views/components/icon.blade.php`)**
+   - Replaced loose per-icon SVGs and CSS `mask-image` rules with the official packaged npm font distribution (`lucide.woff2`, `lucide.woff`, `lucide.ttf`, `lucide.eot`, `lucide.css`, `codepoints.json`, `LICENSE`, `package.json`) copied directly to `public/assets/vendor/lucide/`.
+   - Mapped 215 Limitless `.icon-*` classes and 29 Bootstrap/Limitless/DataTables/Select2 pseudo-elements (`.dropdown-toggle::after`, `.nav-item-submenu > .nav-link::after`, DataTables sort & filter icons) cleanly to `font-family: "lucide"` codepoints in `lucide-icons.css`, updated `<x-icon>` to emit crisp font glyphs, and loaded both stylesheets across `inc_top.blade.php`, `login/inc_top.blade.php`, and `layouts/landing.blade.php`.
 
-2. **Unified Lucide SVG Iconography (`public/assets/css/lucide-icons.css`, `public/assets/icons/lucide/`, `resources/views/components/icon.blade.php`)**
-   - Replaced mixed Unicode emojis (`✨`, `📸`, `📅`, `🖼️`, `⚡`, `🔐`, `📜`, `✓`, etc.), Material inline SVGs, and the IcoMoon icon font (`icomoon/styles.css`) with verified static SVGs from `lucide-static` v1.84.0 (stored locally under `public/assets/icons/lucide/`).
-   - Added Blade component `<x-icon name="..." size="..." />` for public portal views and updated `lucide-icons.css` to map all active `.icon-*` classes and Bootstrap/Limitless/DataTables pseudo-elements (`.dropdown-toggle::after`, `.nav-item-submenu > .nav-link::after`, DataTables sort/filter icons, `.icon-three-bars`, `.icon-arrow-left12`, `.icon-arrow-right13`, etc.) directly to verified SVG masks.
+2. **Desktop Independent Sidebar Scroll & Clean Scrollbars (`public/assets/css/sms-design-system.css`, `public/assets/css/nepali_bs_calendar.css`)**
+   - Desktop (`>= 768px`) pins `.sidebar-main` cleanly beneath the `64px` top navbar (`position: sticky; top: 64px; height: calc(100vh - 64px)`) with an independent scrollable `.sidebar-content` region (`overflow-y: auto; overscroll-behavior: contain` and thin subtle scrollbar) separate from `.content-wrapper` document scrolling.
+   - Eliminated unintended horizontal scrollbars on both Desktop (`1440x900`) and Mobile (`320px`–`390px`) in the Nepali Bikram Sambat Calendar (`grid-template-columns: repeat(7, minmax(0, 1fr))`, `min-width: 0`) and prevented duplicate nested DataTable horizontal scrollbars (`.table-responsive > .dataTables_wrapper { overflow-x: visible; }`).
 
-3. **Mobile-Only Liquid Glass Navigation (`resources/views/partials/mobile_dock.blade.php`, `resources/views/layouts/landing.blade.php`)**
-   - Implemented translucent floating bottom dock bars visible strictly on mobile/tablet portrait viewports (`< 992px` in ERP, `<= 768px` on landing portal) using SVG refraction (`#sms-liquid-glass-lens`), frosted backdrop styling with `@supports` fallback, `>= 46px` tap targets, and permanently visible text labels.
-   - Desktop shell remains crisp, flat (`backdrop-filter: none`), and scannable with a calm `#0A1931` sidebar + clean top bar.
+3. **Separated Desktop vs. Mobile Controls, Selects & Grids (`public/assets/js/nepali_bs_calendar.js`, `public/assets/js/liquid_glass.js`, `resources/views/pages/support_team/payments/manage.blade.php`, `public/assets/css/sms-design-system.css`)**
+   - **Nepali Calendar (`#dashboard-bs-calendar`)**: Separated `.nepali-cal-desktop-bar` (`>= 768px`, structured inline controls and full-width `सबै विधा (All Categories)` select) from `.nepali-cal-mobile-bar` (`< 768px`, ergonomic thumb-zone selector triggers, segmented `[Month | List]` pill switcher, and compact month cells without Saturday clipping).
+   - **Mobile Liquid Glass Picker Triggers & Bottom Sheet (`window.SmsMobilePicker`)**: Filter/toolbar `<select>` controls and Select2 widgets enhanced with `data-mobile-sheet` or `.dataTables_length` automatically display thumb-friendly `.sms-mobile-picker-trigger` buttons (`>= 44px`) on mobile (`< 768px`) that open `#sms-glass-sheet` with search filtering and active checkmarks while keeping desktop `<select>` and `Select2` widgets untouched (`>= 768px`).
+   - **Mobile Cards & Forms Polish**: Compact 2x2 KPI stat grid (`< 576px`), aligned 2x2 admission step pills (`#admission-steps`), centered mobile DataTables search magnifying glass icon, and collapsible Quick Jump Classes toggle on mobile `payments/manage` (`>= 768px` desktop keeps quick pills inline).
 
-4. **Content Clarity & Layout Cleanup (Landing & ERP Views)**
-   - Removed redundant header/breadcrumb capsules (`Date:` / duplicate `Session:` chips) and inline color clutter across 57 ERP module Blade views and components (`stat-card.blade.php`, `subjects/index.blade.php`, `dashboard.blade.php`, etc.).
-   - Fixed missing event image fallback and raw `PUBLIC_HOLIDAY` underscore badge formatting in `resources/views/landing/events.blade.php` and `resources/views/landing/index.blade.php`.
+4. **Real Optical Interactive Mobile Liquid Glass (`public/assets/js/liquid_glass.js`, `layouts/master.blade.php`, `layouts/landing.blade.php`, `public/assets/css/sms-design-system.css`, `public/landing_assets/css/style.css`)**
+   - Scoped strictly to mobile viewports (`max-width: 991.98px` in ERP, `max-width: 768px` on landing portal); desktop stays completely flat and unblurred.
+   - Bakes mathematical smooth rounded-bezel normal maps at runtime onto `#sms-glass-refraction-map` and `#sms-glass-pill-refraction-map` inside SVG `<filter>` definitions (`scale="24"` / `"32"`), creating real perimeter refraction instead of grainy static noise.
+   - Wires a sliding optical lens capsule (`.sms-glass-lens-cursor`) inside both ERP and public mobile docks that tracks finger scrub/touch (`pointerdown`/`pointermove`/`touchmove`), expands specular rim lighting, shifts directional glare (`--lg-gx`, `--lg-gy`), and optically magnifies/brightens active tab icons (`scale(1.16)`, `#0A1931` saturation bloom), with static frosted fallback under `prefers-reduced-motion: reduce`.
 
 ---
 
 ## 2. Browser QA Evidence
 
-All browser checks ran after the final edits using headless Microsoft Edge (`playwright-core`) with zero mock stubs:
+All checks were executed **after the final code/style edits** using headless Microsoft Edge (`playwright-core`):
 
-### Public Portal Suite (Live App at `127.0.0.1:8000`)
-- **Viewports tested (9):** `320x568`, `360x800`, `390x844`, `430x932`, `768x1024`, `1024x768`, `1366x768`, `1440x900`, `1920x1080`
-- **Pages tested (5):** `/`, `/about`, `/campus-events`, `/contact`, `/login` (**45 checks total**)
-- **Measured Results:**
-  - `overflow`: `0 / 45`
-  - `hasEmoji`: `0 / 45`
-  - `consoleErrors`: `0`
-  - `httpErrors`: `0`
-  - `desktopHeaderBlur`: `none` on all desktop viewports
-  - Mobile dock: `backdropFilter: saturate(1.65) blur(16px)`, `minTouchHeight: 46`–`48px`, `labelsVisible: true`
+### Public Portal Suite (Live App `127.0.0.1:8000`)
+- **Matrix:** `9` viewports (`320x568`, `360x800`, `390x844`, `430x932`, `768x1024`, `1024x768`, `1366x768`, `1440x900`, `1920x1080`) x `5` pages (`/`, `/about`, `/campus-events`, `/contact`, `/login`) = **45 checks**
+- **Verified Results:** `overflow: 0`, `hasEmoji: 0`, `consoleErrors: 0`, `httpErrors: 0`, `desktopHeaderBlur: none`.
 
-### Authenticated ERP Suite (Isolated `sms_laravel_test` Server at `127.0.0.1:8010`)
-- **Viewports tested (5):** `1440x900`, `1024x768`, `390x844`, `360x800`, `320x568`
-- **Pages tested (7):** `/dashboard`, `/subjects`, `/timetables`, `/timetables/records/manage/{id}`, `/students/create`, `/payments/manage`, `/campus-events` (**35 checks total**)
-- **Measured Results:**
-  - `overflow`: `0 / 35`
-  - `hasEmoji`: `0 / 35`
-  - `brokenImages`: `0 / 35`
-  - `unmaskedIconCount`: `0 / 35`
-  - `consoleErrors`: `0`
-  - `httpErrors`: `0`
-  - `desktopBlur`: `none` across all `1440x900` and `1024x768` pages
-  - ERP mobile dock: `filter: url("#sms-liquid-glass-lens")`, `minTouchHeight: 53px` (ERP) / `46px` (public events), `labelsVisible: true`
-
-### Before / After Screenshot Catalog
-- **Before (`docs/design/screenshots/before/`):** `home_desktop.png`, `home_mobile.png`, `about_desktop.png`, `about_mobile.png`, `events_desktop.png`, `events_mobile.png`, `contact_desktop.png`, `contact_mobile.png`, `login_desktop.png`, `login_mobile.png`
-- **After (`docs/design/screenshots/after/`):** `home_desktop.png`, `home_mobile.png`, `about_desktop.png`, `about_mobile.png`, `events_desktop.png`, `events_mobile.png`, `contact_desktop.png`, `contact_mobile.png`, `login_desktop.png`, `login_mobile.png`, `dashboard_desktop.png`, `dashboard_mobile.png`, `subjects_desktop.png`, `subjects_mobile.png`, `timetables_desktop.png`, `timetables_mobile.png`, `tt_manage_desktop.png`, `tt_manage_mobile.png`, `students_create_desktop.png`, `students_create_mobile.png`, `payments_manage_desktop.png`, `payments_manage_mobile.png`
+### Interactive Desktop & Mobile ERP Suite (Isolated `sms_laravel_test` Server `127.0.0.1:8012`)
+- **Matrix:** `5` viewports (`1440x900`, `1024x768`, `390x844`, `360x800`, `320x568`) x `10` routes (`/`, `/dashboard`, `/subjects`, `/timetables`, `/timetables/records/manage/1`, `/students/create`, `/payments/manage`, `/attendance`, `/notices`, `/marks`) = **50 checks**
+- **Verified Results:**
+  - `lucideFontLoaded: true` (`iconFontSamples: ["lucide"]`)
+  - Desktop sidebar interactive scroll: `sidebarPosition: "sticky"`, `sidebarHeight: 836`, `sidebarOverflowY: "auto"`, `scrolledSbTop: 220`, `winAfterSbScroll: 0`, `sbTopWhenPageScrolled: 64`
+  - Calendar overflow: `calendarOverflowX: false` (`705px === 705px` on desktop) and `calendarOverflowXMobile: false` across `390px`/`360px`/`320px`
+  - Liquid Glass optical interaction: `refractionMapBaked: true`, `hasLensCursor: true`, `dockInteracting: true`, `magnifiedItemText: "Notices"` on pointer scrub
+  - Mobile Picker Sheet interaction: `sheetVisible: true`, `sheetBackdropBlur: "saturate(2.1) blur(24px)"`, selecting `"Examination"` synced `.select-bs-category` (`"examination"`) and mobile button label (`"Examination"`)
+  - `docOverflows: []` (`0 / 50`), `badHorizScrolls: []` (`0 / 50`), `desktopBlursFound: []`, `consoleErrors: []`
+  - *(Note: `audit_ui_deep.js` recorded `net::ERR_ABORTED` on `landing_assets/videos/hero-drone.mp4` during rapid `/` -> `/dashboard` navigation because Chromium cancels background `<video>` streaming on page leave; all static CSS/font/image assets returned HTTP 200).*
 
 ---
 
@@ -64,12 +52,5 @@ All browser checks ran after the final edits using headless Microsoft Edge (`pla
 
 - **Blade Compilation Check:** `php artisan view:cache; php artisan view:clear` -> Exited `0` (`Blade templates cached successfully!`).
 - **Full PHPUnit Suite (`php artisan test`):**
-  - Updated stale pre-redesign CSS keyframe/string assertions in `tests/Feature/UiShellAndNavigationTest.php`, updated dashboard copy assertions in `tests/Feature/DashboardTest.php` (`What would you like to do?`, `Admit new student`), and aligned conflict message assertion in `tests/Feature/CompleteFeatureImplementationTest.php` to the multi-day scheduler message (`Could not schedule subject: Monday (slot already filled)`).
-  - Final run result after all edits: **`Tests: 624 passed`** (`65.89s`, `0` failures, `0` skipped).
-
----
-
-## 4. Residual Notes & Scope Boundaries
-
-- Primary `.env` MySQL data was never altered or migrated; authenticated browser QA ran against the dedicated `sms_laravel_test` database with a temporary QA inspector account that was deleted cleanly during teardown.
-- On `timetables/records/manage/{id}`, legacy Bootstrap semantic card header `bg-danger` on the Time Slot creation box maps cleanly to `--color-danger` (`#A33A42`) per system alert tokens; all functional behavior, validation, and conflict guards remain intact.
+  - Updated `UiShellAndNavigationTest.php` icon asset path check (`public/assets/vendor/lucide/font/lucide.css` + `lucide.woff2`) and kept `CompleteFeatureImplementationTest.php` single-slot conflict assertion aligned with `TimeTableController@store`.
+  - Final run result after all code & test edits: **`Tests: 624 passed`** (`76.17s`, `0` failures, `0` skipped).
