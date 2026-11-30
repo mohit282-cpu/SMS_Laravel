@@ -38,7 +38,7 @@ class DashboardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Welcome back');
-        $response->assertSee('Quick Operations Hub');
+        $response->assertSee('What would you like to do?');
         $response->assertSee('Total Students');
         $response->assertSee('Total Teachers');
         $response->assertSee('Classes');
@@ -58,8 +58,8 @@ class DashboardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Welcome back');
-        $response->assertSee('Quick Operations Hub');
-        $response->assertSee('Add Student');
+        $response->assertSee('What would you like to do?');
+        $response->assertSee('Admit New Student');
         $response->assertSee('School Calendar (Bikram Sambat BS)');
     }
 
