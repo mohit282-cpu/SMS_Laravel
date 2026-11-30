@@ -189,46 +189,31 @@
                                             <span class="badge badge-light border font-weight-normal">{{ $ttr->year }}</span>
                                         </td>
                                         <td class="text-center">
-                                            <div class="list-icons">
-                                                <div class="dropdown">
-                                                    <a href="#" class="list-icons-item" data-toggle="dropdown" aria-label="{{ __('Options') }}">
-                                                        <i class="icon-menu9"></i>
+                                            <div class="d-inline-flex align-items-center flex-wrap justify-content-center" style="gap: 0.35rem;">
+                                                @if(Qs::userIsTeamSA())
+                                                    <a href="{{ route('ttr.manage', $ttr->id) }}" class="btn btn-sm btn-primary" title="{{ __('Manage Slots & Subjects') }}">
+                                                        <i class="icon-cog3 mr-1" aria-hidden="true"></i>{{ __('Manage') }}
                                                     </a>
-                                                    <div class="dropdown-menu dropdown-menu-right">
-                                                        {{-- View --}}
-                                                        <a href="{{ route('ttr.show', $ttr->id) }}" class="dropdown-item">
-                                                            <i class="icon-eye text-primary mr-2" aria-hidden="true"></i>{{ __('View Timetable') }}
-                                                        </a>
-
-                                                        {{-- Print --}}
-                                                        <a target="_blank" href="{{ route('ttr.print', $ttr->id) }}" class="dropdown-item">
-                                                            <i class="icon-printer text-secondary mr-2" aria-hidden="true"></i>{{ __('Print Routine') }}
-                                                        </a>
-
-                                                        @if(Qs::userIsTeamSA())
-                                                            {{-- Manage Slots & Subjects --}}
-                                                            <a href="{{ route('ttr.manage', $ttr->id) }}" class="dropdown-item">
-                                                                <i class="icon-plus-circle2 text-success mr-2" aria-hidden="true"></i>{{ __('Manage Slots & Subjects') }}
-                                                            </a>
-
-                                                            {{-- Edit --}}
-                                                            <a href="{{ route('ttr.edit', $ttr->id) }}" class="dropdown-item">
-                                                                <i class="icon-pencil text-warning mr-2" aria-hidden="true"></i>{{ __('Edit Details') }}
-                                                            </a>
-                                                        @endif
-
-                                                        {{-- Delete --}}
-                                                        @if(Qs::userIsSuperAdmin())
-                                                            <div class="dropdown-divider"></div>
-                                                            <a id="{{ $ttr->id }}" onclick="confirmDelete(this.id)" href="#" class="dropdown-item text-danger">
-                                                                <i class="icon-trash text-danger mr-2" aria-hidden="true"></i>{{ __('Delete') }}
-                                                            </a>
-                                                            <form method="post" id="item-delete-{{ $ttr->id }}" action="{{ route('ttr.destroy', $ttr->id) }}" class="d-none">
-                                                                @csrf @method('delete')
-                                                            </form>
-                                                        @endif
-                                                    </div>
-                                                </div>
+                                                @endif
+                                                <a href="{{ route('ttr.show', $ttr->id) }}" class="btn btn-sm btn-outline-primary" title="{{ __('View Timetable') }}">
+                                                    <i class="icon-eye mr-1" aria-hidden="true"></i>{{ __('View') }}
+                                                </a>
+                                                <a target="_blank" href="{{ route('ttr.print', $ttr->id) }}" class="btn btn-sm btn-light border" title="{{ __('Print Routine') }}">
+                                                    <i class="icon-printer" aria-hidden="true"></i>
+                                                </a>
+                                                @if(Qs::userIsTeamSA())
+                                                    <a href="{{ route('ttr.edit', $ttr->id) }}" class="btn btn-sm btn-light border" title="{{ __('Edit Details') }}">
+                                                        <i class="icon-pencil" aria-hidden="true"></i>
+                                                    </a>
+                                                @endif
+                                                @if(Qs::userIsSuperAdmin())
+                                                    <a id="{{ $ttr->id }}" onclick="confirmDelete(this.id)" href="#" class="btn btn-sm btn-outline-danger" title="{{ __('Delete') }}">
+                                                        <i class="icon-trash" aria-hidden="true"></i>
+                                                    </a>
+                                                    <form method="post" id="item-delete-{{ $ttr->id }}" action="{{ route('ttr.destroy', $ttr->id) }}" class="d-none">
+                                                        @csrf @method('delete')
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -257,7 +242,7 @@
                                             </p>
                                         </div>
 
-                                        <form class="ajax-store" method="post" action="{{ route('ttr.store') }}">
+                                        <form data-reload="page" class="ajax-store" method="post" action="{{ route('ttr.store') }}">
                                             @csrf
                                             <div class="form-group row align-items-center">
                                                 <label class="col-lg-3 col-form-label font-weight-semibold">

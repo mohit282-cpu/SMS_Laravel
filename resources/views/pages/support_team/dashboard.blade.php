@@ -139,113 +139,160 @@
             </div>
         </div>
 
-        {{-- Quick Operations Hub --}}
+        {{-- Task-First Quick Actions (6 Everyday Tasks + Collapsible More Tools) --}}
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-                <h5 class="font-weight-bold mb-0 text-dark">
-                    <i class="icon-rocket mr-2 text-primary" aria-hidden="true"></i>{{ __('Quick Operations Hub') }}
-                </h5>
-                <span class="text-muted font-size-xs text-uppercase font-weight-semibold">{{ __('Administrative Shortcuts') }}</span>
+            <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between" style="gap: 0.5rem;">
+                <div>
+                    <h5 class="font-weight-bold mb-0 text-dark">
+                        <i class="icon-rocket mr-2 text-primary" aria-hidden="true"></i>{{ __('What would you like to do?') }}
+                    </h5>
+                    <small class="text-muted">{{ __('Jump straight to common daily tasks.') }}</small>
+                </div>
             </div>
             <div class="card-body p-3">
-                <div class="row row-cols-2 row-cols-sm-4 row-cols-lg-8 text-center" style="gap: 0.5rem 0;">
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('students.create') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-user-plus icon-2x text-primary mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Add Student') }}</span>
+                <div class="row">
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ route('students.create') }}" class="sms-task-card">
+                            <span class="sms-task-icon" style="background: rgba(255, 87, 0, 0.10); color: #FF5700;">
+                                <i class="icon-user-plus" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="sms-task-title">{{ __('Admit New Student') }}</div>
+                                <div class="sms-task-desc">{{ __('Register student, parent & class') }}</div>
+                            </div>
                         </a>
                     </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('classes.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-windows2 icon-2x text-success mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Classes') }}</span>
+
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ route('attendance.index') }}" class="sms-task-card">
+                            <span class="sms-task-icon" style="background: rgba(217, 119, 6, 0.12); color: #D97706;">
+                                <i class="icon-user-check" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="sms-task-title">{{ __("Take Today's Attendance") }}</div>
+                                <div class="sms-task-desc">{{ __('Mark daily class-wise attendance') }}</div>
+                            </div>
                         </a>
                     </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('attendance.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-calendar2 icon-2x text-warning mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Attendance') }}</span>
+
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ route('payments.manage') }}" class="sms-task-card">
+                            <span class="sms-task-icon" style="background: rgba(22, 163, 74, 0.12); color: #16A34A;">
+                                <i class="icon-cash3" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="sms-task-title">{{ __('Collect Student Fees') }}</div>
+                                <div class="sms-task-desc">{{ __('View invoices, record payments & receipts') }}</div>
+                            </div>
                         </a>
                     </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('payments.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-cash3 icon-2x text-emerald mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Fees & Bills') }}</span>
+
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ route('marks.index') }}" class="sms-task-card">
+                            <span class="sms-task-icon" style="background: rgba(220, 38, 38, 0.10); color: #DC2626;">
+                                <i class="icon-books" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="sms-task-title">{{ __('Enter Exam Marks') }}</div>
+                                <div class="sms-task-desc">{{ __('Record scores & generate report cards') }}</div>
+                            </div>
                         </a>
                     </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('exams.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-file-text icon-2x text-danger mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Exams') }}</span>
+
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ route('tt.index') }}" class="sms-task-card">
+                            <span class="sms-task-icon" style="background: rgba(37, 99, 235, 0.10); color: #2563EB;">
+                                <i class="icon-alarm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="sms-task-title">{{ __('Manage Timetables') }}</div>
+                                <div class="sms-task-desc">{{ __('Class routines & exam schedules') }}</div>
+                            </div>
                         </a>
                     </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('tt.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-alarm icon-2x text-info mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Timetable') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('notices.create') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-newspaper icon-2x text-purple mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Post Notice') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('events.create') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-calendar3 icon-2x text-orange mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Add Event') }}</span>
+
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <a href="{{ route('notices.create') }}" class="sms-task-card">
+                            <span class="sms-task-icon" style="background: rgba(124, 58, 237, 0.10); color: #7C3AED;">
+                                <i class="icon-newspaper" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="sms-task-title">{{ __('Post a Notice') }}</div>
+                                <div class="sms-task-desc">{{ __('Send announcements to parents & staff') }}</div>
+                            </div>
                         </a>
                     </div>
                 </div>
-                <div class="row row-cols-2 row-cols-sm-4 row-cols-lg-8 text-center mt-2" style="gap: 0.5rem 0;">
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('homework.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-notebook icon-2x text-orange mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Homework') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('leaves.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-calendar5 icon-2x text-info mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Leaves') }} ({{ $pending_leaves_count ?? 0 }})</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('certificates.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-certificate icon-2x text-success mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Certificates') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('accounting.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-coins icon-2x text-emerald mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Accounting') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('payroll.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-cash3 icon-2x text-primary mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Payroll') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('inventory.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-box icon-2x text-purple mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Inventory') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('transport.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-bus icon-2x text-warning mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Transport') }}</span>
-                        </a>
-                    </div>
-                    <div class="col-6 col-sm-3 col-md-3 col-lg mb-2">
-                        <a href="{{ route('messages.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
-                            <i class="icon-bubbles4 icon-2x text-info mb-1" aria-hidden="true"></i>
-                            <span class="font-size-xs font-weight-semibold text-dark">{{ __('Messages') }} ({{ $unread_messages_count ?? 0 }})</span>
-                        </a>
+
+                <div class="border-top pt-2 mt-1">
+                    <a class="d-inline-flex align-items-center text-secondary font-weight-semibold small text-decoration-none" data-toggle="collapse" href="#sms-more-tools" role="button" aria-expanded="false" aria-controls="sms-more-tools">
+                        <i class="icon-grid5 mr-1" aria-hidden="true"></i> {{ __('More Tools & ERP Modules') }}
+                        <i class="icon-arrow-down5 ml-1" aria-hidden="true"></i>
+                    </a>
+
+                    <div class="collapse mt-3" id="sms-more-tools">
+                        <div class="row text-center">
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('classes.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-windows2 text-success mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Classes') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('payments.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-coins text-emerald mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Fee Structures') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('exams.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-file-text text-danger mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Exam List') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('homework.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-notebook text-orange mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Homework') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('leaves.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-calendar5 text-info mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Leaves') }} ({{ $pending_leaves_count ?? 0 }})</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('certificates.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-certificate text-success mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Certificates') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('accounting.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-coins text-primary mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Accounting') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('payroll.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-cash3 text-primary mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Payroll') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('transport.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-bus text-warning mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Transport') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3 col-lg mb-2">
+                                <a href="{{ route('messages.index') }}" class="btn btn-light border w-100 py-2 d-flex flex-column align-items-center justify-content-center h-100">
+                                    <i class="icon-bubbles4 text-info mb-1" aria-hidden="true"></i>
+                                    <span class="font-size-xs font-weight-semibold text-dark">{{ __('Messages') }} ({{ $unread_messages_count ?? 0 }})</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

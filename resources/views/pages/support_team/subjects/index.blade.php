@@ -208,31 +208,21 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        <div class="list-icons">
-                                            <div class="dropdown">
-                                                <a href="#" class="list-icons-item" data-toggle="dropdown" aria-expanded="false">
-                                                    <i class="icon-menu9"></i>
+                                        <div class="d-inline-flex align-items-center" style="gap: 0.35rem;">
+                                            @if(Qs::userIsTeamSA())
+                                                <a href="{{ route('subjects.edit', $s->id) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Edit Subject') }}">
+                                                    <i class="icon-pencil"></i> {{ __('Edit') }}
                                                 </a>
-
-                                                <div class="dropdown-menu dropdown-menu-right shadow-sm">
-                                                    @if(Qs::userIsTeamSA())
-                                                        <a href="{{ route('subjects.edit', $s->id) }}" class="dropdown-item">
-                                                            <i class="icon-pencil text-primary"></i> {{ __('Edit Subject') }}
-                                                        </a>
-                                                    @endif
-
-                                                    @if(Qs::userIsSuperAdmin())
-                                                        <div class="dropdown-divider"></div>
-                                                        <a id="{{ $s->id }}" onclick="confirmDelete(this.id)" href="#" class="dropdown-item text-danger">
-                                                            <i class="icon-trash"></i> {{ __('Delete Subject') }}
-                                                        </a>
-                                                        <form method="post" id="item-delete-{{ $s->id }}" action="{{ route('subjects.destroy', $s->id) }}" class="hidden">
-                                                            @csrf
-                                                            @method('delete')
-                                                        </form>
-                                                    @endif
-                                                </div>
-                                            </div>
+                                            @endif
+                                            @if(Qs::userIsSuperAdmin())
+                                                <a id="{{ $s->id }}" onclick="confirmDelete(this.id)" href="#" class="btn btn-sm btn-outline-danger" title="{{ __('Delete Subject') }}">
+                                                    <i class="icon-trash"></i>
+                                                </a>
+                                                <form method="post" id="item-delete-{{ $s->id }}" action="{{ route('subjects.destroy', $s->id) }}" class="hidden">
+                                                    @csrf
+                                                    @method('delete')
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -365,40 +355,50 @@
                                 </div>
 
                                 <div class="card-body p-4">
-                                    <form class="ajax-store" method="post" action="{{ route('subjects.store') }}">
+                                    <form data-reload="page" class="ajax-store" method="post" action="{{ route('subjects.store') }}">
                                         @csrf
-                                        <div class="form-group mb-3">
-                                            <label class="font-weight-semibold">{{ __('Subject Title') }}: <span class="text-danger">*</span></label>
-                                            <input name="name" value="{{ old('name') }}" required type="text" class="form-control" placeholder="{{ __('e.g. Mathematics, Compulsory English, Science') }}">
-                                            <span class="form-text text-muted font-size-xs">{{ __('Official subject course name displayed on marksheets and report cards.') }}</span>
+                                        <div class="row">
+                                            <div class="col-md-8 form-group mb-3">
+                                                <label for="subject_name_input" class="font-weight-semibold">{{ __('Subject Title') }} <span class="text-danger">*</span></label>
+                                                <input id="subject_name_input" name="name" value="{{ old('name') }}" required type="text" class="form-control" placeholder="{{ __('e.g. Mathematics, English, Science') }}">
+                                            </div>
+
+                                            <div class="col-md-4 form-group mb-3">
+                                                <label for="subject_slug_input" class="font-weight-semibold">{{ __('Short Code') }} <small class="text-muted">({{ __('Auto') }})</small></label>
+                                                <input id="subject_slug_input" name="slug" value="{{ old('slug') }}" type="text" class="form-control" placeholder="{{ __('e.g. MATH') }}">
+                                            </div>
                                         </div>
 
                                         <div class="form-group mb-3">
-                                            <label class="font-weight-semibold">{{ __('Short Code / Abbreviation') }}: <span class="text-danger">*</span></label>
-                                            <input name="slug" value="{{ old('slug') }}" required type="text" class="form-control" placeholder="{{ __('e.g. MATH, ENG, SCI') }}">
-                                            <span class="form-text text-muted font-size-xs">{{ __('Short code utilized on timetables, exam schedules, and grade sheets.') }}</span>
-                                        </div>
-
-                                        <div class="form-group mb-3">
-                                            <label for="my_class_id" class="font-weight-semibold">{{ __('Academic Class') }}: <span class="text-danger">*</span></label>
-                                            <select required data-placeholder="{{ __('Select Class') }}" class="form-control select" name="my_class_id" id="my_class_id">
-                                                <option value="">{{ __('Choose Class...') }}</option>
-                                                @foreach($my_classes as $c)
-                                                    <option {{ old('my_class_id') == $c->id ? 'selected' : '' }} value="{{ $c->id }}">{{ $c->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <span class="form-text text-muted font-size-xs">{{ __('Grade level to which this subject belongs.') }}</span>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <label class="font-weight-semibold mb-0">{{ __('Select Class(es)') }} <span class="text-danger">*</span></label>
+                                                <button type="button" id="toggle-all-subject-classes" class="btn btn-sm btn-light border">
+                                                    {{ __('Select All Classes') }}
+                                                </button>
+                                            </div>
+                                            <div class="border rounded p-3 bg-light" style="max-height: 180px; overflow-y: auto;">
+                                                <div class="row">
+                                                    @foreach($my_classes as $c)
+                                                        <div class="col-6 col-sm-4 mb-2">
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input subject-class-cb" id="subj-class-{{ $c->id }}" name="my_class_ids[]" value="{{ $c->id }}" {{ in_array($c->id, (array) old('my_class_ids', [])) ? 'checked' : '' }}>
+                                                                <label class="custom-control-label font-weight-medium" for="subj-class-{{ $c->id }}">{{ $c->name }}</label>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                            <span class="form-text text-muted font-size-xs">{{ __('Pick one class or multiple classes at once (e.g. add English to all grades in one click).') }}</span>
                                         </div>
 
                                         <div class="form-group mb-4">
-                                            <label for="teacher_id" class="font-weight-semibold">{{ __('Subject Teacher') }}: <span class="text-danger">*</span></label>
-                                            <select required data-placeholder="{{ __('Select Teacher') }}" class="form-control select-search" name="teacher_id" id="teacher_id">
-                                                <option value="">{{ __('Choose Instructor...') }}</option>
+                                            <label for="teacher_id" class="font-weight-semibold">{{ __('Subject Teacher') }} <small class="text-muted">({{ __('Optional — can assign later') }})</small></label>
+                                            <select data-placeholder="{{ __('Optional: Assign Later') }}" class="form-control select-search" name="teacher_id" id="teacher_id">
+                                                <option value="">{{ __('Optional: Assign Later') }}</option>
                                                 @foreach($teachers as $t)
                                                     <option {{ old('teacher_id') == Qs::hash($t->id) ? 'selected' : '' }} value="{{ Qs::hash($t->id) }}">{{ $t->name }}</option>
                                                 @endforeach
                                             </select>
-                                            <span class="form-text text-muted font-size-xs">{{ __('Designated teacher responsible for marks evaluation and timetable scheduling.') }}</span>
                                         </div>
 
                                         <div class="text-right">
@@ -416,4 +416,26 @@
         </div>
     </div>
 
+@endsection
+
+@section('scripts')
+<script>
+    $(function() {
+        var slugEdited = false;
+        $('#subject_slug_input').on('input', function() {
+            slugEdited = $(this).val().trim().length > 0;
+        });
+        $('#subject_name_input').on('input', function() {
+            if (slugEdited) return;
+            var clean = $(this).val().replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 5);
+            $('#subject_slug_input').val(clean);
+        });
+        $('#toggle-all-subject-classes').on('click', function() {
+            var $cbs = $('.subject-class-cb');
+            var allChecked = $cbs.length > 0 && $cbs.filter(':checked').length === $cbs.length;
+            $cbs.prop('checked', !allChecked);
+            $(this).text(allChecked ? '{{ __("Select All Classes") }}' : '{{ __("Clear All") }}');
+        });
+    });
+</script>
 @endsection

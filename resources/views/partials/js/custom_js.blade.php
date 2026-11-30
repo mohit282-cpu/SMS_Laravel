@@ -207,15 +207,11 @@
     $('form.ajax-store').on('submit', function(ev){
         ev.preventDefault();
         submitForm($(this), 'store');
-        var div = $(this).data('reload');
-        div ? reloadDiv(div) : '';
     });
 
     $('form.ajax-update').on('submit', function(ev){
         ev.preventDefault();
         submitForm($(this));
-        var div = $(this).data('reload');
-        div ? reloadDiv(div) : '';
     });
 
     $('.download-receipt').on('click', function(ev){
@@ -225,6 +221,10 @@
     });
 
     function reloadDiv(div){
+        if (div === 'page') {
+            window.location.reload();
+            return;
+        }
         var url = window.location.href;
         url = url + ' '+ div;
         $(div).load( url );
@@ -249,14 +249,28 @@
                : flash({msg:resp.msg, type:'danger'});
             hideAjaxAlert();
             enableBtn(btn);
-            formType == 'store' ? clearForm(form) : '';
+            if (resp.ok) {
+                formType == 'store' ? clearForm(form) : '';
+                var div = form.data('reload');
+                if (div) {
+                    reloadDiv(div);
+                    return resp;
+                }
+            }
             scrollTo('body');
             return resp;
         });
         req.fail(function(e){
             if (e.status == 422){
-                var errors = e.responseJSON.errors;
-                displayAjaxErr(errors);
+                if (e.responseJSON && e.responseJSON.errors) {
+                    displayAjaxErr(e.responseJSON.errors);
+                } else if (e.responseJSON && e.responseJSON.msg) {
+                    displayAjaxErr([e.responseJSON.msg]);
+                }
+            }
+            if (e.status == 403){
+                var msg403 = (e.responseJSON && e.responseJSON.msg) ? e.responseJSON.msg : 'You are not authorized to perform this action.';
+                displayAjaxErr([msg403]);
             }
            if(e.status == 500){
                displayAjaxErr([e.status + ' ' + e.statusText + ' Please Check for Duplicate entry or Contact School Administrator/IT Personnel'])
@@ -500,6 +514,54 @@
             if ($(this).val()) {
                 $(this).trigger('change');
             }
+        });
+
+        // Sidebar Quick Filter
+        $('#sms-sidebar-filter').on('input', function() {
+            var q = $(this).val().trim().toLowerCase();
+            var $nav = $('.sms-sidebar .nav-sidebar');
+            if (!q) {
+                $nav.find('.nav-item, .sms-sidebar-section-label').show();
+                $nav.find('.nav-item-submenu').each(function() {
+                    if (!$(this).hasClass('nav-item-open')) {
+                        $(this).children('.nav-group-sub').css('display', '');
+                    }
+                });
+                return;
+            }
+            $nav.find('.sms-sidebar-section-label').hide();
+            $nav.children('.nav-item').each(function() {
+                var $top = $(this);
+                var $sub = $top.children('.nav-group-sub');
+                if ($sub.length) {
+                    var anyChildMatch = false;
+                    $sub.find('.nav-item').each(function() {
+                        var $li = $(this);
+                        var text = $li.children('a').text().trim().toLowerCase();
+                        var match = text.indexOf(q) !== -1;
+                        if ($li.children('.nav-group-sub').length) {
+                            var deepMatch = false;
+                            $li.children('.nav-group-sub').find('.nav-item').each(function() {
+                                var m = $(this).text().trim().toLowerCase().indexOf(q) !== -1;
+                                $(this).toggle(m);
+                                if (m) deepMatch = true;
+                            });
+                            match = match || deepMatch;
+                            $li.children('.nav-group-sub').toggle(deepMatch);
+                        }
+                        $li.toggle(match);
+                        if (match) anyChildMatch = true;
+                    });
+                    var topMatch = $top.children('a').text().trim().toLowerCase().indexOf(q) !== -1;
+                    $top.toggle(anyChildMatch || topMatch);
+                    if (anyChildMatch) {
+                        $sub.show();
+                    }
+                } else {
+                    var txt = $top.text().trim().toLowerCase();
+                    $top.toggle(txt.indexOf(q) !== -1);
+                }
+            });
         });
     });
 

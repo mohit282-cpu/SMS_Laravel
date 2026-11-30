@@ -32,8 +32,8 @@
                         <select data-placeholder="Minute" required class="select-search form-control" name="min_from" id="min_from">
 
                             <option value=""></option>
-                            <option value="00">00</option>
-                            <option value="05">05</option>
+                            <option {{ $tms->min_from == '00' ? 'selected' : '' }} value="00">00</option>
+                            <option {{ $tms->min_from == '05' ? 'selected' : '' }} value="05">05</option>
                             @for($t=10; $t<=55; $t+=5)
                                 <option {{ $tms->min_from == $t ? 'selected' : '' }} value="{{ $t }}">{{ $t}}</option>
                             @endfor
@@ -70,8 +70,8 @@
                         <select data-placeholder="Minute" required class="select-search form-control" name="min_to" id="min_to">
 
                             <option value=""></option>
-                            <option value="00">00</option>
-                            <option value="05">05</option>
+                            <option {{ $tms->min_to == '00' ? 'selected' : '' }} value="00">00</option>
+                            <option {{ $tms->min_to == '05' ? 'selected' : '' }} value="05">05</option>
                             @for($t=10; $t<=55; $t+=5)
                                 <option {{ $tms->min_to == $t ? 'selected' : '' }} value="{{ $t }}">{{ $t}}</option>
                             @endfor

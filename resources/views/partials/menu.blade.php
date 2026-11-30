@@ -32,9 +32,17 @@
         </div>
         <!-- /user menu -->
 
+        <!-- Sidebar Quick Filter -->
+        <div class="sms-sidebar-filter-wrap position-relative">
+            <i class="icon-search4 sms-sidebar-filter-icon" aria-hidden="true"></i>
+            <input type="search" id="sms-sidebar-filter" class="sms-sidebar-filter-input" placeholder="{{ __('Filter menu...') }}" aria-label="{{ __('Filter menu') }}" autocomplete="off">
+        </div>
+
         <!-- Main navigation -->
         <div class="sidebar-nav-container card-sidebar-mobile">
             <ul class="nav nav-sidebar" data-nav-type="accordion">
+
+                <li class="sms-sidebar-section-label">{{ __('Daily Tasks') }}</li>
 
                 <!-- Main -->
                 <li class="nav-item">
@@ -64,33 +72,23 @@
                     </li>
                     @endif
 
-                {{--Administrative--}}
-                @if(Qs::userIsAdministrative())
-                    <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['payments.index', 'payments.create', 'payments.invoice', 'payments.receipts', 'payments.edit', 'payments.manage', 'payments.show', 'payments.monthly_billing', 'payments.reports']) ? 'nav-item-expanded nav-item-open' : '' }} ">
-                        <a href="#" class="nav-link"><i class="icon-office"></i> <span> {{ __('Administrative') }}</span></a>
+                {{--Fees & Payments (Flattened for 1-click access)--}}
+                @if(Qs::userIsAdministrative() && Qs::userIsTeamAccount())
+                    <li class="sms-sidebar-section-label">{{ __('Fees & Finance') }}</li>
+                    <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['payments.index', 'payments.create', 'payments.invoice', 'payments.receipts', 'payments.edit', 'payments.manage', 'payments.show', 'payments.monthly_billing', 'payments.reports']) ? 'nav-item-expanded nav-item-open' : '' }}">
+                        <a href="#" class="nav-link"><i class="icon-cash3"></i> <span>{{ __('Fees & Payments') }}</span></a>
 
-                        <ul class="nav nav-group-sub" data-submenu-title="{{ __('Administrative') }}">
-
-                            {{--Payments--}}
-                            @if(Qs::userIsTeamAccount())
-                            <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['payments.index', 'payments.create', 'payments.edit', 'payments.manage', 'payments.show', 'payments.invoice', 'payments.monthly_billing', 'payments.reports']) ? 'nav-item-expanded' : '' }}">
-
-                                <a href="#" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.index', 'payments.edit', 'payments.create', 'payments.manage', 'payments.show', 'payments.invoice', 'payments.monthly_billing', 'payments.reports']) ? 'active' : '' }}">{{ __('Payments') }}</a>
-
-                                <ul class="nav nav-group-sub">
-                                    <li class="nav-item"><a href="{{ route('payments.create') }}" class="nav-link {{ Route::is('payments.create') ? 'active' : '' }}">{{ __('Create Payment') }}</a></li>
-                                    <li class="nav-item"><a href="{{ route('payments.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.index', 'payments.edit', 'payments.show']) ? 'active' : '' }}">{{ __('Manage Payments') }}</a></li>
-                                    <li class="nav-item"><a href="{{ route('payments.monthly_billing') }}" class="nav-link {{ Route::is('payments.monthly_billing') ? 'active' : '' }}">{{ __('Monthly Billing (BS)') }}</a></li>
-                                    <li class="nav-item"><a href="{{ route('payments.reports') }}" class="nav-link {{ Route::is('payments.reports') ? 'active' : '' }}">{{ __('Fee Reports (BS)') }}</a></li>
-                                    <li class="nav-item"><a href="{{ route('payments.manage') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.manage', 'payments.invoice', 'payments.receipts']) ? 'active' : '' }}">{{ __('Student Payments') }}</a></li>
-
-                                </ul>
-
-                            </li>
-                            @endif
+                        <ul class="nav nav-group-sub" data-submenu-title="{{ __('Fees & Payments') }}">
+                            <li class="nav-item"><a href="{{ route('payments.manage') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.manage', 'payments.invoice', 'payments.receipts']) ? 'active' : '' }}">{{ __('Collect Student Fees') }}</a></li>
+                            <li class="nav-item"><a href="{{ route('payments.monthly_billing') }}" class="nav-link {{ Route::is('payments.monthly_billing') ? 'active' : '' }}">{{ __('Monthly Billing (BS)') }}</a></li>
+                            <li class="nav-item"><a href="{{ route('payments.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.index', 'payments.edit', 'payments.show']) ? 'active' : '' }}">{{ __('Fee Structures') }}</a></li>
+                            <li class="nav-item"><a href="{{ route('payments.create') }}" class="nav-link {{ Route::is('payments.create') ? 'active' : '' }}">{{ __('Create Fee / Payment') }}</a></li>
+                            <li class="nav-item"><a href="{{ route('payments.reports') }}" class="nav-link {{ Route::is('payments.reports') ? 'active' : '' }}">{{ __('Fee Reports (BS)') }}</a></li>
                         </ul>
                     </li>
                 @endif
+
+                <li class="sms-sidebar-section-label">{{ __('Students & People') }}</li>
 
                 {{--Manage Students--}}
                 @if(Qs::userIsTeamSAT())
@@ -147,6 +145,7 @@
                     </li>
 
                     {{--Manage Classes--}}
+                    <li class="sms-sidebar-section-label">{{ __('School Setup') }}</li>
                     <li class="nav-item">
                         <a href="{{ route('classes.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['classes.index','classes.edit']) ? 'active' : '' }}"><i class="icon-windows2"></i> <span> {{ __('Classes') }}</span></a>
                     </li>
@@ -296,6 +295,7 @@
                 @endif
 
                 {{--Noticeboard--}}
+                <li class="sms-sidebar-section-label">{{ __('Campus & Communication') }}</li>
                 <li class="nav-item">
                     <a href="{{ route('notices.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['notices.index', 'notices.show', 'notices.create', 'notices.edit']) ? 'active' : '' }}">
                         <i class="icon-newspaper"></i> <span>{{ __('Noticeboard') }}</span>

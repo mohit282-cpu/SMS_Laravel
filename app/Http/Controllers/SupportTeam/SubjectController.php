@@ -37,8 +37,31 @@ class SubjectController extends Controller
 
     public function store(SubjectCreate $req)
     {
-        $data = $req->all();
-        $this->my_class->createSubject($data);
+        $data = $req->only(['name', 'slug', 'teacher_id']);
+        if (empty($data['slug'])) {
+            $clean = preg_replace('/[^A-Za-z0-9]/', '', $data['name']);
+            $data['slug'] = strtoupper(substr($clean, 0, 5) ?: 'SUB');
+        }
+
+        $classIds = $req->input('my_class_ids');
+        if (!is_array($classIds) || empty($classIds)) {
+            $classIds = [$req->input('my_class_id')];
+        }
+
+        $created = 0;
+        foreach (array_unique(array_filter($classIds)) as $classId) {
+            $exists = \App\Models\Subject::where('my_class_id', $classId)
+                ->whereRaw('LOWER(name) = ?', [strtolower(trim($data['name']))])
+                ->exists();
+            if (!$exists) {
+                $this->my_class->createSubject(array_merge($data, ['my_class_id' => $classId]));
+                $created++;
+            }
+        }
+
+        if ($created === 0) {
+            return response()->json(['ok' => false, 'msg' => __('Subject already exists for the selected class(es).')], 422);
+        }
 
         return Qs::jsonStoreOk();
     }

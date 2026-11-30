@@ -1,7 +1,8 @@
+@if(Qs::userIsTeamSA())
 <div class="row">
     <div class="col-md-12">
         <div class="alert alert-info text-center">
-            <span>You can Add New Time Slots or Choose To Use Existing Time Slots of Another Timetable. <strong>NB:</strong> Using Exisiting Time Slots Resets The Current Timetable</span>
+            <span>You can Add New Time Slots or Choose To Use Existing Time Slots of Another Timetable. <strong>NB:</strong> Using Existing Time Slots Resets The Current Timetable</span>
         </div>
     </div>
 
@@ -12,93 +13,27 @@
                 {!! Qs::getPanelOptions() !!}
             </div>
 
-            <div class="card-body collapse">
+            <div class="card-body">
                 <div class="col-md-12">
-                    <form data-reload="#time_slots_table" class="ajax-store" method="post" action="{{ route('ts.store') }}">
+                    <form data-reload="page" class="ajax-store" method="post" action="{{ route('ts.store') }}">
                         @csrf
                         <input name="ttr_id" value="{{ $ttr->id }}" type="hidden">
 
-                        {{--TIME BEGIN--}}
-                        <div class="form-group row">
-                            <label class="col-lg-3 col-form-label font-weight-semibold">Start Time <span
-                                        class="text-danger">*</span></label>
-
-                            <div class="col-lg-3">
-                                <select data-placeholder="Hour" required class="select-search form-control" name="hour_from" id="hour_from">
-
-                                    <option value=""></option>
-                                    @for($t=1; $t<=12; $t++)
-                                        <option {{ old('hour_from') == $t ? 'selected' : '' }} value="{{ $t }}">{{ $t}}</option>
-                                    @endfor
-                                </select>
+                        {{--TIME BEGIN & END (Simple 2-input picker)--}}
+                        <div class="row">
+                            <div class="col-sm-6 form-group">
+                                <label for="time_from_input" class="font-weight-semibold">{{ __('Start Time') }} <span class="text-danger">*</span></label>
+                                <input type="time" id="time_from_input" name="time_from_input" value="{{ old('time_from_input', '09:00') }}" required class="form-control">
                             </div>
 
-                            <div class="col-lg-3">
-                                <select data-placeholder="Minute" required class="select-search form-control" name="min_from" id="min_from">
-
-                                    <option value=""></option>
-                                    <option value="00">00</option>
-                                    <option value="05">05</option>
-                                    @for($t=10; $t<=55; $t+=5)
-                                        <option {{ old('min_from') == $t ? 'selected' : '' }} value="{{ $t }}">{{ $t}}</option>
-                                    @endfor
-                                </select>
-                            </div>
-
-                            <div class="col-lg-3">
-                                <select data-placeholder="Meridian" required class="select form-control" name="meridian_from" id="meridian_from">
-
-                                    <option value=""></option>
-                                    <option {{ old('meridian_from') == 'AM' ? 'selected' : '' }} value="AM">AM
-                                    </option>
-                                    <option {{ old('meridian_from') == 'PM' ? 'selected' : '' }} value="PM">PM
-                                    </option>
-                                </select>
+                            <div class="col-sm-6 form-group">
+                                <label for="time_to_input" class="font-weight-semibold">{{ __('End Time') }} <span class="text-danger">*</span></label>
+                                <input type="time" id="time_to_input" name="time_to_input" value="{{ old('time_to_input', '09:45') }}" required class="form-control">
                             </div>
                         </div>
-
-                        {{--TIME END--}}
-                        <div class="form-group row">
-                            <label class="col-lg-3 col-form-label font-weight-semibold">End Time <span class="text-danger">*</span></label>
-
-                            <div class="col-lg-3">
-                                <select data-placeholder="Hour" required class="select-search form-control" name="hour_to" id="hour_to">
-
-                                    <option value=""></option>
-                                    @for($t=1; $t<=12; $t++)
-                                        <option {{ old('hour_to') == $t ? 'selected' : '' }} value="{{ $t }}">{{ $t}}</option>
-                                    @endfor
-                                </select>
-                            </div>
-
-                            <div class="col-lg-3">
-                                <select data-placeholder="Minute" required class="select-search form-control" name="min_to" id="min_to">
-
-                                    <option value=""></option>
-                                    <option value="00">00</option>
-                                    <option value="05">05</option>
-                                    @for($t=10; $t<=55; $t+=5)
-                                        <option {{ old('min_to') == $t ? 'selected' : '' }} value="{{ $t }}">{{ $t}}</option>
-                                    @endfor
-                                </select>
-                            </div>
-
-                            <div class="col-lg-3">
-                                <select data-placeholder="Meridian" required class="select form-control"
-                                        name="meridian_to" id="meridian_to">
-
-                                    <option value=""></option>
-                                    <option {{ old('meridian_to') == 'AM' ? 'selected' : '' }} value="AM">AM
-                                    </option>
-                                    <option {{ old('meridian_to') == 'PM' ? 'selected' : '' }} value="PM">PM
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
 
                         <div class="text-right">
-                            <button  type="submit" class="btn btn-primary">Submit form <i class="icon-paperplane ml-2"></i></button>
+                            <button type="submit" class="btn btn-primary">{{ __('Add Time Slot') }} <i class="icon-paperplane ml-2"></i></button>
                         </div>
                     </form>
                 </div>
@@ -114,17 +49,17 @@
                 {!! Qs::getPanelOptions() !!}
             </div>
 
-            <div class="card-body collapse">
+            <div class="card-body">
                 <div class="col-md-12">
                     <form method="post" action="{{ route('ts.use', $ttr->id) }}">
                         @csrf
 
                         {{--TIME BEGIN--}}
-                        <div class="form-group">
-                            <label for="ttr_id" class="col-form-label-lg font-weight-semibold mb-lg-2">Select Existing Time Slots <span class="text-danger">*</span></label>
+                        <div class="form-group row">
+                            <label for="ttr_id" class="col-lg-4 col-form-label font-weight-semibold">Select Existing Time Slots <span class="text-danger">*</span></label>
 
                             <div class="col-lg-8">
-                                <select id="ttr_id" data-placeholder="Select..." required class="select-search form-control-lg" name="ttr_id">
+                                <select id="ttr_id" data-placeholder="Select..." required class="select-search form-control" name="ttr_id">
 
                                     <option value=""></option>
                                     @foreach($ts_existing as $ttr_ts)
@@ -136,7 +71,7 @@
                         </div>
 
                         <div class="text-right">
-                            <button type="submit" class="btn btn-lg btn-success">Submit form <i class="icon-paperplane ml-2"></i></button>
+                            <button type="submit" class="btn btn-success">Submit form <i class="icon-paperplane ml-2"></i></button>
                         </div>
                     </form>
                 </div>
@@ -145,3 +80,8 @@
         </div>
     </div>
 </div>
+@else
+<div class="alert alert-info border-0">
+    Time slots are managed by School Administrators. You can view the configured time slots below and schedule subjects in the <strong>Add Subject</strong> / <strong>Edit Subjects</strong> tabs.
+</div>
+@endif
