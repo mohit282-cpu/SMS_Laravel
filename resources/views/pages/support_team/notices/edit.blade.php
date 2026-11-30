@@ -5,7 +5,7 @@
     <div class="card shadow-sm border-0" style="border-radius: 14px;">
         <div class="card-header d-flex align-items-center justify-content-between bg-white border-bottom py-3">
             <h5 class="card-title font-weight-bold mb-0 text-dark" style="font-size: 1.1rem;">
-                <i class="icon-pencil mr-2" style="color: #FF5700;"></i>{{ __('Edit School Notice') }} &bull; {{ $notice->title }}
+                <i class="icon-pencil mr-2" style="color: #1A3D63;"></i>{{ __('Edit School Notice') }} &bull; {{ $notice->title }}
             </h5>
             <a href="{{ route('notices.index') }}" class="btn btn-outline-secondary btn-sm font-weight-semibold" style="border-radius: 8px;">
                 <i class="icon-arrow-left52 mr-1"></i>{{ __('Back to Notices') }}
@@ -63,7 +63,7 @@
                                     <label class="custom-control-label font-weight-semibold text-success" for="edit_notice_is_published">{{ __('Published') }}</label>
                                 </div>
                             </div>
-                            <button type="submit" class="btn text-white btn-block font-weight-semibold shadow-sm" style="background: #FF5700; border-radius: 8px;">
+                            <button type="submit" class="btn text-white btn-block font-weight-semibold shadow-sm" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                                 <i class="icon-sync mr-2"></i>{{ __('Update Notice') }}
                             </button>
                         </div>

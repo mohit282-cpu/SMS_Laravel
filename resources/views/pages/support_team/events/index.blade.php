@@ -7,8 +7,8 @@
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                        <i class="icon-calendar3 icon-2x" style="color: #FF5700;"></i>
+                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
+                        <i class="icon-calendar3 icon-2x" style="color: #1A3D63;"></i>
                     </div>
                     <div>
                         <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
@@ -21,14 +21,11 @@
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <span class="badge badge-light border px-3 py-2 text-dark font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-calendar22 mr-1 text-primary"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                    </span>
                     <span class="badge badge-primary px-3 py-2 font-size-sm shadow-sm" style="border-radius: 8px;">
                         <i class="icon-graduation mr-1"></i> {{ __('Session') }}: {{ $active_year ? $active_year->code : Qs::getSetting('current_session') }}
                     </span>
                     @if($isAdmin)
-                        <a href="{{ route('events.create') }}" class="btn text-white btn-sm font-weight-semibold shadow-sm ml-md-2" style="background: #FF5700; border-radius: 8px;">
+                        <a href="{{ route('events.create') }}" class="btn text-white btn-sm font-weight-semibold shadow-sm ml-md-2" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                             <i class="icon-plus2 mr-1"></i>{{ __('Create Event') }}
                         </a>
                     @endif
@@ -40,7 +37,7 @@
     {{-- 4 Metric KPI Stat Cards --}}
     <div class="row mb-4">
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #4f46e5 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -48,8 +45,8 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($total_events ?? 0) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('All registered calendar items') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(79, 70, 229, 0.1);">
-                            <i class="icon-calendar3 icon-2x" style="color: #4f46e5;"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
+                            <i class="icon-calendar3 icon-2x" style="color: #1A3D63;"></i>
                         </div>
                     </div>
                 </div>
@@ -57,7 +54,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #f59e0b !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -74,7 +71,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #10b981 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -91,7 +88,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #06b6d4 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -99,7 +96,7 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($published_count ?? 0) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('Visible to staff & students') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(6, 182, 212, 0.1);">
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
                             <i class="icon-megaphone icon-2x" style="color: #06b6d4;"></i>
                         </div>
                     </div>
@@ -112,7 +109,7 @@
     <div class="card shadow-sm border-0" style="border-radius: 14px;">
         <div class="card-header d-flex align-items-center justify-content-between bg-white border-bottom py-3">
             <h5 class="card-title font-weight-bold mb-0 text-dark" style="font-size: 1.05rem;">
-                <i class="icon-calendar52 mr-2" style="color: #FF5700;"></i>{{ __('Calendar & Event Operations') }}
+                <i class="icon-calendar52 mr-2" style="color: #1A3D63;"></i>{{ __('Calendar & Event Operations') }}
             </h5>
             <div class="d-flex align-items-center">
                 {!! Qs::getPanelOptions() !!}
@@ -472,7 +469,7 @@
                             </div>
 
                             <div class="text-right">
-                                <button type="submit" class="btn text-white px-4 font-weight-semibold shadow-sm" style="background: #FF5700; border-radius: 8px;">
+                                <button type="submit" class="btn text-white px-4 font-weight-semibold shadow-sm" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                                     <i class="icon-checkmark mr-1"></i> {{ __('Save & Publish Event') }}
                                 </button>
                             </div>
@@ -495,7 +492,7 @@
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-3 d-flex align-items-center">
-                        <span class="badge" id="eventModalType" style="background: #FF5700; color: #fff; padding: 4px 8px; border-radius: 6px;">EVENT</span>
+                        <span class="badge" id="eventModalType" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;color: #fff; padding: 4px 8px; border-radius: 6px;">EVENT</span>
                         <span class="text-muted font-size-sm ml-2 font-weight-medium" id="eventModalDate"></span>
                     </div>
                     <p class="text-dark mb-0" id="eventModalDesc" style="white-space: pre-wrap; font-size: 0.95rem; line-height: 1.6;"></p>

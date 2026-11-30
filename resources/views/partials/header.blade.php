@@ -17,14 +17,12 @@
 
         <div class="d-none d-sm-flex align-items-center mt-2 mt-sm-0">
             @if(Qs::userIsSuperAdmin())
-                <a href="{{ route('academic_years.index') }}" class="sms-session-pill">
-                    <span class="sms-session-dot" aria-hidden="true"></span>
-                    <span>{{ __('Session') }}: <strong>{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong></span>
+                <a href="{{ route('academic_years.index') }}" class="sms-session-context">
+                    {{ __('Session') }}: <strong class="text-dark">{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong>
                 </a>
             @else
-                <span class="sms-session-pill">
-                    <span class="sms-session-dot" aria-hidden="true"></span>
-                    <span>{{ __('Session') }}: <strong>{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong></span>
+                <span class="sms-session-context">
+                    {{ __('Session') }}: <strong class="text-dark">{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong>
                 </span>
             @endif
         </div>

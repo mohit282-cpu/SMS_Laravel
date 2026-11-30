@@ -5,17 +5,17 @@
             <div class="content d-flex justify-content-center align-items-center">
                 <form class="login-form" method="POST" action="{{ route('parent.activate.submit', $token) }}" style="width: 100%; max-width: 480px;">
                     @csrf
-                    <div class="card mb-0 shadow-lg" style="border-radius: 18px; border: 1px solid rgba(255, 87, 0, 0.2);">
+                    <div class="card mb-0" style="border-radius: 12px; border: 1px solid #D8E2EB;">
                         <div class="card-body p-4">
                             <div class="text-center mb-3">
-                                <div class="d-inline-flex align-items-center justify-content-center mb-2" style="width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 87, 0, 0.1);">
-                                    <i class="icon-shield-check icon-2x" style="color: #FF5700;"></i>
+                                <div class="d-inline-flex align-items-center justify-content-center mb-2" style="width: 56px; height: 56px; border-radius: 12px; background: #EAF0F5; color: #1A3D63;">
+                                    <i class="icon-shield-check icon-2x"></i>
                                 </div>
-                                <h3 class="font-weight-bold mb-1" style="color: #1A1A1A;">{{ __('Parent Account Activation') }}</h3>
+                                <h3 class="font-weight-bold mb-1" style="color: #0A1931;">{{ __('Parent Account Activation') }}</h3>
                                 <span class="d-block text-muted">{{ __('Welcome to SMS Academy Parent Portal') }}</span>
                             </div>
 
-                            <div class="alert alert-info border-0 py-2 px-3 mb-3" style="background: rgba(255, 87, 0, 0.08); border-left: 4px solid #FF5700 !important;">
+                            <div class="alert alert-info border-0 py-2 px-3 mb-3" style="background: #EAF2F8; border-left: 4px solid #4A7FA7 !important;">
                                 <div class="font-weight-semibold text-dark">{{ $parent->name }}</div>
                                 <div class="font-size-sm text-muted">
                                     @if($parent->phone) <span><i class="icon-phone mr-1"></i>{{ $parent->phone }}</span> @endif
@@ -64,7 +64,7 @@
                             </div>
 
                             <div class="form-group mt-4">
-                                <button type="submit" class="btn btn-block text-white font-weight-bold py-2" style="background: linear-gradient(135deg, #FF5700 0%, #E04800 100%); border: none; border-radius: 8px;">
+                                <button type="submit" class="btn btn-primary btn-block font-weight-semibold py-2">
                                     <i class="icon-checkmark4 mr-2"></i>{{ __('Activate Account & Sign In') }}
                                 </button>
                             </div>

@@ -5,7 +5,7 @@
     <div class="card">
         <div class="card-header header-elements-inline">
             <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.15rem;">
-                <i class="icon-calendar mr-2" style="color: #FF5700;"></i>{{ $ttr->name }}
+                <i class="icon-calendar mr-2" style="color: #1A3D63;"></i>{{ $ttr->name }}
             </h2>
             <div class="d-flex align-items-center flex-wrap gap-2">
                 <span class="badge badge-primary px-3 py-1 font-weight-semibold mr-2"><i class="icon-windows2 mr-1"></i>{{ $my_class->name }}</span>

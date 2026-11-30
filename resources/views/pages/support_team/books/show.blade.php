@@ -7,7 +7,7 @@
         <div class="col-md-4">
             <div class="card">
                 <div class="card-header header-elements-inline">
-                    <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;"><i class="icon-book mr-2" style="color: #FF5700;"></i>{{ __('Book Profile') }}</h2>
+                    <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;"><i class="icon-book mr-2" style="color: #1A3D63;"></i>{{ __('Book Profile') }}</h2>
                     <span class="badge {{ $book->available_copies > 0 ? 'badge-success' : 'badge-danger' }}">
                         {{ $book->available_copies > 0 ? __('Available') : __('Out of Stock') }}
                     </span>

@@ -5,8 +5,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFC">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6FAFD">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A1931">
     <meta id="csrf-token" name="csrf-token" content="{{ csrf_token() }}">
     <meta name="author" content="SMS Academy">
 
@@ -91,6 +91,17 @@
         @include('partials.footer')
     </div>
 </div>
+
+{{-- Optical Lens Refraction Filter for Mobile-Only Liquid Glass Controls --}}
+<svg width="0" height="0" style="position:absolute;pointer-events:none;opacity:0;" aria-hidden="true">
+    <defs>
+        <filter id="sms-liquid-glass-lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+            <feGaussianBlur in="noise" stdDeviation="1.2" result="softNoise" />
+            <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
 
 @include('partials.mobile_dock')
 @include('partials.inc_bottom')

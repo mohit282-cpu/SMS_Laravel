@@ -8,7 +8,7 @@
             <div class="card">
                 <div class="card-header header-elements-inline">
                     <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">
-                        <i class="icon-reading mr-2" style="color: #FF5700;"></i>{{ __('Currently Borrowed Books') }} ({{ count($my_loans) }})
+                        <i class="icon-reading mr-2" style="color: #1A3D63;"></i>{{ __('Currently Borrowed Books') }} ({{ count($my_loans) }})
                     </h2>
                     <div class="header-elements">
                         <a href="{{ route('books.catalogue') }}" class="btn btn-sm btn-outline-primary font-weight-bold">
@@ -78,7 +78,7 @@
             <div class="card">
                 <div class="card-header header-elements-inline">
                     <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">
-                        <i class="icon-hour-glass2 mr-2" style="color: #FF5700;"></i>{{ __('My Book Requests') }} ({{ count($my_requests) }})
+                        <i class="icon-hour-glass2 mr-2" style="color: #1A3D63;"></i>{{ __('My Book Requests') }} ({{ count($my_requests) }})
                     </h2>
                 </div>
 

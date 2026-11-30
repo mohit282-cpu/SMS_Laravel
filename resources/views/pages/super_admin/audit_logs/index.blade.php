@@ -27,32 +27,21 @@
         right: 0;
         height: 3px;
     }
-    .glass-card-primary::before { background: var(--sms-info); }
-    .glass-card-success::before { background: var(--sms-success); }
-    .glass-card-purple::before { background: linear-gradient(90deg, #8B5CF6, #6D28D9); }
-    .glass-card-warning::before { background: linear-gradient(90deg, #F59E0B, #D97706); }
-    .glass-card-danger::before { background: linear-gradient(90deg, #EF4444, #B91C1C); }
+    .glass-card-primary::before { background: var(--color-navy-800); }
+    .glass-card-success::before { background: var(--color-success); }
+    .glass-card-purple::before { background: var(--color-steel-500); }
+    .glass-card-warning::before { background: var(--color-warning); }
+    .glass-card-danger::before { background: var(--color-danger); }
 
     .pulse-dot {
         display: inline-block;
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: #10B981;
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-        animation: pulse-green 2s infinite;
-    }
-    @keyframes pulse-green {
-        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        background-color: var(--color-success);
     }
     .table-row-new {
-        animation: highlight-row 3s ease-out;
-    }
-    @keyframes highlight-row {
-        0% { background-color: rgba(254, 243, 199, 0.95); }
-        100% { background-color: transparent; }
+        background-color: rgba(179, 207, 229, 0.25);
     }
     .code-diff-box {
         background: #0F172A;

@@ -5,8 +5,8 @@
     <div class="card shadow-sm border-0" style="border-radius: 14px;">
         <div class="card-header d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between bg-white border-bottom py-3 gap-2">
             <div class="d-flex align-items-center">
-                <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 42px; height: 42px; border-radius: 10px; background: rgba(255, 87, 0, 0.12);">
-                    <i class="icon-newspaper" style="color: #FF5700; font-size: 1.25rem;"></i>
+                <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 42px; height: 42px; border-radius: 10px; background: rgba(26, 61, 99, 0.08);">
+                    <i class="icon-newspaper" style="color: #1A3D63; font-size: 1.25rem;"></i>
                 </div>
                 <div>
                     <h4 class="card-title font-weight-bold mb-0 text-dark" style="font-size: 1.15rem;">{{ $notice->title }}</h4>

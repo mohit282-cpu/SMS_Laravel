@@ -5,17 +5,6 @@
     {{-- Executive Header with Dual Date & Academic Session --}}
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 pb-3 border-bottom">
         <div>
-            <div class="d-flex flex-wrap align-items-center mb-1 gap-2">
-                <span class="badge badge-primary mr-2">
-                    <i class="icon-user-plus mr-1" aria-hidden="true"></i> {{ __('Student Admission') }}
-                </span>
-                <span class="badge badge-light border text-dark mr-2">
-                    <i class="icon-calendar22 mr-1 text-primary" aria-hidden="true"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                </span>
-                <span class="badge badge-light border text-muted">
-                    <i class="icon-graduation2 mr-1 text-secondary" aria-hidden="true"></i> {{ __('Session') }}: <strong>{{ Qs::getCurrentSession() }}</strong>
-                </span>
-            </div>
             <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Admit New Student') }}</h2>
         </div>
         <div class="d-flex align-items-center flex-wrap mt-3 mt-md-0" style="gap: 0.5rem;">
@@ -389,7 +378,7 @@
                             <button type="button" class="btn btn-secondary px-3 btn-prev-step" data-target="#tab-address">
                                 <i class="icon-arrow-left13 mr-2" aria-hidden="true"></i> {{ __('Previous') }}
                             </button>
-                            <button id="ajax-btn" type="submit" class="btn text-white px-5 py-2 font-weight-bold" style="background: #FF5700; border-radius: 8px; font-size: 1.05rem;">
+                            <button id="ajax-btn" type="submit" class="btn text-white px-5 py-2 font-weight-bold" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px; font-size: 1.05rem;">
                                 <i class="icon-check mr-2" aria-hidden="true"></i> {{ __('Complete Student Admission') }}
                             </button>
                         </div>

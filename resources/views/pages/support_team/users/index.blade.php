@@ -5,8 +5,8 @@
     <div class="card sms-card mb-4">
         <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
             <div class="d-flex align-items-center">
-                <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                    <i class="icon-users4 icon-2x" style="color: #FF5700;"></i>
+                <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
+                    <i class="icon-users4 icon-2x" style="color: #1A3D63;"></i>
                 </div>
                 <div>
                     <h2 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem;">{{ __('System Users & Staff Directory') }}</h2>
@@ -29,7 +29,7 @@
     <div class="card sms-card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title font-weight-bold mb-0">
-                <i class="icon-users4 mr-2" style="color: #FF5700;"></i>{{ __('Manage System Users') }}
+                <i class="icon-users4 mr-2" style="color: #1A3D63;"></i>{{ __('Manage System Users') }}
             </h5>
             {!! Qs::getPanelOptions() !!}
         </div>

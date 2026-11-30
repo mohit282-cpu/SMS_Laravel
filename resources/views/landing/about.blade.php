@@ -20,7 +20,7 @@
         <div class="container">
             <div class="hero-content">
                 <div class="hero-badge-pill">
-                    📜 Institutional Profile &amp; Academic Pamphlet
+                    Institutional profile &amp; academic pamphlet
                 </div>
                 <h1 class="hero-h1" style="font-size: 2.85rem;">
                     About {{ $schoolName }}
@@ -30,10 +30,10 @@
                 </p>
                 <div class="hero-cta-group">
                     <button type="button" onclick="openPamphletModal()" class="btn btn-gold">
-                        🖼️ View Official School Pamphlet Poster →
+                        <x-icon name="image" size="16" /> View official school pamphlet
                     </button>
                     <a href="{{ route('landing.contact') }}" class="btn btn-primary">
-                        Contact Admissions Office
+                        Contact admissions office
                     </a>
                 </div>
             </div>
@@ -55,12 +55,12 @@
                     </p>
 
                     <div class="admin-grid-2col">
-                        <div style="background-color: #f1f5f9; padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-blue);">
-                            <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--primary-navy);">NEB Affiliated</h3>
+                        <div style="background-color: #EAF0F5; padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid #1A3D63;">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary-navy);">NEB Affiliated</h3>
                             <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 0;">Recognized for strong board exam pass rates and distinction achievements.</p>
                         </div>
-                        <div style="background-color: #f1f5f9; padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-gold);">
-                            <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--primary-navy);">STEM Integrated</h3>
+                        <div style="background-color: #EAF0F5; padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid #4A7FA7;">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary-navy);">STEM Integrated</h3>
                             <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 0;">Hands-on robotics, computer science, and laboratory experimentation.</p>
                         </div>
                     </div>
@@ -85,7 +85,7 @@
                 <div class="stream-card scroll-anim" data-anim="left">
                     <div class="stream-card-body">
                         <div class="stream-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            <x-icon name="eye" size="22" />
                         </div>
                         <h3>Our Vision</h3>
                         <p style="margin-bottom: 0;">To be Koshi Province's benchmark secondary institution, celebrated for empowering ethical global leaders, innovators, and disciplined citizens.</p>
@@ -94,8 +94,8 @@
 
                 <div class="stream-card scroll-anim" data-anim="up">
                     <div class="stream-card-body">
-                        <div class="stream-icon" style="background-color: #fef3c7; color: var(--accent-gold);">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                        <div class="stream-icon">
+                            <x-icon name="file-text" size="22" />
                         </div>
                         <h3>Our Mission</h3>
                         <p style="margin-bottom: 0;">To provide student-centric education combining rigorous academic standards, modern STEM technology, sportsmanship, and civic integrity.</p>
@@ -104,8 +104,8 @@
 
                 <div class="stream-card scroll-anim" data-anim="right">
                     <div class="stream-card-body">
-                        <div class="stream-icon" style="background-color: #dcfce7; color: #166534;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <div class="stream-icon">
+                            <x-icon name="shield-check" size="22" />
                         </div>
                         <h3>Core Values</h3>
                         <p style="margin-bottom: 0;">Integrity, Excellence, Inclusivity, Environmental Responsibility, and Lifelong Intellectual Curiosity.</p>

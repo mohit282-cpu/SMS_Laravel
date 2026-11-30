@@ -7,8 +7,8 @@
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                        <i class="icon-books icon-2x" style="color: #FF5700;"></i>
+                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
+                        <i class="icon-books icon-2x" style="color: #1A3D63;"></i>
                     </div>
                     <div>
                         <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
@@ -21,17 +21,11 @@
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <span class="badge badge-light border px-3 py-2 text-dark font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-calendar22 mr-1 text-primary"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                    </span>
-                    <span class="badge badge-primary px-3 py-2 font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-graduation mr-1"></i> {{ __('Session') }}: {{ Qs::getSetting('current_session') }}
-                    </span>
                     @if(Qs::userIsTeamLibrary())
                         <a href="{{ route('books.circulations') }}" class="btn btn-outline-primary btn-sm font-weight-semibold shadow-sm ml-md-2" style="border-radius: 8px;">
                             <i class="icon-sync mr-1"></i>{{ __('Circulations') }}
                         </a>
-                        <button type="button" class="btn text-white btn-sm font-weight-semibold shadow-sm" onclick="$('a[href=\'#new-book\']').tab('show');" style="background: #FF5700; border-radius: 8px;">
+                        <button type="button" class="btn text-white btn-sm font-weight-semibold shadow-sm" onclick="$('a[href=\'#new-book\']').tab('show');" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                             <i class="icon-plus2 mr-1"></i>{{ __('Add New Book') }}
                         </button>
                     @endif
@@ -43,7 +37,7 @@
     {{-- Stats Cards Row --}}
     <div class="row mb-4">
         <div class="col-sm-6 col-xl-2 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #4f46e5 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -51,7 +45,7 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($stats['total_titles'] ?? 0) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('Distinct books') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 10px; background: rgba(79, 70, 229, 0.1);">
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 10px; background: #EAF0F5;">
                             <i class="icon-books text-indigo" style="font-size: 1.3rem;"></i>
                         </div>
                     </div>
@@ -77,7 +71,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-2 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #10b981 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -94,7 +88,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-2 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #06b6d4 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -102,7 +96,7 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($stats['issued_copies'] ?? 0) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('Currently issued') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 10px; background: rgba(6, 182, 212, 0.1);">
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 10px; background: #EAF0F5;">
                             <i class="icon-reading text-info" style="font-size: 1.3rem;"></i>
                         </div>
                     </div>
@@ -111,7 +105,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-2 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #ef4444 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -128,7 +122,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-2 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #f59e0b !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -166,7 +160,7 @@
     <div class="card shadow-sm border-0" style="border-radius: 14px;">
         <div class="card-header d-flex align-items-center justify-content-between bg-white border-bottom py-3">
             <h5 class="card-title font-weight-bold mb-0 text-dark" style="font-size: 1.05rem;">
-                <i class="icon-books mr-2" style="color: #FF5700;"></i>{{ __('Manage Library Books') }}
+                <i class="icon-books mr-2" style="color: #1A3D63;"></i>{{ __('Manage Library Books') }}
             </h5>
             <div class="d-flex align-items-center">
                 {!! Qs::getPanelOptions() !!}
@@ -415,7 +409,7 @@
                             </div>
 
                             <div class="text-right border-top pt-3">
-                                <button type="submit" class="btn text-white px-4 font-weight-semibold shadow-sm" style="background: #FF5700; border-radius: 8px;">
+                                <button type="submit" class="btn text-white px-4 font-weight-semibold shadow-sm" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                                     <i class="icon-checkmark mr-1"></i> {{ __('Register Book') }}
                                 </button>
                             </div>

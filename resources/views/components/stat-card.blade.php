@@ -2,7 +2,7 @@
     'label',
     'value',
     'icon' => 'icon-stats-bars2',
-    'variant' => 'orange',
+    'variant' => 'navy',
     'href' => null,
     'subtitle' => null,
 ])

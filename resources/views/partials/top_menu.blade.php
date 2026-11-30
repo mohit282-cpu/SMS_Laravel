@@ -71,9 +71,8 @@
         </ul>
 
         <div class="navbar-text ml-md-3 mr-md-auto d-none d-lg-block">
-            <span class="sms-role-badge">
-                <i class="icon-shield-check" style="color: var(--sms-primary);" aria-hidden="true"></i>
-                <span>{{ __(ucwords(str_replace('_', ' ', Auth::user()->user_type))) }}</span>
+            <span class="text-white-50 font-size-sm">
+                {{ __(ucwords(str_replace('_', ' ', Auth::user()->user_type))) }}
             </span>
         </div>
 

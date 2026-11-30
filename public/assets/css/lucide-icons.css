@@ -1,0 +1,839 @@
+/**
+ * Unified Lucide SVG Icon Bridge (replaces legacy IcoMoon icon font).
+ * Uses verified static SVG assets from lucide-static v1.84.0 via CSS mask-image.
+ */
+
+.icon-address-book,
+.icon-alarm,
+.icon-alarm-check,
+.icon-archive,
+.icon-arrow-down5,
+.icon-arrow-down7,
+.icon-arrow-left13,
+.icon-arrow-left52,
+.icon-arrow-left7,
+.icon-arrow-right14,
+.icon-arrow-right5,
+.icon-arrow-right7,
+.icon-bed2,
+.icon-bell,
+.icon-bell-cross,
+.icon-bell2,
+.icon-blocked,
+.icon-book,
+.icon-book2,
+.icon-book3,
+.icon-books,
+.icon-browser,
+.icon-bubbles4,
+.icon-bus,
+.icon-calculator,
+.icon-calculator2,
+.icon-calendar,
+.icon-calendar-cross,
+.icon-calendar-empty,
+.icon-calendar-plus,
+.icon-calendar2,
+.icon-calendar22,
+.icon-calendar3,
+.icon-calendar5,
+.icon-calendar52,
+.icon-cash,
+.icon-cash2,
+.icon-cash3,
+.icon-certificate,
+.icon-chart,
+.icon-check,
+.icon-checkmark,
+.icon-checkmark-circle,
+.icon-checkmark-circle2,
+.icon-checkmark2,
+.icon-checkmark3,
+.icon-checkmark4,
+.icon-circle-right2,
+.icon-city,
+.icon-clipboard3,
+.icon-cloud-check,
+.icon-cog3,
+.icon-cog5,
+.icon-coins,
+.icon-copy,
+.icon-cross2,
+.icon-cube,
+.icon-database,
+.icon-diff,
+.icon-download,
+.icon-download4,
+.icon-drawer-empty,
+.icon-earth,
+.icon-enquiry,
+.icon-envelop,
+.icon-eye,
+.icon-eye-blocked,
+.icon-fence,
+.icon-file-check,
+.icon-file-empty,
+.icon-file-pdf,
+.icon-file-stats,
+.icon-file-text,
+.icon-file-text2,
+.icon-filter3,
+.icon-flag3,
+.icon-floppy-disk,
+.icon-folder-open,
+.icon-folder-open2,
+.icon-folder-plus,
+.icon-gear,
+.icon-gift,
+.icon-globe,
+.icon-graduation,
+.icon-graduation2,
+.icon-grid,
+.icon-grid5,
+.icon-grid6,
+.icon-heart5,
+.icon-heart6,
+.icon-history,
+.icon-home2,
+.icon-home4,
+.icon-home9,
+.icon-hour-glass2,
+.icon-info22,
+.icon-key,
+.icon-lab,
+.icon-lan2,
+.icon-law,
+.icon-lifebuoy,
+.icon-link,
+.icon-list,
+.icon-list3,
+.icon-location4,
+.icon-lock,
+.icon-lock2,
+.icon-lock5,
+.icon-mail5,
+.icon-map5,
+.icon-megaphone,
+.icon-menu7,
+.icon-menu9,
+.icon-more2,
+.icon-newspaper,
+.icon-notebook,
+.icon-notification2,
+.icon-office,
+.icon-paperplane,
+.icon-paragraph-justify3,
+.icon-pencil,
+.icon-pencil5,
+.icon-pencil7,
+.icon-phone,
+.icon-phone2,
+.icon-pie-chart5,
+.icon-pin,
+.icon-plus-circle2,
+.icon-plus2,
+.icon-primitive-dot,
+.icon-printer,
+.icon-question4,
+.icon-reading,
+.icon-reset,
+.icon-rocket,
+.icon-search4,
+.icon-shield-check,
+.icon-shield-notice,
+.icon-spinner,
+.icon-spinner4,
+.icon-stack2,
+.icon-stairs-down,
+.icon-stairs-up,
+.icon-star-full2,
+.icon-stats-bars2,
+.icon-stats-growth,
+.icon-switch,
+.icon-switch2,
+.icon-sync,
+.icon-table2,
+.icon-ticket,
+.icon-trash,
+.icon-tree7,
+.icon-undo,
+.icon-unfold,
+.icon-unlink,
+.icon-unlocked,
+.icon-unlocked2,
+.icon-upload,
+.icon-user,
+.icon-user-cancel,
+.icon-user-check,
+.icon-user-lock,
+.icon-user-plus,
+.icon-user-tie,
+.icon-users,
+.icon-users4,
+.icon-vcard,
+.icon-video-camera,
+.icon-wallet,
+.icon-warning,
+.icon-warning2,
+.icon-warning22,
+.icon-windows2,
+.icon-wrench,
+.icon-wrench2,
+.icon-arrow-down12,
+.icon-arrow-down22,
+.icon-arrow-left12,
+.icon-arrow-left32,
+.icon-arrow-right13,
+.icon-arrow-right32,
+.icon-arrow-up22,
+.icon-bin,
+.icon-cancel-square,
+.icon-check2,
+.icon-checkmark5,
+.icon-circle-left2,
+.icon-clock2,
+.icon-comment-discussion,
+.icon-copy3,
+.icon-cross3,
+.icon-file-plus,
+.icon-file-spreadsheet,
+.icon-file-upload,
+.icon-file-upload2,
+.icon-grid3,
+.icon-grid7,
+.icon-image2,
+.icon-make-group,
+.icon-menu-open,
+.icon-paragraph-justify2,
+.icon-screen-full,
+.icon-share4,
+.icon-spinner2,
+.icon-spinner3,
+.icon-spinner6,
+.icon-spinner9,
+.icon-spinner10,
+.icon-spinner11,
+.icon-stack,
+.icon-three-bars,
+.icon-trophy3,
+.icon-truck,
+.icon-watch,
+.icon-zoomin3 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.icon-address-book::before,
+.icon-alarm::before,
+.icon-alarm-check::before,
+.icon-archive::before,
+.icon-arrow-down5::before,
+.icon-arrow-down7::before,
+.icon-arrow-left13::before,
+.icon-arrow-left52::before,
+.icon-arrow-left7::before,
+.icon-arrow-right14::before,
+.icon-arrow-right5::before,
+.icon-arrow-right7::before,
+.icon-bed2::before,
+.icon-bell::before,
+.icon-bell-cross::before,
+.icon-bell2::before,
+.icon-blocked::before,
+.icon-book::before,
+.icon-book2::before,
+.icon-book3::before,
+.icon-books::before,
+.icon-browser::before,
+.icon-bubbles4::before,
+.icon-bus::before,
+.icon-calculator::before,
+.icon-calculator2::before,
+.icon-calendar::before,
+.icon-calendar-cross::before,
+.icon-calendar-empty::before,
+.icon-calendar-plus::before,
+.icon-calendar2::before,
+.icon-calendar22::before,
+.icon-calendar3::before,
+.icon-calendar5::before,
+.icon-calendar52::before,
+.icon-cash::before,
+.icon-cash2::before,
+.icon-cash3::before,
+.icon-certificate::before,
+.icon-chart::before,
+.icon-check::before,
+.icon-checkmark::before,
+.icon-checkmark-circle::before,
+.icon-checkmark-circle2::before,
+.icon-checkmark2::before,
+.icon-checkmark3::before,
+.icon-checkmark4::before,
+.icon-circle-right2::before,
+.icon-city::before,
+.icon-clipboard3::before,
+.icon-cloud-check::before,
+.icon-cog3::before,
+.icon-cog5::before,
+.icon-coins::before,
+.icon-copy::before,
+.icon-cross2::before,
+.icon-cube::before,
+.icon-database::before,
+.icon-diff::before,
+.icon-download::before,
+.icon-download4::before,
+.icon-drawer-empty::before,
+.icon-earth::before,
+.icon-enquiry::before,
+.icon-envelop::before,
+.icon-eye::before,
+.icon-eye-blocked::before,
+.icon-fence::before,
+.icon-file-check::before,
+.icon-file-empty::before,
+.icon-file-pdf::before,
+.icon-file-stats::before,
+.icon-file-text::before,
+.icon-file-text2::before,
+.icon-filter3::before,
+.icon-flag3::before,
+.icon-floppy-disk::before,
+.icon-folder-open::before,
+.icon-folder-open2::before,
+.icon-folder-plus::before,
+.icon-gear::before,
+.icon-gift::before,
+.icon-globe::before,
+.icon-graduation::before,
+.icon-graduation2::before,
+.icon-grid::before,
+.icon-grid5::before,
+.icon-grid6::before,
+.icon-heart5::before,
+.icon-heart6::before,
+.icon-history::before,
+.icon-home2::before,
+.icon-home4::before,
+.icon-home9::before,
+.icon-hour-glass2::before,
+.icon-info22::before,
+.icon-key::before,
+.icon-lab::before,
+.icon-lan2::before,
+.icon-law::before,
+.icon-lifebuoy::before,
+.icon-link::before,
+.icon-list::before,
+.icon-list3::before,
+.icon-location4::before,
+.icon-lock::before,
+.icon-lock2::before,
+.icon-lock5::before,
+.icon-mail5::before,
+.icon-map5::before,
+.icon-megaphone::before,
+.icon-menu7::before,
+.icon-menu9::before,
+.icon-more2::before,
+.icon-newspaper::before,
+.icon-notebook::before,
+.icon-notification2::before,
+.icon-office::before,
+.icon-paperplane::before,
+.icon-paragraph-justify3::before,
+.icon-pencil::before,
+.icon-pencil5::before,
+.icon-pencil7::before,
+.icon-phone::before,
+.icon-phone2::before,
+.icon-pie-chart5::before,
+.icon-pin::before,
+.icon-plus-circle2::before,
+.icon-plus2::before,
+.icon-primitive-dot::before,
+.icon-printer::before,
+.icon-question4::before,
+.icon-reading::before,
+.icon-reset::before,
+.icon-rocket::before,
+.icon-search4::before,
+.icon-shield-check::before,
+.icon-shield-notice::before,
+.icon-spinner::before,
+.icon-spinner4::before,
+.icon-stack2::before,
+.icon-stairs-down::before,
+.icon-stairs-up::before,
+.icon-star-full2::before,
+.icon-stats-bars2::before,
+.icon-stats-growth::before,
+.icon-switch::before,
+.icon-switch2::before,
+.icon-sync::before,
+.icon-table2::before,
+.icon-ticket::before,
+.icon-trash::before,
+.icon-tree7::before,
+.icon-undo::before,
+.icon-unfold::before,
+.icon-unlink::before,
+.icon-unlocked::before,
+.icon-unlocked2::before,
+.icon-upload::before,
+.icon-user::before,
+.icon-user-cancel::before,
+.icon-user-check::before,
+.icon-user-lock::before,
+.icon-user-plus::before,
+.icon-user-tie::before,
+.icon-users::before,
+.icon-users4::before,
+.icon-vcard::before,
+.icon-video-camera::before,
+.icon-wallet::before,
+.icon-warning::before,
+.icon-warning2::before,
+.icon-warning22::before,
+.icon-windows2::before,
+.icon-wrench::before,
+.icon-wrench2::before,
+.icon-arrow-down12::before,
+.icon-arrow-down22::before,
+.icon-arrow-left12::before,
+.icon-arrow-left32::before,
+.icon-arrow-right13::before,
+.icon-arrow-right32::before,
+.icon-arrow-up22::before,
+.icon-bin::before,
+.icon-cancel-square::before,
+.icon-check2::before,
+.icon-checkmark5::before,
+.icon-circle-left2::before,
+.icon-clock2::before,
+.icon-comment-discussion::before,
+.icon-copy3::before,
+.icon-cross3::before,
+.icon-file-plus::before,
+.icon-file-spreadsheet::before,
+.icon-file-upload::before,
+.icon-file-upload2::before,
+.icon-grid3::before,
+.icon-grid7::before,
+.icon-image2::before,
+.icon-make-group::before,
+.icon-menu-open::before,
+.icon-paragraph-justify2::before,
+.icon-screen-full::before,
+.icon-share4::before,
+.icon-spinner2::before,
+.icon-spinner3::before,
+.icon-spinner6::before,
+.icon-spinner9::before,
+.icon-spinner10::before,
+.icon-spinner11::before,
+.icon-stack::before,
+.icon-three-bars::before,
+.icon-trophy3::before,
+.icon-truck::before,
+.icon-watch::before,
+.icon-zoomin3::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.icon-2x { font-size: 1.45em; }
+.icon-3x { font-size: 1.9em; }
+.icon-4x { font-size: 2.35em; }
+
+.sms-lucide-icon {
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
+@keyframes smsIconSpin { to { transform: rotate(360deg); } }
+.spinner { animation: smsIconSpin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.icon-address-book::before { -webkit-mask-image: url("../icons/lucide/book-user.svg"); mask-image: url("../icons/lucide/book-user.svg"); }
+.icon-alarm::before { -webkit-mask-image: url("../icons/lucide/clock.svg"); mask-image: url("../icons/lucide/clock.svg"); }
+.icon-alarm-check::before { -webkit-mask-image: url("../icons/lucide/alarm-clock-check.svg"); mask-image: url("../icons/lucide/alarm-clock-check.svg"); }
+.icon-archive::before { -webkit-mask-image: url("../icons/lucide/archive.svg"); mask-image: url("../icons/lucide/archive.svg"); }
+.icon-arrow-down5::before { -webkit-mask-image: url("../icons/lucide/chevron-down.svg"); mask-image: url("../icons/lucide/chevron-down.svg"); }
+.icon-arrow-down7::before { -webkit-mask-image: url("../icons/lucide/chevron-down.svg"); mask-image: url("../icons/lucide/chevron-down.svg"); }
+.icon-arrow-left13::before { -webkit-mask-image: url("../icons/lucide/arrow-left.svg"); mask-image: url("../icons/lucide/arrow-left.svg"); }
+.icon-arrow-left52::before { -webkit-mask-image: url("../icons/lucide/arrow-left.svg"); mask-image: url("../icons/lucide/arrow-left.svg"); }
+.icon-arrow-left7::before { -webkit-mask-image: url("../icons/lucide/arrow-left.svg"); mask-image: url("../icons/lucide/arrow-left.svg"); }
+.icon-arrow-right14::before { -webkit-mask-image: url("../icons/lucide/arrow-right.svg"); mask-image: url("../icons/lucide/arrow-right.svg"); }
+.icon-arrow-right5::before { -webkit-mask-image: url("../icons/lucide/chevron-right.svg"); mask-image: url("../icons/lucide/chevron-right.svg"); }
+.icon-arrow-right7::before { -webkit-mask-image: url("../icons/lucide/arrow-right.svg"); mask-image: url("../icons/lucide/arrow-right.svg"); }
+.icon-bed2::before { -webkit-mask-image: url("../icons/lucide/bed-double.svg"); mask-image: url("../icons/lucide/bed-double.svg"); }
+.icon-bell::before { -webkit-mask-image: url("../icons/lucide/bell.svg"); mask-image: url("../icons/lucide/bell.svg"); }
+.icon-bell-cross::before { -webkit-mask-image: url("../icons/lucide/bell-off.svg"); mask-image: url("../icons/lucide/bell-off.svg"); }
+.icon-bell2::before { -webkit-mask-image: url("../icons/lucide/bell.svg"); mask-image: url("../icons/lucide/bell.svg"); }
+.icon-blocked::before { -webkit-mask-image: url("../icons/lucide/ban.svg"); mask-image: url("../icons/lucide/ban.svg"); }
+.icon-book::before { -webkit-mask-image: url("../icons/lucide/book.svg"); mask-image: url("../icons/lucide/book.svg"); }
+.icon-book2::before { -webkit-mask-image: url("../icons/lucide/book-open.svg"); mask-image: url("../icons/lucide/book-open.svg"); }
+.icon-book3::before { -webkit-mask-image: url("../icons/lucide/book-marked.svg"); mask-image: url("../icons/lucide/book-marked.svg"); }
+.icon-books::before { -webkit-mask-image: url("../icons/lucide/library.svg"); mask-image: url("../icons/lucide/library.svg"); }
+.icon-browser::before { -webkit-mask-image: url("../icons/lucide/globe.svg"); mask-image: url("../icons/lucide/globe.svg"); }
+.icon-bubbles4::before { -webkit-mask-image: url("../icons/lucide/messages-square.svg"); mask-image: url("../icons/lucide/messages-square.svg"); }
+.icon-bus::before { -webkit-mask-image: url("../icons/lucide/bus.svg"); mask-image: url("../icons/lucide/bus.svg"); }
+.icon-calculator::before { -webkit-mask-image: url("../icons/lucide/calculator.svg"); mask-image: url("../icons/lucide/calculator.svg"); }
+.icon-calculator2::before { -webkit-mask-image: url("../icons/lucide/calculator.svg"); mask-image: url("../icons/lucide/calculator.svg"); }
+.icon-calendar::before { -webkit-mask-image: url("../icons/lucide/calendar.svg"); mask-image: url("../icons/lucide/calendar.svg"); }
+.icon-calendar-cross::before { -webkit-mask-image: url("../icons/lucide/calendar-x.svg"); mask-image: url("../icons/lucide/calendar-x.svg"); }
+.icon-calendar-empty::before { -webkit-mask-image: url("../icons/lucide/calendar.svg"); mask-image: url("../icons/lucide/calendar.svg"); }
+.icon-calendar-plus::before { -webkit-mask-image: url("../icons/lucide/calendar-plus.svg"); mask-image: url("../icons/lucide/calendar-plus.svg"); }
+.icon-calendar2::before { -webkit-mask-image: url("../icons/lucide/calendar-check.svg"); mask-image: url("../icons/lucide/calendar-check.svg"); }
+.icon-calendar22::before { -webkit-mask-image: url("../icons/lucide/calendar-days.svg"); mask-image: url("../icons/lucide/calendar-days.svg"); }
+.icon-calendar3::before { -webkit-mask-image: url("../icons/lucide/calendar-range.svg"); mask-image: url("../icons/lucide/calendar-range.svg"); }
+.icon-calendar5::before { -webkit-mask-image: url("../icons/lucide/calendar-clock.svg"); mask-image: url("../icons/lucide/calendar-clock.svg"); }
+.icon-calendar52::before { -webkit-mask-image: url("../icons/lucide/calendar-days.svg"); mask-image: url("../icons/lucide/calendar-days.svg"); }
+.icon-cash::before { -webkit-mask-image: url("../icons/lucide/banknote.svg"); mask-image: url("../icons/lucide/banknote.svg"); }
+.icon-cash2::before { -webkit-mask-image: url("../icons/lucide/wallet.svg"); mask-image: url("../icons/lucide/wallet.svg"); }
+.icon-cash3::before { -webkit-mask-image: url("../icons/lucide/receipt.svg"); mask-image: url("../icons/lucide/receipt.svg"); }
+.icon-certificate::before { -webkit-mask-image: url("../icons/lucide/award.svg"); mask-image: url("../icons/lucide/award.svg"); }
+.icon-chart::before { -webkit-mask-image: url("../icons/lucide/bar-chart-3.svg"); mask-image: url("../icons/lucide/bar-chart-3.svg"); }
+.icon-check::before { -webkit-mask-image: url("../icons/lucide/check.svg"); mask-image: url("../icons/lucide/check.svg"); }
+.icon-checkmark::before { -webkit-mask-image: url("../icons/lucide/check.svg"); mask-image: url("../icons/lucide/check.svg"); }
+.icon-checkmark-circle::before { -webkit-mask-image: url("../icons/lucide/check-circle-2.svg"); mask-image: url("../icons/lucide/check-circle-2.svg"); }
+.icon-checkmark-circle2::before { -webkit-mask-image: url("../icons/lucide/check-circle.svg"); mask-image: url("../icons/lucide/check-circle.svg"); }
+.icon-checkmark2::before { -webkit-mask-image: url("../icons/lucide/check.svg"); mask-image: url("../icons/lucide/check.svg"); }
+.icon-checkmark3::before { -webkit-mask-image: url("../icons/lucide/check.svg"); mask-image: url("../icons/lucide/check.svg"); }
+.icon-checkmark4::before { -webkit-mask-image: url("../icons/lucide/check-check.svg"); mask-image: url("../icons/lucide/check-check.svg"); }
+.icon-circle-right2::before { -webkit-mask-image: url("../icons/lucide/arrow-right-circle.svg"); mask-image: url("../icons/lucide/arrow-right-circle.svg"); }
+.icon-city::before { -webkit-mask-image: url("../icons/lucide/building-2.svg"); mask-image: url("../icons/lucide/building-2.svg"); }
+.icon-clipboard3::before { -webkit-mask-image: url("../icons/lucide/clipboard-list.svg"); mask-image: url("../icons/lucide/clipboard-list.svg"); }
+.icon-cloud-check::before { -webkit-mask-image: url("../icons/lucide/cloud-check.svg"); mask-image: url("../icons/lucide/cloud-check.svg"); }
+.icon-cog3::before { -webkit-mask-image: url("../icons/lucide/settings.svg"); mask-image: url("../icons/lucide/settings.svg"); }
+.icon-cog5::before { -webkit-mask-image: url("../icons/lucide/settings.svg"); mask-image: url("../icons/lucide/settings.svg"); }
+.icon-coins::before { -webkit-mask-image: url("../icons/lucide/coins.svg"); mask-image: url("../icons/lucide/coins.svg"); }
+.icon-copy::before { -webkit-mask-image: url("../icons/lucide/copy.svg"); mask-image: url("../icons/lucide/copy.svg"); }
+.icon-cross2::before { -webkit-mask-image: url("../icons/lucide/x.svg"); mask-image: url("../icons/lucide/x.svg"); }
+.icon-cube::before { -webkit-mask-image: url("../icons/lucide/box.svg"); mask-image: url("../icons/lucide/box.svg"); }
+.icon-database::before { -webkit-mask-image: url("../icons/lucide/database.svg"); mask-image: url("../icons/lucide/database.svg"); }
+.icon-diff::before { -webkit-mask-image: url("../icons/lucide/file-diff.svg"); mask-image: url("../icons/lucide/file-diff.svg"); }
+.icon-download::before { -webkit-mask-image: url("../icons/lucide/download.svg"); mask-image: url("../icons/lucide/download.svg"); }
+.icon-download4::before { -webkit-mask-image: url("../icons/lucide/download.svg"); mask-image: url("../icons/lucide/download.svg"); }
+.icon-drawer-empty::before { -webkit-mask-image: url("../icons/lucide/inbox.svg"); mask-image: url("../icons/lucide/inbox.svg"); }
+.icon-earth::before { -webkit-mask-image: url("../icons/lucide/globe.svg"); mask-image: url("../icons/lucide/globe.svg"); }
+.icon-enquiry::before { -webkit-mask-image: url("../icons/lucide/help-circle.svg"); mask-image: url("../icons/lucide/help-circle.svg"); }
+.icon-envelop::before { -webkit-mask-image: url("../icons/lucide/mail.svg"); mask-image: url("../icons/lucide/mail.svg"); }
+.icon-eye::before { -webkit-mask-image: url("../icons/lucide/eye.svg"); mask-image: url("../icons/lucide/eye.svg"); }
+.icon-eye-blocked::before { -webkit-mask-image: url("../icons/lucide/eye-off.svg"); mask-image: url("../icons/lucide/eye-off.svg"); }
+.icon-fence::before { -webkit-mask-image: url("../icons/lucide/layout-grid.svg"); mask-image: url("../icons/lucide/layout-grid.svg"); }
+.icon-file-check::before { -webkit-mask-image: url("../icons/lucide/file-check.svg"); mask-image: url("../icons/lucide/file-check.svg"); }
+.icon-file-empty::before { -webkit-mask-image: url("../icons/lucide/file.svg"); mask-image: url("../icons/lucide/file.svg"); }
+.icon-file-pdf::before { -webkit-mask-image: url("../icons/lucide/file-text.svg"); mask-image: url("../icons/lucide/file-text.svg"); }
+.icon-file-stats::before { -webkit-mask-image: url("../icons/lucide/file-bar-chart.svg"); mask-image: url("../icons/lucide/file-bar-chart.svg"); }
+.icon-file-text::before { -webkit-mask-image: url("../icons/lucide/file-text.svg"); mask-image: url("../icons/lucide/file-text.svg"); }
+.icon-file-text2::before { -webkit-mask-image: url("../icons/lucide/file-spreadsheet.svg"); mask-image: url("../icons/lucide/file-spreadsheet.svg"); }
+.icon-filter3::before { -webkit-mask-image: url("../icons/lucide/list-filter.svg"); mask-image: url("../icons/lucide/list-filter.svg"); }
+.icon-flag3::before { -webkit-mask-image: url("../icons/lucide/flag.svg"); mask-image: url("../icons/lucide/flag.svg"); }
+.icon-floppy-disk::before { -webkit-mask-image: url("../icons/lucide/save.svg"); mask-image: url("../icons/lucide/save.svg"); }
+.icon-folder-open::before { -webkit-mask-image: url("../icons/lucide/folder-open.svg"); mask-image: url("../icons/lucide/folder-open.svg"); }
+.icon-folder-open2::before { -webkit-mask-image: url("../icons/lucide/folder-open.svg"); mask-image: url("../icons/lucide/folder-open.svg"); }
+.icon-folder-plus::before { -webkit-mask-image: url("../icons/lucide/folder-plus.svg"); mask-image: url("../icons/lucide/folder-plus.svg"); }
+.icon-gear::before { -webkit-mask-image: url("../icons/lucide/settings.svg"); mask-image: url("../icons/lucide/settings.svg"); }
+.icon-gift::before { -webkit-mask-image: url("../icons/lucide/gift.svg"); mask-image: url("../icons/lucide/gift.svg"); }
+.icon-globe::before { -webkit-mask-image: url("../icons/lucide/globe.svg"); mask-image: url("../icons/lucide/globe.svg"); }
+.icon-graduation::before { -webkit-mask-image: url("../icons/lucide/graduation-cap.svg"); mask-image: url("../icons/lucide/graduation-cap.svg"); }
+.icon-graduation2::before { -webkit-mask-image: url("../icons/lucide/graduation-cap.svg"); mask-image: url("../icons/lucide/graduation-cap.svg"); }
+.icon-grid::before { -webkit-mask-image: url("../icons/lucide/grid-3x3.svg"); mask-image: url("../icons/lucide/grid-3x3.svg"); }
+.icon-grid5::before { -webkit-mask-image: url("../icons/lucide/layout-grid.svg"); mask-image: url("../icons/lucide/layout-grid.svg"); }
+.icon-grid6::before { -webkit-mask-image: url("../icons/lucide/layout-dashboard.svg"); mask-image: url("../icons/lucide/layout-dashboard.svg"); }
+.icon-heart5::before { -webkit-mask-image: url("../icons/lucide/heart.svg"); mask-image: url("../icons/lucide/heart.svg"); }
+.icon-heart6::before { -webkit-mask-image: url("../icons/lucide/heart-pulse.svg"); mask-image: url("../icons/lucide/heart-pulse.svg"); }
+.icon-history::before { -webkit-mask-image: url("../icons/lucide/history.svg"); mask-image: url("../icons/lucide/history.svg"); }
+.icon-home2::before { -webkit-mask-image: url("../icons/lucide/home.svg"); mask-image: url("../icons/lucide/home.svg"); }
+.icon-home4::before { -webkit-mask-image: url("../icons/lucide/home.svg"); mask-image: url("../icons/lucide/home.svg"); }
+.icon-home9::before { -webkit-mask-image: url("../icons/lucide/building.svg"); mask-image: url("../icons/lucide/building.svg"); }
+.icon-hour-glass2::before { -webkit-mask-image: url("../icons/lucide/hourglass.svg"); mask-image: url("../icons/lucide/hourglass.svg"); }
+.icon-info22::before { -webkit-mask-image: url("../icons/lucide/info.svg"); mask-image: url("../icons/lucide/info.svg"); }
+.icon-key::before { -webkit-mask-image: url("../icons/lucide/key.svg"); mask-image: url("../icons/lucide/key.svg"); }
+.icon-lab::before { -webkit-mask-image: url("../icons/lucide/flask-conical.svg"); mask-image: url("../icons/lucide/flask-conical.svg"); }
+.icon-lan2::before { -webkit-mask-image: url("../icons/lucide/network.svg"); mask-image: url("../icons/lucide/network.svg"); }
+.icon-law::before { -webkit-mask-image: url("../icons/lucide/scale.svg"); mask-image: url("../icons/lucide/scale.svg"); }
+.icon-lifebuoy::before { -webkit-mask-image: url("../icons/lucide/life-buoy.svg"); mask-image: url("../icons/lucide/life-buoy.svg"); }
+.icon-link::before { -webkit-mask-image: url("../icons/lucide/link.svg"); mask-image: url("../icons/lucide/link.svg"); }
+.icon-list::before { -webkit-mask-image: url("../icons/lucide/list.svg"); mask-image: url("../icons/lucide/list.svg"); }
+.icon-list3::before { -webkit-mask-image: url("../icons/lucide/list-ordered.svg"); mask-image: url("../icons/lucide/list-ordered.svg"); }
+.icon-location4::before { -webkit-mask-image: url("../icons/lucide/map-pin.svg"); mask-image: url("../icons/lucide/map-pin.svg"); }
+.icon-lock::before { -webkit-mask-image: url("../icons/lucide/lock.svg"); mask-image: url("../icons/lucide/lock.svg"); }
+.icon-lock2::before { -webkit-mask-image: url("../icons/lucide/lock.svg"); mask-image: url("../icons/lucide/lock.svg"); }
+.icon-lock5::before { -webkit-mask-image: url("../icons/lucide/shield-alert.svg"); mask-image: url("../icons/lucide/shield-alert.svg"); }
+.icon-mail5::before { -webkit-mask-image: url("../icons/lucide/mail.svg"); mask-image: url("../icons/lucide/mail.svg"); }
+.icon-map5::before { -webkit-mask-image: url("../icons/lucide/map.svg"); mask-image: url("../icons/lucide/map.svg"); }
+.icon-megaphone::before { -webkit-mask-image: url("../icons/lucide/megaphone.svg"); mask-image: url("../icons/lucide/megaphone.svg"); }
+.icon-menu7::before { -webkit-mask-image: url("../icons/lucide/menu.svg"); mask-image: url("../icons/lucide/menu.svg"); }
+.icon-menu9::before { -webkit-mask-image: url("../icons/lucide/ellipsis-vertical.svg"); mask-image: url("../icons/lucide/ellipsis-vertical.svg"); }
+.icon-more2::before { -webkit-mask-image: url("../icons/lucide/ellipsis-vertical.svg"); mask-image: url("../icons/lucide/ellipsis-vertical.svg"); }
+.icon-newspaper::before { -webkit-mask-image: url("../icons/lucide/newspaper.svg"); mask-image: url("../icons/lucide/newspaper.svg"); }
+.icon-notebook::before { -webkit-mask-image: url("../icons/lucide/notebook-pen.svg"); mask-image: url("../icons/lucide/notebook-pen.svg"); }
+.icon-notification2::before { -webkit-mask-image: url("../icons/lucide/bell-ring.svg"); mask-image: url("../icons/lucide/bell-ring.svg"); }
+.icon-office::before { -webkit-mask-image: url("../icons/lucide/building-2.svg"); mask-image: url("../icons/lucide/building-2.svg"); }
+.icon-paperplane::before { -webkit-mask-image: url("../icons/lucide/send.svg"); mask-image: url("../icons/lucide/send.svg"); }
+.icon-paragraph-justify3::before { -webkit-mask-image: url("../icons/lucide/panel-left.svg"); mask-image: url("../icons/lucide/panel-left.svg"); }
+.icon-pencil::before { -webkit-mask-image: url("../icons/lucide/pencil.svg"); mask-image: url("../icons/lucide/pencil.svg"); }
+.icon-pencil5::before { -webkit-mask-image: url("../icons/lucide/pencil.svg"); mask-image: url("../icons/lucide/pencil.svg"); }
+.icon-pencil7::before { -webkit-mask-image: url("../icons/lucide/square-pen.svg"); mask-image: url("../icons/lucide/square-pen.svg"); }
+.icon-phone::before { -webkit-mask-image: url("../icons/lucide/phone.svg"); mask-image: url("../icons/lucide/phone.svg"); }
+.icon-phone2::before { -webkit-mask-image: url("../icons/lucide/phone.svg"); mask-image: url("../icons/lucide/phone.svg"); }
+.icon-pie-chart5::before { -webkit-mask-image: url("../icons/lucide/pie-chart.svg"); mask-image: url("../icons/lucide/pie-chart.svg"); }
+.icon-pin::before { -webkit-mask-image: url("../icons/lucide/bookmark.svg"); mask-image: url("../icons/lucide/bookmark.svg"); }
+.icon-plus-circle2::before { -webkit-mask-image: url("../icons/lucide/plus-circle.svg"); mask-image: url("../icons/lucide/plus-circle.svg"); }
+.icon-plus2::before { -webkit-mask-image: url("../icons/lucide/plus.svg"); mask-image: url("../icons/lucide/plus.svg"); }
+.icon-primitive-dot::before { -webkit-mask-image: url("../icons/lucide/circle-dot.svg"); mask-image: url("../icons/lucide/circle-dot.svg"); }
+.icon-printer::before { -webkit-mask-image: url("../icons/lucide/printer.svg"); mask-image: url("../icons/lucide/printer.svg"); }
+.icon-question4::before { -webkit-mask-image: url("../icons/lucide/help-circle.svg"); mask-image: url("../icons/lucide/help-circle.svg"); }
+.icon-reading::before { -webkit-mask-image: url("../icons/lucide/book-open-text.svg"); mask-image: url("../icons/lucide/book-open-text.svg"); }
+.icon-reset::before { -webkit-mask-image: url("../icons/lucide/rotate-ccw.svg"); mask-image: url("../icons/lucide/rotate-ccw.svg"); }
+.icon-rocket::before { -webkit-mask-image: url("../icons/lucide/compass.svg"); mask-image: url("../icons/lucide/compass.svg"); }
+.icon-search4::before { -webkit-mask-image: url("../icons/lucide/search.svg"); mask-image: url("../icons/lucide/search.svg"); }
+.icon-shield-check::before { -webkit-mask-image: url("../icons/lucide/shield-check.svg"); mask-image: url("../icons/lucide/shield-check.svg"); }
+.icon-shield-notice::before { -webkit-mask-image: url("../icons/lucide/shield-alert.svg"); mask-image: url("../icons/lucide/shield-alert.svg"); }
+.icon-spinner::before { -webkit-mask-image: url("../icons/lucide/loader-2.svg"); mask-image: url("../icons/lucide/loader-2.svg"); }
+.icon-spinner4::before { -webkit-mask-image: url("../icons/lucide/loader-2.svg"); mask-image: url("../icons/lucide/loader-2.svg"); }
+.icon-stack2::before { -webkit-mask-image: url("../icons/lucide/layers.svg"); mask-image: url("../icons/lucide/layers.svg"); }
+.icon-stairs-down::before { -webkit-mask-image: url("../icons/lucide/trending-down.svg"); mask-image: url("../icons/lucide/trending-down.svg"); }
+.icon-stairs-up::before { -webkit-mask-image: url("../icons/lucide/trending-up.svg"); mask-image: url("../icons/lucide/trending-up.svg"); }
+.icon-star-full2::before { -webkit-mask-image: url("../icons/lucide/star.svg"); mask-image: url("../icons/lucide/star.svg"); }
+.icon-stats-bars2::before { -webkit-mask-image: url("../icons/lucide/bar-chart-2.svg"); mask-image: url("../icons/lucide/bar-chart-2.svg"); }
+.icon-stats-growth::before { -webkit-mask-image: url("../icons/lucide/line-chart.svg"); mask-image: url("../icons/lucide/line-chart.svg"); }
+.icon-switch::before { -webkit-mask-image: url("../icons/lucide/toggle-right.svg"); mask-image: url("../icons/lucide/toggle-right.svg"); }
+.icon-switch2::before { -webkit-mask-image: url("../icons/lucide/log-out.svg"); mask-image: url("../icons/lucide/log-out.svg"); }
+.icon-sync::before { -webkit-mask-image: url("../icons/lucide/refresh-cw.svg"); mask-image: url("../icons/lucide/refresh-cw.svg"); }
+.icon-table2::before { -webkit-mask-image: url("../icons/lucide/table.svg"); mask-image: url("../icons/lucide/table.svg"); }
+.icon-ticket::before { -webkit-mask-image: url("../icons/lucide/ticket.svg"); mask-image: url("../icons/lucide/ticket.svg"); }
+.icon-trash::before { -webkit-mask-image: url("../icons/lucide/trash-2.svg"); mask-image: url("../icons/lucide/trash-2.svg"); }
+.icon-tree7::before { -webkit-mask-image: url("../icons/lucide/git-branch.svg"); mask-image: url("../icons/lucide/git-branch.svg"); }
+.icon-undo::before { -webkit-mask-image: url("../icons/lucide/undo-2.svg"); mask-image: url("../icons/lucide/undo-2.svg"); }
+.icon-unfold::before { -webkit-mask-image: url("../icons/lucide/chevrons-up-down.svg"); mask-image: url("../icons/lucide/chevrons-up-down.svg"); }
+.icon-unlink::before { -webkit-mask-image: url("../icons/lucide/unlink.svg"); mask-image: url("../icons/lucide/unlink.svg"); }
+.icon-unlocked::before { -webkit-mask-image: url("../icons/lucide/lock-open.svg"); mask-image: url("../icons/lucide/lock-open.svg"); }
+.icon-unlocked2::before { -webkit-mask-image: url("../icons/lucide/lock-open.svg"); mask-image: url("../icons/lucide/lock-open.svg"); }
+.icon-upload::before { -webkit-mask-image: url("../icons/lucide/upload.svg"); mask-image: url("../icons/lucide/upload.svg"); }
+.icon-user::before { -webkit-mask-image: url("../icons/lucide/user.svg"); mask-image: url("../icons/lucide/user.svg"); }
+.icon-user-cancel::before { -webkit-mask-image: url("../icons/lucide/user-x.svg"); mask-image: url("../icons/lucide/user-x.svg"); }
+.icon-user-check::before { -webkit-mask-image: url("../icons/lucide/user-check.svg"); mask-image: url("../icons/lucide/user-check.svg"); }
+.icon-user-lock::before { -webkit-mask-image: url("../icons/lucide/user-cog.svg"); mask-image: url("../icons/lucide/user-cog.svg"); }
+.icon-user-plus::before { -webkit-mask-image: url("../icons/lucide/user-plus.svg"); mask-image: url("../icons/lucide/user-plus.svg"); }
+.icon-user-tie::before { -webkit-mask-image: url("../icons/lucide/user-round.svg"); mask-image: url("../icons/lucide/user-round.svg"); }
+.icon-users::before { -webkit-mask-image: url("../icons/lucide/users.svg"); mask-image: url("../icons/lucide/users.svg"); }
+.icon-users4::before { -webkit-mask-image: url("../icons/lucide/users.svg"); mask-image: url("../icons/lucide/users.svg"); }
+.icon-vcard::before { -webkit-mask-image: url("../icons/lucide/id-card.svg"); mask-image: url("../icons/lucide/id-card.svg"); }
+.icon-video-camera::before { -webkit-mask-image: url("../icons/lucide/video.svg"); mask-image: url("../icons/lucide/video.svg"); }
+.icon-wallet::before { -webkit-mask-image: url("../icons/lucide/wallet.svg"); mask-image: url("../icons/lucide/wallet.svg"); }
+.icon-warning::before { -webkit-mask-image: url("../icons/lucide/alert-triangle.svg"); mask-image: url("../icons/lucide/alert-triangle.svg"); }
+.icon-warning2::before { -webkit-mask-image: url("../icons/lucide/alert-triangle.svg"); mask-image: url("../icons/lucide/alert-triangle.svg"); }
+.icon-warning22::before { -webkit-mask-image: url("../icons/lucide/alert-circle.svg"); mask-image: url("../icons/lucide/alert-circle.svg"); }
+.icon-windows2::before { -webkit-mask-image: url("../icons/lucide/layers.svg"); mask-image: url("../icons/lucide/layers.svg"); }
+.icon-wrench::before { -webkit-mask-image: url("../icons/lucide/wrench.svg"); mask-image: url("../icons/lucide/wrench.svg"); }
+.icon-wrench2::before { -webkit-mask-image: url("../icons/lucide/wrench.svg"); mask-image: url("../icons/lucide/wrench.svg"); }
+
+/* ==========================================================================
+   Bootstrap / Limitless / Plugin Pseudo-Element Lucide Overrides
+   ========================================================================== */
+.dropdown-toggle::after,
+.dropup .dropdown-toggle::after,
+.dropright .dropdown-toggle::after,
+.dropleft .dropdown-toggle::before,
+.dropdown-menu > .dropdown-submenu > .dropdown-item::after,
+.nav-item-submenu > .nav-link::after,
+[data-action]::after,
+.uniform-checker span::after,
+.uniform-select span::after,
+.select2-selection--single .select2-selection__arrow::after,
+.select2-selection--single .select2-selection__clear::after,
+.select2-search--dropdown::after,
+.dataTable thead .sorting::before,
+.dataTable thead .sorting::after,
+.dataTable thead .sorting_asc::after,
+.dataTable thead .sorting_desc::after,
+.dataTables_filter > label::after,
+.wizard > .steps > ul > li.current .number::after,
+.wizard > .steps > ul > li.done .number::after,
+.fc-icon-left-single-arrow::after,
+.fc-icon-right-single-arrow::after,
+.fc-icon-x::after,
+.validation-invalid-label::before,
+.validation-valid-label::before {
+  font-family: inherit !important;
+  content: "" !important;
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  vertical-align: middle;
+}
+
+.dropdown-toggle::after,
+.uniform-select span::after,
+.select2-selection--single .select2-selection__arrow::after,
+.dataTable thead .sorting::after,
+.dataTable thead .sorting_desc::after {
+  -webkit-mask-image: url("../icons/lucide/chevron-down.svg");
+  mask-image: url("../icons/lucide/chevron-down.svg");
+}
+
+.dropup .dropdown-toggle::after,
+[data-action="collapse"]::after,
+.dataTable thead .sorting::before,
+.dataTable thead .sorting_asc::after {
+  -webkit-mask-image: url("../icons/lucide/chevron-up.svg");
+  mask-image: url("../icons/lucide/chevron-up.svg");
+}
+
+.dropright .dropdown-toggle::after,
+.dropdown-menu > .dropdown-submenu > .dropdown-item::after,
+.nav-item-submenu > .nav-link::after,
+.fc-icon-right-single-arrow::after {
+  -webkit-mask-image: url("../icons/lucide/chevron-right.svg");
+  mask-image: url("../icons/lucide/chevron-right.svg");
+}
+
+.dropleft .dropdown-toggle::before,
+.fc-icon-left-single-arrow::after {
+  -webkit-mask-image: url("../icons/lucide/chevron-left.svg");
+  mask-image: url("../icons/lucide/chevron-left.svg");
+}
+
+.nav-item-submenu > .nav-link::after {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 90ms ease-out !important;
+}
+
+.uniform-checker span::after,
+.wizard > .steps > ul > li.done .number::after {
+  -webkit-mask-image: url("../icons/lucide/check.svg");
+  mask-image: url("../icons/lucide/check.svg");
+}
+
+.wizard > .steps > ul > li.current .number::after {
+  -webkit-mask-image: url("../icons/lucide/pencil.svg");
+  mask-image: url("../icons/lucide/pencil.svg");
+}
+
+.select2-search--dropdown::after,
+.dataTables_filter > label::after {
+  -webkit-mask-image: url("../icons/lucide/search.svg");
+  mask-image: url("../icons/lucide/search.svg");
+}
+
+[data-action="reload"]::after {
+  -webkit-mask-image: url("../icons/lucide/refresh-cw.svg");
+  mask-image: url("../icons/lucide/refresh-cw.svg");
+}
+
+[data-action="remove"]::after,
+.select2-selection--single .select2-selection__clear::after,
+.fc-icon-x::after {
+  -webkit-mask-image: url("../icons/lucide/x.svg");
+  mask-image: url("../icons/lucide/x.svg");
+}
+
+[data-action="fullscreen"]::after {
+  -webkit-mask-image: url("../icons/lucide/maximize-2.svg");
+  mask-image: url("../icons/lucide/maximize-2.svg");
+}
+
+[data-action="fullscreen"][data-fullscreen="active"]::after {
+  -webkit-mask-image: url("../icons/lucide/minimize-2.svg");
+  mask-image: url("../icons/lucide/minimize-2.svg");
+}
+
+.validation-invalid-label::before {
+  -webkit-mask-image: url("../icons/lucide/alert-circle.svg");
+  mask-image: url("../icons/lucide/alert-circle.svg");
+}
+
+.validation-valid-label::before {
+  -webkit-mask-image: url("../icons/lucide/check-circle-2.svg");
+  mask-image: url("../icons/lucide/check-circle-2.svg");
+}
+
+.dropdown-toggle::after {
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.35rem;
+}
+
+.dataTable thead .sorting::before,
+.dataTable thead .sorting::after,
+.dataTable thead .sorting_asc::after,
+.dataTable thead .sorting_desc::after {
+  width: 0.72rem;
+  height: 0.72rem;
+}
+
+.dataTables_filter > label::after {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+/* Additional Limitless / DataTables legacy class bridges */
+.icon-arrow-down12::before,
+.icon-arrow-down22::before { -webkit-mask-image: url("../icons/lucide/chevron-down.svg"); mask-image: url("../icons/lucide/chevron-down.svg"); }
+.icon-arrow-up22::before { -webkit-mask-image: url("../icons/lucide/chevron-up.svg"); mask-image: url("../icons/lucide/chevron-up.svg"); }
+.icon-arrow-left12::before,
+.icon-arrow-left32::before { -webkit-mask-image: url("../icons/lucide/arrow-left.svg"); mask-image: url("../icons/lucide/arrow-left.svg"); }
+.icon-arrow-right13::before,
+.icon-arrow-right32::before { -webkit-mask-image: url("../icons/lucide/arrow-right.svg"); mask-image: url("../icons/lucide/arrow-right.svg"); }
+.icon-bin::before { -webkit-mask-image: url("../icons/lucide/trash-2.svg"); mask-image: url("../icons/lucide/trash-2.svg"); }
+.icon-cancel-square::before,
+.icon-cross3::before { -webkit-mask-image: url("../icons/lucide/x.svg"); mask-image: url("../icons/lucide/x.svg"); }
+.icon-check2::before,
+.icon-checkmark5::before { -webkit-mask-image: url("../icons/lucide/check.svg"); mask-image: url("../icons/lucide/check.svg"); }
+.icon-circle-left2::before { -webkit-mask-image: url("../icons/lucide/circle-arrow-left.svg"); mask-image: url("../icons/lucide/circle-arrow-left.svg"); }
+.icon-clock2::before,
+.icon-watch::before { -webkit-mask-image: url("../icons/lucide/clock.svg"); mask-image: url("../icons/lucide/clock.svg"); }
+.icon-comment-discussion::before { -webkit-mask-image: url("../icons/lucide/message-square.svg"); mask-image: url("../icons/lucide/message-square.svg"); }
+.icon-copy3::before { -webkit-mask-image: url("../icons/lucide/copy.svg"); mask-image: url("../icons/lucide/copy.svg"); }
+.icon-file-plus::before { -webkit-mask-image: url("../icons/lucide/file-plus.svg"); mask-image: url("../icons/lucide/file-plus.svg"); }
+.icon-file-spreadsheet::before { -webkit-mask-image: url("../icons/lucide/file-spreadsheet.svg"); mask-image: url("../icons/lucide/file-spreadsheet.svg"); }
+.icon-file-upload::before,
+.icon-file-upload2::before { -webkit-mask-image: url("../icons/lucide/upload.svg"); mask-image: url("../icons/lucide/upload.svg"); }
+.icon-grid3::before,
+.icon-grid7::before { -webkit-mask-image: url("../icons/lucide/layout-grid.svg"); mask-image: url("../icons/lucide/layout-grid.svg"); }
+.icon-image2::before { -webkit-mask-image: url("../icons/lucide/image.svg"); mask-image: url("../icons/lucide/image.svg"); }
+.icon-make-group::before,
+.icon-stack::before { -webkit-mask-image: url("../icons/lucide/layers.svg"); mask-image: url("../icons/lucide/layers.svg"); }
+.icon-menu-open::before,
+.icon-paragraph-justify2::before,
+.icon-three-bars::before { -webkit-mask-image: url("../icons/lucide/menu.svg"); mask-image: url("../icons/lucide/menu.svg"); }
+.icon-screen-full::before { -webkit-mask-image: url("../icons/lucide/maximize-2.svg"); mask-image: url("../icons/lucide/maximize-2.svg"); }
+.icon-share4::before { -webkit-mask-image: url("../icons/lucide/share-2.svg"); mask-image: url("../icons/lucide/share-2.svg"); }
+.icon-spinner2::before,
+.icon-spinner3::before,
+.icon-spinner6::before,
+.icon-spinner9::before,
+.icon-spinner10::before,
+.icon-spinner11::before { -webkit-mask-image: url("../icons/lucide/loader-circle.svg"); mask-image: url("../icons/lucide/loader-circle.svg"); }
+.icon-trophy3::before { -webkit-mask-image: url("../icons/lucide/trophy.svg"); mask-image: url("../icons/lucide/trophy.svg"); }
+.icon-truck::before { -webkit-mask-image: url("../icons/lucide/truck.svg"); mask-image: url("../icons/lucide/truck.svg"); }
+.icon-zoomin3::before { -webkit-mask-image: url("../icons/lucide/zoom-in.svg"); mask-image: url("../icons/lucide/zoom-in.svg"); }

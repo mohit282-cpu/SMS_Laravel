@@ -12,13 +12,15 @@
 <link rel="apple-touch-icon" href="{{ asset('assets/images/icons/apple-touch-icon.png') }}">
 
 {{-- Global stylesheets --}}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" type="text/css">
-<link href="{{ asset('global_assets/css/icons/icomoon/styles.css') }}" rel="stylesheet" type="text/css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/bootstrap_limitless.min.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/layout.min.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/components.min.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/colors.min.css') }}" rel="stylesheet" type="text/css">
+<link href="{{ asset('assets/css/lucide-icons.css') }}?v={{ @filemtime(public_path('assets/css/lucide-icons.css')) }}" rel="stylesheet" type="text/css">
 
 {{-- DatePickers --}}
 <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-datepicker.min.css') }}" type="text/css">

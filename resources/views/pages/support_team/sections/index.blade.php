@@ -7,8 +7,8 @@
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                        <i class="icon-grid6 icon-2x" style="color: #FF5700;"></i>
+                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
+                        <i class="icon-grid6 icon-2x" style="color: #1A3D63;"></i>
                     </div>
                     <div>
                         <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
@@ -21,12 +21,6 @@
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <span class="badge badge-light border px-3 py-2 text-dark font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-calendar22 mr-1 text-primary"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                    </span>
-                    <span class="badge badge-primary px-3 py-2 font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-graduation mr-1"></i> {{ __('Session') }}: {{ Qs::getSetting('current_session') }}
-                    </span>
                     <a href="{{ route('classes.index') }}" class="btn btn-outline-primary btn-sm font-weight-semibold shadow-sm ml-md-2" style="border-radius: 8px;">
                         <i class="icon-windows2 mr-1"></i>{{ __('Manage Classes') }}
                     </a>
@@ -41,7 +35,7 @@
     {{-- 4 Metric KPI Stat Cards --}}
     <div class="row mb-4">
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #4f46e5 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -49,8 +43,8 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($total_sections ?? $sections->count()) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('Classroom cohorts') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(79, 70, 229, 0.1);">
-                            <i class="icon-grid6 icon-2x" style="color: #4f46e5;"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
+                            <i class="icon-grid6 icon-2x" style="color: #1A3D63;"></i>
                         </div>
                     </div>
                 </div>
@@ -58,7 +52,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #10b981 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -75,7 +69,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #06b6d4 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -83,7 +77,7 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($assigned_teachers ?? 0) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('Teachers in charge') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(6, 182, 212, 0.1);">
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
                             <i class="icon-user-tie icon-2x" style="color: #06b6d4;"></i>
                         </div>
                     </div>
@@ -92,7 +86,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #f59e0b !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -378,7 +372,7 @@
                             <div class="card border shadow-none" style="border-radius: 14px;">
                                 <div class="card-header bg-light py-3" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
                                     <h5 class="font-weight-bold mb-0 text-dark">
-                                        <i class="icon-plus2 mr-2" style="color: #FF5700;"></i>{{ __('Register New Section') }}
+                                        <i class="icon-plus2 mr-2" style="color: #1A3D63;"></i>{{ __('Register New Section') }}
                                     </h5>
                                     <span class="text-muted font-size-xs">{{ __('Configure section identifier, target class, and designated class teacher.') }}</span>
                                 </div>

@@ -5,7 +5,7 @@
     <div class="card sms-card">
         <div class="card-header d-flex align-items-center justify-content-between">
             <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;">
-                <i class="icon-calendar-plus mr-2" style="color: #FF5700;"></i>{{ __('Create School Calendar Event (Bikram Sambat BS)') }}
+                <i class="icon-calendar-plus mr-2" style="color: #1A3D63;"></i>{{ __('Create School Calendar Event (Bikram Sambat BS)') }}
             </h2>
             <a href="{{ route('events.index') }}" class="btn btn-outline-secondary btn-sm" style="border-radius: 8px;">
                 <i class="icon-arrow-left52 mr-1"></i>{{ __('Back to Events') }}
@@ -136,7 +136,7 @@
 
                 <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
                     <a href="{{ route('events.index') }}" class="btn btn-light px-4">{{ __('Cancel') }}</a>
-                    <button type="submit" class="btn text-white px-5 font-weight-semibold" style="background: #FF5700; border-radius: 8px;">
+                    <button type="submit" class="btn text-white px-5 font-weight-semibold" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                         <i class="icon-checkmark mr-1"></i> {{ __('Save & Publish Event') }}
                     </button>
                 </div>

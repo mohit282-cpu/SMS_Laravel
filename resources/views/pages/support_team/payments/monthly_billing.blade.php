@@ -9,9 +9,6 @@
                 <span class="badge badge-primary mr-2">
                     <i class="icon-calendar52 mr-1" aria-hidden="true"></i> {{ __('Nepali 12-Month Billing Cycle') }}
                 </span>
-                <span class="badge badge-light border text-dark mr-2">
-                    <i class="icon-calendar22 mr-1 text-primary" aria-hidden="true"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                </span>
                 <span class="badge badge-light border text-muted">
                     <i class="icon-graduation2 mr-1 text-secondary" aria-hidden="true"></i> {{ __('BS Year') }}: <strong>{{ $bs_year }} BS</strong>
                 </span>
@@ -19,7 +16,7 @@
             <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Nepali 12-Month Billing Cycle (Baisakh — Chaitra)') }}</h2>
         </div>
         <div class="d-flex align-items-center flex-wrap mt-3 mt-md-0" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm text-white font-weight-semibold" style="background: #FF5700; border-radius: 8px;" data-toggle="modal" data-target="#generateInvoicesModal">
+            <button type="button" class="btn btn-sm text-white font-weight-semibold" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;" data-toggle="modal" data-target="#generateInvoicesModal">
                 <i class="icon-plus-circle2 mr-1" aria-hidden="true"></i> {{ __('Generate Monthly Invoices') }}
             </button>
             <a href="{{ route('payments.reports', ['bs_year' => $bs_year]) }}" class="btn btn-outline-primary btn-sm font-weight-semibold">

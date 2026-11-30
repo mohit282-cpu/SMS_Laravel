@@ -328,7 +328,7 @@
         if (navigator.onLine) {
             if (indicator.style.display === 'block') {
                 indicator.className = 'online-restored';
-                indicator.textContent = '● ' + (window.PWA_I18N_ONLINE || 'Connection Restored');
+                indicator.textContent = (window.PWA_I18N_ONLINE || 'Connection Restored');
                 setTimeout(function () {
                     indicator.style.display = 'none';
                     indicator.className = '';
@@ -336,7 +336,7 @@
             }
         } else {
             indicator.className = '';
-            indicator.textContent = '● ' + (window.PWA_I18N_OFFLINE || 'Offline Mode - Live actions require connection');
+            indicator.textContent = (window.PWA_I18N_OFFLINE || 'Offline Mode - Live actions require connection');
             indicator.style.display = 'block';
         }
     }
@@ -1279,7 +1279,7 @@
                         statusText = 'Syncing...';
                     } else if (d.sync_status === 'synced') {
                         badgeClass = 'badge-success';
-                        statusText = 'Synced ✓';
+                        statusText = 'Synced';
                     } else if (d.sync_status === 'conflict') {
                         badgeClass = 'badge-danger';
                         statusText = 'Conflict !';

@@ -189,7 +189,7 @@
                     td_amt_paid.text(paidAfter.toFixed(2)).data('amount', paidAfter.toFixed(2));
                     input.attr('max', balAfter.toFixed(2)).val('');
                     if (balAfter <= 0.001) {
-                        $('#' + form_id).fadeOut('slow').remove();
+                        $('#' + form_id).fadeOut(90, function() { $(this).remove(); });
                     }
                     flash({msg: resp.msg, type: 'success'});
                 } else {
@@ -304,7 +304,7 @@
     function scrollTo(el){
         $('html, body').animate({
             scrollTop:$(el).offset().top
-        }, 350);
+        }, 100);
     }
 
     function hideAjaxAlert(){

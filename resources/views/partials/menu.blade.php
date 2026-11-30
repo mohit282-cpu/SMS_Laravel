@@ -16,10 +16,8 @@
                     <div class="media-title font-weight-semibold text-white mb-0" style="font-size: 0.88rem;">
                         {{ Auth::user()->name }}
                     </div>
-                    <div class="mt-1">
-                        <span class="sms-role-badge" style="font-size: 0.7rem; padding: 2px 8px;">
-                            {{ __(ucwords(str_replace('_', ' ', Auth::user()->user_type))) }}
-                        </span>
+                    <div class="text-white-50" style="font-size: 0.72rem; margin-top: 1px;">
+                        {{ __(ucwords(str_replace('_', ' ', Auth::user()->user_type))) }}
                     </div>
                 </div>
 

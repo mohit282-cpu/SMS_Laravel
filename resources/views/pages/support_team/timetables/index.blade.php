@@ -5,17 +5,6 @@
     {{-- Executive Header with Dual Date & Academic Session --}}
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 pb-3 border-bottom">
         <div>
-            <div class="d-flex flex-wrap align-items-center mb-1 gap-2">
-                <span class="badge badge-primary mr-2">
-                    <i class="icon-calendar52 mr-1" aria-hidden="true"></i> {{ __('Timetable Management') }}
-                </span>
-                <span class="badge badge-light border text-dark mr-2">
-                    <i class="icon-calendar22 mr-1 text-primary" aria-hidden="true"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                </span>
-                <span class="badge badge-light border text-muted">
-                    <i class="icon-graduation2 mr-1 text-secondary" aria-hidden="true"></i> {{ __('Session') }}: <strong>{{ Qs::getCurrentSession() }}</strong>
-                </span>
-            </div>
             <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Manage TimeTables & Schedules') }}</h2>
         </div>
         <div class="d-flex align-items-center mt-3 mt-md-0" style="gap: 0.5rem;">
@@ -25,7 +14,7 @@
                 </a>
             @endif
             @if(Qs::userIsTeamSA())
-                <a href="#add-tt" data-toggle="tab" class="btn btn-sm text-white" style="background: #FF5700; border-radius: 8px;">
+                <a href="#add-tt" data-toggle="tab" class="btn btn-sm text-white" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                     <i class="icon-plus2 mr-1" aria-hidden="true"></i> {{ __('New Timetable') }}
                 </a>
             @endif
@@ -142,7 +131,7 @@
                                 {{ __('Get started by creating weekly class routines or examination schedules for your classes.') }}
                             </p>
                             @if(Qs::userIsTeamSA())
-                                <a href="#add-tt" data-toggle="tab" class="btn text-white btn-sm" style="background: #FF5700;">
+                                <a href="#add-tt" data-toggle="tab" class="btn text-white btn-sm" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                                     <i class="icon-plus2 mr-1" aria-hidden="true"></i>{{ __('Create First Timetable') }}
                                 </a>
                             @endif
@@ -340,7 +329,7 @@
                                 <i class="icon-calendar-empty icon-2x text-muted mb-2 d-block" aria-hidden="true"></i>
                                 <p class="text-muted font-size-sm mb-2">{{ __('No timetables found for :class.', ['class' => $mc->name]) }}</p>
                                 @if(Qs::userIsTeamSA())
-                                    <a href="#add-tt" data-toggle="tab" class="btn btn-sm text-white" style="background: #FF5700;">
+                                    <a href="#add-tt" data-toggle="tab" class="btn btn-sm text-white" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                                         <i class="icon-plus2 mr-1" aria-hidden="true"></i>{{ __('Create Timetable') }}
                                     </a>
                                 @endif

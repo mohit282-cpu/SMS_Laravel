@@ -6,8 +6,8 @@
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
                 <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                        <i class="icon-notebook icon-2x" style="color: #FF5700;"></i>
+                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
+                        <i class="icon-notebook icon-2x" style="color: #1A3D63;"></i>
                     </div>
                     <div>
                         <h3 class="font-weight-bold mb-1 text-dark">{{ __('Homework, Assignments & Daily Diary') }}</h3>
@@ -15,7 +15,6 @@
                     </div>
                 </div>
                 <div class="mt-2 mt-md-0">
-                    <span class="badge badge-light border px-3 py-2 text-dark">{{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}</span>
                 </div>
             </div>
         </div>
@@ -23,7 +22,7 @@
 
     <div class="row mb-4">
         <div class="col-sm-6 col-xl-4 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #FF5700 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Total Entries') }}</span>
@@ -34,7 +33,7 @@
             </div>
         </div>
         <div class="col-sm-6 col-xl-4 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #2563eb !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Daily Diary Notes') }}</span>
@@ -45,7 +44,7 @@
             </div>
         </div>
         <div class="col-sm-6 col-xl-4">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #10b981 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Pending Checks') }}</span>

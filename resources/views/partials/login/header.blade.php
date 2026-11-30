@@ -39,7 +39,7 @@
 
             <li class="nav-item">
                 <a href="{{ route('login') }}" class="navbar-nav-link d-flex align-items-center active font-weight-semibold">
-                    <i class="icon-user-lock mr-1" style="color: #FF5700;"></i>
+                    <i class="icon-user-lock mr-1" aria-hidden="true"></i>
                     <span>{{ __('Sign In') }}</span>
                 </a>
             </li>

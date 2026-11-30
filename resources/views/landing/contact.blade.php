@@ -141,7 +141,7 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; margin-top: 0.25rem;">
-                            Submit Inquiry →
+                            Submit inquiry
                         </button>
                     </form>
                 </div>

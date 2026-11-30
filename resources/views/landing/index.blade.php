@@ -14,7 +14,7 @@
             <div class="hero-content">
                 @if(($settings['admissions_open'] ?? '1') == '1')
                     <div class="hero-badge-pill">
-                        ✨ Admissions Open for Academic Session 2083/84 B.S.
+                        Admissions open for academic session 2083/84 B.S.
                     </div>
                 @endif
 
@@ -28,10 +28,10 @@
 
                 <div class="hero-cta-group">
                     <a href="{{ route('landing.events') }}" class="btn btn-primary">
-                        Explore Campus Life & Events →
+                        Explore campus life & events
                     </a>
                     <a href="{{ route('landing.contact') }}" class="btn btn-gold">
-                        Admissions Inquiry
+                        Admissions inquiry
                     </a>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                     <div class="stream-card-body">
                         <h3>Pre-Primary & Primary</h3>
                         <p>Playgroup to Grade 5 focusing on foundational literacy, numeracy, creative arts, and joyful inquiry-based learning environments.</p>
-                        <span style="font-size: 0.8rem; font-weight: 800; color: var(--accent-blue);">Grades PG – 5</span>
+                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades PG – 5</span>
                     </div>
                 </div>
 
@@ -86,7 +86,7 @@
                     <div class="stream-card-body">
                         <h3>Lower Secondary (BLE)</h3>
                         <p>Grades 6 to 8 building strong analytical skills in mathematics, environmental science, digital literacy, and languages.</p>
-                        <span style="font-size: 0.8rem; font-weight: 800; color: var(--accent-gold);">Grades 6 – 8</span>
+                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades 6 – 8</span>
                     </div>
                 </div>
 
@@ -95,7 +95,7 @@
                     <div class="stream-card-body">
                         <h3>Secondary (SEE Prep)</h3>
                         <p>Grades 9 & 10 preparing scholars for Secondary Education Examination (SEE) with intensive laboratory experiments and tutorials.</p>
-                        <span style="font-size: 0.8rem; font-weight: 800; color: #166534;">Grades 9 – 10</span>
+                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades 9 – 10</span>
                     </div>
                 </div>
 
@@ -104,7 +104,7 @@
                     <div class="stream-card-body">
                         <h3>Senior Secondary 10+2</h3>
                         <p>NEB affiliated streams in Science, Management, and Humanities equipping students for university admissions and career leadership.</p>
-                        <span style="font-size: 0.8rem; font-weight: 800; color: #7e22ce;">Grades 11 – 12</span>
+                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades 11 – 12</span>
                     </div>
                 </div>
             </div>
@@ -233,31 +233,36 @@
                     <span class="section-tag">Campus Life</span>
                     <h2 class="section-h2" style="margin-bottom: 0;">Recent Happenings & Events</h2>
                 </div>
-                <a href="{{ route('landing.events') }}" class="btn btn-outline btn-sm">View All Gallery Events →</a>
+                <a href="{{ route('landing.events') }}" class="btn btn-outline btn-sm">View all gallery events</a>
             </div>
 
             <div class="events-grid">
                 @foreach(($recentEvents ?? $recent_events ?? []) as $event)
                     @php
-                        $imgs = json_decode($event->image_paths, true) ?? [$event->image_paths];
-                        $imgCount = is_array($imgs) ? count($imgs) : 1;
-                        $firstImg = is_array($imgs) && count($imgs) > 0 ? $imgs[0] : $event->image_paths;
-                        if(strpos($firstImg, 'assets/') === 0) {
-                            $firstImg = 'landing_assets/' . substr($firstImg, 7);
+                        $fallbackImg = 'landing_assets/images/events/annual_function.jpg';
+                        $rawImgs = json_decode($event->image_paths ?? '', true);
+                        $imgs = is_array($rawImgs) ? array_values(array_filter($rawImgs)) : (!empty($event->image_paths) ? [$event->image_paths] : []);
+                        $formattedImgs = [];
+                        foreach ($imgs as $im) {
+                            $relPath = strpos($im, 'assets/') === 0 ? ('landing_assets/' . substr($im, 7)) : ltrim($im, '/');
+                            if (file_exists(public_path($relPath))) {
+                                $formattedImgs[] = $relPath;
+                            }
                         }
-                        $animDirs = ['left', 'up', 'right'];
-                        $currentAnim = $animDirs[$loop->index % 3];
+                        $imgCount = max(1, count($formattedImgs));
+                        $firstImg = $formattedImgs[0] ?? $fallbackImg;
+                        $categoryLabel = ucwords(str_replace('_', ' ', strtolower($event->category ?: 'Campus Event')));
                     @endphp
-                    <div class="event-card scroll-anim" data-anim="{{ $currentAnim }}" onclick="location.href='{{ route('landing.events') }}'">
+                    <div class="event-card" onclick="location.href='{{ route('landing.events') }}'">
                         <div class="event-img-wrap">
-                            <span class="category-pill">{{ $event->category }}</span>
+                            <span class="category-pill">{{ $categoryLabel }}</span>
                             @if($imgCount > 1)
-                                <span class="multi-photo-badge">📷 {{ $imgCount }} Photos</span>
+                                <span class="multi-photo-badge"><x-icon name="camera" size="13" /> {{ $imgCount }} Photos</span>
                             @endif
                             <img src="{{ asset($firstImg) }}" alt="{{ $event->title }}">
                         </div>
                         <div class="event-body">
-                            <div class="event-date">📅 {{ $event->event_date_bs }} B.S.</div>
+                            <div class="event-date"><x-icon name="calendar" size="14" /> {{ $event->event_date_bs }} B.S.</div>
                             <h3>{{ $event->title }}</h3>
                             <p>{{ \Illuminate\Support\Str::limit($event->description, 110, '...') }}</p>
                         </div>

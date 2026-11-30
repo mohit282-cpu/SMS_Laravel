@@ -1,4 +1,4 @@
-<div class="navbar navbar-expand-lg navbar-dark" style="background: rgba(17, 24, 39, 0.94); border-top: 1px solid rgba(255, 255, 255, 0.08);">
+<div class="navbar navbar-expand-lg navbar-dark" style="background: #0A1931; border-top: 1px solid rgba(179, 207, 229, 0.16);">
     <div class="text-center d-lg-none w-100">
         <button type="button" class="navbar-toggler dropdown-toggle" data-toggle="collapse" data-target="#navbar-footer">
             <i class="icon-unfold mr-2"></i>
@@ -7,8 +7,8 @@
     </div>
 
     <div class="navbar-collapse collapse" id="navbar-footer">
-        <span class="navbar-text text-muted font-size-xs">
-            &copy; {{ date('Y') }} <strong class="text-white">{{ Qs::getSystemName() }}</strong> &bull; {{ __('Engineered by') }} <span style="color: #FF5700; font-weight: 600;">SMS Academy</span>
+        <span class="navbar-text font-size-xs" style="color: #B3CFE5;">
+            &copy; {{ date('Y') }} <strong class="text-white">{{ Qs::getSystemName() }}</strong> &bull; {{ __('Engineered by') }} <strong class="text-white">SMS Academy</strong>
         </span>
 
         <ul class="navbar-nav ml-lg-auto">

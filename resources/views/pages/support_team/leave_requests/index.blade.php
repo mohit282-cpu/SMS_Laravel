@@ -8,7 +8,6 @@
                 <h3 class="font-weight-bold mb-1 text-dark">{{ __('Digital Leave Applications (Students & Staff)') }}</h3>
                 <p class="text-muted mb-0 font-size-sm">{{ __('Submit leave notes with Bikram Sambat dates and review approval workflow') }}</p>
             </div>
-            <span class="badge badge-light border px-3 py-2">{{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}</span>
         </div>
     </div>
 

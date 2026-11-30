@@ -15,20 +15,14 @@
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
                 <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                        <i class="icon-users4 icon-2x" style="color: #FF5700;"></i>
+                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 44px; height: 44px; border-radius: 10px; background: #EAF0F5; color: #1A3D63;">
+                        <i class="icon-users4 icon-2x"></i>
                     </div>
                     <div>
-                        <div class="d-flex flex-wrap align-items-center mb-1" style="gap: 0.4rem;">
-                            <span class="badge badge-primary">{{ __('Student Directory') }}</span>
-                            @if($my_class)
-                                <span class="badge badge-light border text-dark">{{ $my_class->name }}</span>
-                            @endif
-                            <span class="badge badge-light border text-muted">{{ __('Session') }}: {{ Qs::getCurrentSession() }}</span>
-                        </div>
-                        <h2 class="font-weight-bold mb-0 text-dark" style="font-size: 1.35rem;">
+                        <h2 class="font-weight-semibold mb-0 text-dark" style="font-size: 1.3rem;">
                             {{ __('Students List') }}@if($my_class) &bull; {{ $my_class->name }}@endif
                         </h2>
+                        <div class="text-muted small">{{ __('Manage class rosters, profiles and guardians') }}</div>
                     </div>
                 </div>
 
@@ -75,7 +69,7 @@
         {{-- 4 KPI Stat Cards --}}
         <div class="row mb-4">
             <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-                <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #FF5700 !important;">
+                <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                     <div class="card-body p-3 d-flex align-items-center justify-content-between">
                         <div>
                             <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Total Students') }}</span>
@@ -86,7 +80,7 @@
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-                <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #2563eb !important;">
+                <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                     <div class="card-body p-3 d-flex align-items-center justify-content-between">
                         <div>
                             <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Sections') }}</span>
@@ -97,7 +91,7 @@
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3 mb-3 mb-sm-0">
-                <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #10b981 !important;">
+                <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                     <div class="card-body p-3 d-flex align-items-center justify-content-between">
                         <div>
                             <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Parents Linked') }}</span>
@@ -108,7 +102,7 @@
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-left: 4px solid #6366f1 !important;">
+                <div class="card sms-stat-card border-0 shadow-sm h-100" style="">
                     <div class="card-body p-3 d-flex align-items-center justify-content-between">
                         <div>
                             <span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Dormitory Boarders') }}</span>

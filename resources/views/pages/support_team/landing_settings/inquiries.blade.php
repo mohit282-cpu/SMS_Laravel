@@ -19,7 +19,7 @@
             </div>
             <div>
                 <a href="{{ route('landing.contact') }}" target="_blank" class="btn btn-outline-dark btn-sm font-weight-semibold">
-                    <i class="icon-eye mr-1"></i> {{ __('View Public Admissions Desk') }} ↗
+                    <i class="icon-eye mr-1"></i> {{ __('View Public Admissions Desk') }}
                 </a>
             </div>
         </div>

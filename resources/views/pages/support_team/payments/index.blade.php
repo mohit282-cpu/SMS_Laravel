@@ -9,9 +9,6 @@
                 <span class="badge badge-primary mr-2">
                     <i class="icon-cash2 mr-1" aria-hidden="true"></i> {{ __('Fee Structures') }}
                 </span>
-                <span class="badge badge-light border text-dark mr-2">
-                    <i class="icon-calendar22 mr-1 text-primary" aria-hidden="true"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                </span>
                 <span class="badge badge-light border text-muted">
                     <i class="icon-graduation2 mr-1 text-secondary" aria-hidden="true"></i> {{ __('Active Session') }}: <strong>{{ $year ?? Qs::getCurrentSession() }}</strong>
                 </span>
@@ -19,7 +16,7 @@
             <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Manage Payments & Fee Structures') }}</h2>
         </div>
         <div class="d-flex align-items-center flex-wrap mt-3 mt-md-0" style="gap: 0.5rem;">
-            <a href="{{ route('payments.create') }}" class="btn btn-sm text-white" style="background: #FF5700; border-radius: 8px;">
+            <a href="{{ route('payments.create') }}" class="btn btn-sm text-white" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                 <i class="icon-plus2 mr-1" aria-hidden="true"></i> {{ __('New Fee Item') }}
             </a>
             <a href="{{ route('payments.monthly_billing') }}" class="btn btn-sm btn-outline-primary">
@@ -156,7 +153,7 @@
                                 <p class="text-muted max-w-500 mx-auto mb-3" style="max-width: 480px;">
                                     {{ __('Define tuition, exam, or facility fees for this session to enable billing and invoice generation.') }}
                                 </p>
-                                <a href="{{ route('payments.create') }}" class="btn text-white btn-sm" style="background: #FF5700;">
+                                <a href="{{ route('payments.create') }}" class="btn text-white btn-sm" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px;">
                                     <i class="icon-plus2 mr-1" aria-hidden="true"></i>{{ __('Create Fee Structure') }}
                                 </a>
                             </div>

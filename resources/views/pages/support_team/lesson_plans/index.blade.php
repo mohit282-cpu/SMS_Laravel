@@ -8,7 +8,6 @@
                 <h3 class="font-weight-bold mb-1 text-dark">{{ __('Lesson Plans & Daily Teaching Reports') }}</h3>
                 <p class="text-muted mb-0 font-size-sm">{{ __('Syllabus progress tracking, unit outlines, and teacher daily class execution logs') }}</p>
             </div>
-            <span class="badge badge-light border px-3 py-2">{{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}</span>
         </div>
     </div>
 

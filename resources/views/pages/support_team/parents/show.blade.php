@@ -22,12 +22,6 @@
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <span class="badge badge-light border px-3 py-2 text-dark font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-calendar22 mr-1 text-primary"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                    </span>
-                    <span class="badge badge-primary px-3 py-2 font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-graduation mr-1"></i> {{ __('Session') }}: {{ Qs::getSetting('current_session') }}
-                    </span>
                 </div>
             </div>
         </div>
@@ -60,7 +54,7 @@
         <div class="col-lg-4 mb-4">
             <div class="card sms-card border-0 shadow-sm mb-4" style="border-radius: 14px;">
                 <div class="card-body text-center p-4">
-                    <img src="{{ $parent->photo }}" class="rounded-circle mb-3 shadow" style="width: 88px; height: 88px; object-fit: cover; border: 3px solid #FF5700;" alt="{{ $parent->name }}">
+                    <img src="{{ $parent->photo }}" class="rounded-circle mb-3" style="width: 88px; height: 88px; object-fit: cover; border: 3px solid #4A7FA7;" alt="{{ $parent->name }}">
                     <h4 class="font-weight-bold text-dark mb-1">{{ $parent->name }}</h4>
                     <span class="badge badge-light border text-muted mb-3 font-size-xs">@<span>{{ $parent->username }}</span></span>
 
@@ -158,7 +152,7 @@
                 <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between py-3 border-bottom" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
                     <div>
                         <h5 class="font-weight-bold mb-0 text-dark">
-                            <i class="icon-users4 mr-2" style="color: #FF5700;"></i>{{ __('Linked Students') }}
+                            <i class="icon-users4 mr-2" style="color: #1A3D63;"></i>{{ __('Linked Students') }}
                             <span class="badge badge-primary badge-pill ml-1">{{ $parent->children->count() }}</span>
                         </h5>
                         <span class="text-muted font-size-xs">{{ __('Students who can be accessed, monitored, and paid for by this parent') }}</span>

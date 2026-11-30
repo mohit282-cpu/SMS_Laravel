@@ -9,9 +9,6 @@
                 <span class="badge badge-primary mr-2">
                     <i class="icon-file-stats mr-1" aria-hidden="true"></i> {{ __('Annual Financial Analytics') }}
                 </span>
-                <span class="badge badge-light border text-dark mr-2">
-                    <i class="icon-calendar22 mr-1 text-primary" aria-hidden="true"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                </span>
                 <span class="badge badge-light border text-muted">
                     <i class="icon-graduation2 mr-1 text-secondary" aria-hidden="true"></i> {{ __('BS Fiscal Year') }}: <strong>{{ $bs_year }} BS</strong>
                 </span>

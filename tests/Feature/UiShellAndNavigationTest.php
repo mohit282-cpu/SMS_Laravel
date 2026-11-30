@@ -109,24 +109,34 @@ class UiShellAndNavigationTest extends TestCase
     public function test_responsive_css_overflow_and_touch_target_guards_are_present()
     {
         $designCss = file_get_contents(public_path('assets/css/sms-design-system.css'));
+        $this->assertStringContainsString('#0A1931', $designCss);
+        $this->assertStringContainsString('#1A3D63', $designCss);
+        $this->assertStringContainsString('#4A7FA7', $designCss);
+        $this->assertStringContainsString('#B3CFE5', $designCss);
+        $this->assertStringContainsString('#F6FAFD', $designCss);
         $this->assertStringContainsString('overflow-x: clip;', $designCss);
         $this->assertStringContainsString('min-height: 100dvh;', $designCss);
         $this->assertStringContainsString('.dataTables_wrapper', $designCss);
         $this->assertStringContainsString('min-height: 44px;', $designCss);
         $this->assertStringContainsString('backdrop-filter:', $designCss);
-        $this->assertStringContainsString('--sms-ease-spring:', $designCss);
-        $this->assertStringContainsString('@keyframes smsGlassRise', $designCss);
-        $this->assertStringContainsString('@keyframes smsRowReveal', $designCss);
-        $this->assertStringContainsString('@keyframes smsOriginPop', $designCss);
-        $this->assertStringContainsString('@keyframes smsRubberBand', $designCss);
-        $this->assertStringContainsString('@keyframes smsCheckPop', $designCss);
-        $this->assertStringContainsString('@keyframes smsBeaconPulse', $designCss);
-        $this->assertStringContainsString('#sms-doherty-bar', $designCss);
+        $this->assertStringContainsString('url(#sms-liquid-glass-lens)', $designCss);
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $designCss);
 
+        $this->assertStringNotContainsString('#FF5700', $designCss);
+        $this->assertStringNotContainsString('--sms-ease-spring:', $designCss);
+        $this->assertStringNotContainsString('@keyframes smsGlassRise', $designCss);
+        $this->assertStringNotContainsString('@keyframes smsRowReveal', $designCss);
+        $this->assertStringNotContainsString('@keyframes smsOriginPop', $designCss);
+        $this->assertStringNotContainsString('@keyframes smsRubberBand', $designCss);
+        $this->assertStringNotContainsString('@keyframes smsCheckPop', $designCss);
+        $this->assertStringNotContainsString('@keyframes smsBeaconPulse', $designCss);
+
         $customJs = file_get_contents(public_path('assets/js/custom.js'));
-        $this->assertStringContainsString('--sms-modal-origin-x', $customJs);
-        $this->assertStringContainsString('sms-rubber-bounce', $customJs);
+        $this->assertStringNotContainsString('--sms-modal-origin-x', $customJs);
+        $this->assertStringNotContainsString('sms-rubber-bounce', $customJs);
+
+        $this->assertFileExists(public_path('assets/css/lucide-icons.css'));
+        $this->assertFileExists(public_path('assets/icons/lucide/arrow-left.svg'));
 
         $calendarCss = file_get_contents(public_path('assets/css/nepali_bs_calendar.css'));
         $this->assertStringNotContainsString('min-width: 320px;', $calendarCss);

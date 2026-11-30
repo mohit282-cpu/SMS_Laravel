@@ -7,8 +7,8 @@
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255, 87, 0, 0.12);">
-                        <i class="icon-users4 icon-2x" style="color: #FF5700;"></i>
+                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
+                        <i class="icon-users4 icon-2x" style="color: #1A3D63;"></i>
                     </div>
                     <div>
                         <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
@@ -21,12 +21,6 @@
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <span class="badge badge-light border px-3 py-2 text-dark font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-calendar22 mr-1 text-primary"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                    </span>
-                    <span class="badge badge-primary px-3 py-2 font-size-sm shadow-sm" style="border-radius: 8px;">
-                        <i class="icon-graduation mr-1"></i> {{ __('Session') }}: {{ Qs::getSetting('current_session') }}
-                    </span>
                     <button type="button" class="btn btn-primary btn-sm font-weight-semibold shadow-sm ml-md-2" data-toggle="modal" data-target="#modal-add-parent" style="border-radius: 8px;">
                         <i class="icon-user-plus mr-1"></i>{{ __('Create Parent Account') }}
                     </button>
@@ -60,7 +54,7 @@
     {{-- 4 Metric Stat Cards --}}
     <div class="row mb-4">
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #4f46e5 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -68,8 +62,8 @@
                             <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($total_parents ?? $parents->total()) }}</h3>
                             <span class="font-size-xs text-muted">{{ __('Registered guardians') }}</span>
                         </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(79, 70, 229, 0.1);">
-                            <i class="icon-users4 icon-2x" style="color: #4f46e5;"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
+                            <i class="icon-users4 icon-2x" style="color: #1A3D63;"></i>
                         </div>
                     </div>
                 </div>
@@ -77,7 +71,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #10b981 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -94,7 +88,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #f59e0b !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -111,7 +105,7 @@
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #ef4444 !important;">
+            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
@@ -410,7 +404,7 @@
                             <div class="card border shadow-none" style="border-radius: 12px;">
                                 <div class="card-header bg-light py-3">
                                     <h5 class="font-weight-bold mb-0 text-dark">
-                                        <i class="icon-user-plus mr-2" style="color: #FF5700;"></i>{{ __('Register New Parent / Guardian') }}
+                                        <i class="icon-user-plus mr-2" style="color: #1A3D63;"></i>{{ __('Register New Parent / Guardian') }}
                                     </h5>
                                     <span class="text-muted font-size-xs">{{ __('Creates user record with role "parent", auto-normalizes phone number, and issues activation token.') }}</span>
                                 </div>
@@ -483,7 +477,7 @@
         <div class="modal-dialog">
             <div class="modal-content shadow" style="border-radius: 14px;">
                 <div class="modal-header bg-white py-3" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
-                    <h5 class="modal-title font-weight-bold text-dark"><i class="icon-user-plus mr-2" style="color: #FF5700;"></i>{{ __('Create Parent Account') }}</h5>
+                    <h5 class="modal-title font-weight-bold text-dark"><i class="icon-user-plus mr-2" style="color: #1A3D63;"></i>{{ __('Create Parent Account') }}</h5>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
 

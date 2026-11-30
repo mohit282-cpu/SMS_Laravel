@@ -2,21 +2,13 @@
 @section('page_title', __('My Dashboard'))
 @section('content')
 
-    {{-- Executive Dashboard Header with Dual Date & Academic Session --}}
+    {{-- Operational Dashboard Header --}}
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 pb-3 border-bottom">
         <div>
-            <div class="d-flex flex-wrap align-items-center mb-1 gap-2">
-                <span class="badge badge-primary mr-2">
-                    <i class="icon-shield-check mr-1" aria-hidden="true"></i> {{ __(ucwords(str_replace('_', ' ', Auth::user()->user_type))) }}
-                </span>
-                <span class="badge badge-light border text-dark mr-2">
-                    <i class="icon-calendar22 mr-1 text-primary" aria-hidden="true"></i> {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
-                </span>
-                <span class="badge badge-light border text-muted">
-                    <i class="icon-graduation2 mr-1 text-secondary" aria-hidden="true"></i> {{ __('Session') }}: <strong>{{ Qs::getCurrentSession() }}</strong>
-                </span>
+            <h2 class="font-weight-semibold text-dark mb-1" style="font-size: 1.35rem;">{{ __('Welcome back') }}, {{ Auth::user()->name }}</h2>
+            <div class="text-muted small">
+                {{ \App\Helpers\NepaliHelper::formatDualDate(date('Y-m-d')) }}
             </div>
-            <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Welcome back') }}, {{ Auth::user()->name }}</h2>
             @if(!empty($today_birthdays) && $today_birthdays->isNotEmpty())
                 <div class="mt-2 font-size-xs text-primary font-weight-semibold">
                     <i class="icon-gift mr-1"></i>{{ __("Today's Birthdays:") }}
@@ -153,23 +145,23 @@
                 <div class="row">
                     <div class="col-md-6 col-lg-4 mb-3">
                         <a href="{{ route('students.create') }}" class="sms-task-card">
-                            <span class="sms-task-icon" style="background: rgba(255, 87, 0, 0.10); color: #FF5700;">
+                            <span class="sms-task-icon">
                                 <i class="icon-user-plus" aria-hidden="true"></i>
                             </span>
                             <div>
-                                <div class="sms-task-title">{{ __('Admit New Student') }}</div>
-                                <div class="sms-task-desc">{{ __('Register student, parent & class') }}</div>
+                                <div class="sms-task-title">{{ __('Admit new student') }}</div>
+                                <div class="sms-task-desc">{{ __('Register student, parent and class') }}</div>
                             </div>
                         </a>
                     </div>
 
                     <div class="col-md-6 col-lg-4 mb-3">
                         <a href="{{ route('attendance.index') }}" class="sms-task-card">
-                            <span class="sms-task-icon" style="background: rgba(217, 119, 6, 0.12); color: #D97706;">
+                            <span class="sms-task-icon">
                                 <i class="icon-user-check" aria-hidden="true"></i>
                             </span>
                             <div>
-                                <div class="sms-task-title">{{ __("Take Today's Attendance") }}</div>
+                                <div class="sms-task-title">{{ __("Take today's attendance") }}</div>
                                 <div class="sms-task-desc">{{ __('Mark daily class-wise attendance') }}</div>
                             </div>
                         </a>
@@ -177,48 +169,48 @@
 
                     <div class="col-md-6 col-lg-4 mb-3">
                         <a href="{{ route('payments.manage') }}" class="sms-task-card">
-                            <span class="sms-task-icon" style="background: rgba(22, 163, 74, 0.12); color: #16A34A;">
+                            <span class="sms-task-icon">
                                 <i class="icon-cash3" aria-hidden="true"></i>
                             </span>
                             <div>
-                                <div class="sms-task-title">{{ __('Collect Student Fees') }}</div>
-                                <div class="sms-task-desc">{{ __('View invoices, record payments & receipts') }}</div>
+                                <div class="sms-task-title">{{ __('Collect student fees') }}</div>
+                                <div class="sms-task-desc">{{ __('View invoices, record payments and receipts') }}</div>
                             </div>
                         </a>
                     </div>
 
                     <div class="col-md-6 col-lg-4 mb-3">
                         <a href="{{ route('marks.index') }}" class="sms-task-card">
-                            <span class="sms-task-icon" style="background: rgba(220, 38, 38, 0.10); color: #DC2626;">
+                            <span class="sms-task-icon">
                                 <i class="icon-books" aria-hidden="true"></i>
                             </span>
                             <div>
-                                <div class="sms-task-title">{{ __('Enter Exam Marks') }}</div>
-                                <div class="sms-task-desc">{{ __('Record scores & generate report cards') }}</div>
+                                <div class="sms-task-title">{{ __('Enter exam marks') }}</div>
+                                <div class="sms-task-desc">{{ __('Record scores and generate report cards') }}</div>
                             </div>
                         </a>
                     </div>
 
                     <div class="col-md-6 col-lg-4 mb-3">
                         <a href="{{ route('tt.index') }}" class="sms-task-card">
-                            <span class="sms-task-icon" style="background: rgba(37, 99, 235, 0.10); color: #2563EB;">
+                            <span class="sms-task-icon">
                                 <i class="icon-alarm" aria-hidden="true"></i>
                             </span>
                             <div>
-                                <div class="sms-task-title">{{ __('Manage Timetables') }}</div>
-                                <div class="sms-task-desc">{{ __('Class routines & exam schedules') }}</div>
+                                <div class="sms-task-title">{{ __('Manage timetables') }}</div>
+                                <div class="sms-task-desc">{{ __('Class routines and exam schedules') }}</div>
                             </div>
                         </a>
                     </div>
 
                     <div class="col-md-6 col-lg-4 mb-3">
                         <a href="{{ route('notices.create') }}" class="sms-task-card">
-                            <span class="sms-task-icon" style="background: rgba(124, 58, 237, 0.10); color: #7C3AED;">
+                            <span class="sms-task-icon">
                                 <i class="icon-newspaper" aria-hidden="true"></i>
                             </span>
                             <div>
-                                <div class="sms-task-title">{{ __('Post a Notice') }}</div>
-                                <div class="sms-task-desc">{{ __('Send announcements to parents & staff') }}</div>
+                                <div class="sms-task-title">{{ __('Post a notice') }}</div>
+                                <div class="sms-task-desc">{{ __('Send announcements to parents and staff') }}</div>
                             </div>
                         </a>
                     </div>
@@ -792,14 +784,14 @@
             <div class="card shadow-sm h-100 mb-0">
                 <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between py-3 border-bottom">
                     <h5 class="font-weight-bold mb-0 text-dark">
-                        <i class="icon-calendar3 mr-2" style="color: #FF5700;" aria-hidden="true"></i>{{ __('School Calendar (Bikram Sambat BS)') }}
+                        <i class="icon-calendar3 mr-2 text-primary" aria-hidden="true"></i>{{ __('School Calendar (Bikram Sambat BS)') }}
                     </h5>
                     <div class="d-flex align-items-center mt-2 mt-sm-0">
                         @if(Qs::userIsSuperAdmin() || Qs::userIsAdmin())
-                            <a href="{{ route('events.create') }}" class="btn btn-sm text-white mr-2" style="background: #FF5700; border-radius: 8px;">
+                            <a href="{{ route('events.create') }}" class="btn btn-sm btn-primary mr-2">
                                 <i class="icon-plus2 mr-1" aria-hidden="true"></i>{{ __('Add Event') }}
                             </a>
-                            <a href="{{ route('events.index') }}" class="btn btn-sm btn-outline-secondary mr-2" style="border-radius: 8px;">
+                            <a href="{{ route('events.index') }}" class="btn btn-sm btn-outline-primary mr-2">
                                 <i class="icon-calendar52 mr-1" aria-hidden="true"></i>{{ __('Manage') }}
                             </a>
                         @endif
@@ -871,7 +863,7 @@
             <div class="card shadow-sm">
                 <div class="card-header bg-white d-flex align-items-center justify-content-between py-3 border-bottom">
                     <h6 class="font-weight-bold mb-0 text-dark">
-                        <i class="icon-newspaper mr-2" style="color: #FF5700;" aria-hidden="true"></i>{{ __('Recent Notices & Circulars') }}
+                        <i class="icon-newspaper mr-2 text-primary" aria-hidden="true"></i>{{ __('Recent Notices & Circulars') }}
                     </h6>
                     <a href="{{ route('notices.index') }}" class="btn btn-sm btn-link text-primary p-0 font-size-xs font-weight-semibold">
                         {{ __('All Notices') }} <i class="icon-arrow-right5 ml-1" aria-hidden="true"></i>
@@ -918,7 +910,7 @@
     <div class="modal fade" id="eventDetailsModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
-                <div class="modal-header d-flex align-items-center justify-content-between" style="background: #111827; color: #FFFFFF; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <div class="modal-header d-flex align-items-center justify-content-between" style="background: #0A1931; color: #FFFFFF; border-bottom: 1px solid rgba(179,207,229,0.16);">
                     <h3 class="modal-title font-weight-bold mb-0 text-white" id="eventModalTitle" style="font-size: 1.15rem;">{{ __('Event Details') }}</h3>
                     <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.8;">
                         <span aria-hidden="true">&times;</span>

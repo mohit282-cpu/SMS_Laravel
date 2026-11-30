@@ -100,12 +100,12 @@
                 </span>
                 @endif
                 @guest
-                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/20">
-                        Admin Portal 🔐
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20">
+                        <x-icon name="lock" size="14" /> Admin Portal
                     </a>
                 @else
-                    <a href="{{ route('dashboard') }}" class="px-3.5 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-all">
-                        Dashboard ⚡
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white rounded-lg border border-white/20">
+                        <x-icon name="layout-dashboard" size="14" /> Dashboard
                     </a>
                 @endguest
             </div>
@@ -115,7 +115,7 @@
     @if(!$isVisible && $isSuperAdmin)
         <div class="bg-amber-500 text-navy-900 px-4 py-2.5 text-center text-xs sm:text-sm font-semibold shadow-inner border-b border-amber-600 no-print">
             <span class="inline-flex items-center justify-center flex-wrap gap-2">
-                <svg class="w-4 h-4 fill-current flex-shrink-0" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                <x-icon name="info" size="16" class="flex-shrink-0" />
                 <span><strong>Super Admin Preview Notice:</strong> Entrance Results Portal is set to <strong>HIDDEN</strong> in Landing Settings. Regular visitors cannot see or access this page. You can enable it anytime in <a href="{{ route('landing_settings.index') }}" class="underline font-black hover:text-black">Landing Page Settings</a>.</span>
             </span>
         </div>
@@ -126,8 +126,8 @@
         @if(!$isVisible && !$isSuperAdmin)
         <!-- Portal Inactive Message for Public Visitors -->
         <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto my-12">
-            <div class="w-20 h-20 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-6 border border-amber-200 shadow-sm">
-                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0 0v2m0-2h2m-2 0H10m11-3.5a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <div class="w-16 h-16 rounded-xl bg-slate-100 text-navy-800 flex items-center justify-center mx-auto mb-6 border border-slate-200">
+                <x-icon name="lock" size="28" />
             </div>
             <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-3.5 py-1 rounded-full mb-3">Portal Under Scheduled Review</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-800 mb-3">Entrance Results Not Currently Available</h2>
@@ -213,15 +213,15 @@
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" id="searchBtn" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 px-6 rounded-lg transition-all shadow-md flex items-center justify-center gap-2 text-sm tracking-wide">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <button type="submit" id="searchBtn" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 px-6 rounded-lg shadow-sm flex items-center justify-center gap-2 text-sm tracking-wide">
+                        <x-icon name="search" size="16" />
                         Search & Display Marksheet
                     </button>
                 </div>
             </form>
 
             <div id="errorMsg" class="hidden mt-4 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium flex items-center gap-2">
-                <svg class="w-5 h-5 flex-shrink-0 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                <span class="flex-shrink-0 text-rose-600"><x-icon name="alert-circle" size="18" /></span>
                 <span id="errorText"></span>
             </div>
         </div>
@@ -232,8 +232,8 @@
             <!-- Print Action Bar (Top) -->
             <div class="no-print mb-6 pb-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Official Marksheet Generated</span>
-                <button onclick="window.print()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-5 rounded-lg text-sm transition-all shadow flex items-center gap-2">
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                <button onclick="window.print()" class="bg-navy-800 hover:bg-navy-900 text-white font-bold py-2 px-5 rounded-lg text-sm shadow flex items-center gap-2">
+                    <x-icon name="printer" size="16" />
                     Download / Print Marksheet
                 </button>
             </div>
@@ -423,10 +423,7 @@
                 errorMsg.classList.remove('hidden');
             } finally {
                 searchBtn.disabled = false;
-                searchBtn.innerHTML = `
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    Search & Display Marksheet
-                `;
+                searchBtn.textContent = 'Search & Display Marksheet';
             }
         });
     }

@@ -127,7 +127,7 @@
         </div>
 
         <span class="offline-badge">
-            ● {{ __('Offline Mode / अफलाइन मोड') }}
+            {{ __('Offline Mode / अफलाइन मोड') }}
         </span>
 
         <h3 class="font-weight-bold mb-2">{{ Qs::getSystemName() ?: config('app.name', 'School Management System Academy') }}</h3>
@@ -167,12 +167,12 @@
         function updateStatus() {
             var statusEl = document.getElementById('connection-status');
             if (navigator.onLine) {
-                statusEl.innerHTML = '<span class="text-success font-weight-bold">● {{ __("Internet connection restored! Reloading...") }}</span>';
+                statusEl.innerHTML = '<span class="text-success font-weight-bold">{{ __("Internet connection restored! Reloading...") }}</span>';
                 setTimeout(function() {
                     window.location.reload();
                 }, 1200);
             } else {
-                statusEl.innerHTML = '<span class="text-danger">● {{ __("Still offline. Please check your WiFi or mobile network.") }}</span>';
+                statusEl.innerHTML = '<span class="text-danger">{{ __("Still offline. Please check your WiFi or mobile network.") }}</span>';
             }
         }
 
