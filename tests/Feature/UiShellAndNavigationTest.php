@@ -136,7 +136,8 @@ class UiShellAndNavigationTest extends TestCase
         $this->assertStringNotContainsString('sms-rubber-bounce', $customJs);
 
         $this->assertFileExists(public_path('assets/css/lucide-icons.css'));
-        $this->assertFileExists(public_path('assets/icons/lucide/arrow-left.svg'));
+        $this->assertFileExists(public_path('assets/vendor/lucide/font/lucide.css'));
+        $this->assertFileExists(public_path('assets/vendor/lucide/font/lucide.woff2'));
 
         $calendarCss = file_get_contents(public_path('assets/css/nepali_bs_calendar.css'));
         $this->assertStringNotContainsString('min-width: 320px;', $calendarCss);

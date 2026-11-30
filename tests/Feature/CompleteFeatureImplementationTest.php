@@ -233,7 +233,7 @@ class CompleteFeatureImplementationTest extends TestCase
         ]);
         $resConflict->assertStatus(422);
         $resConflict->assertJsonFragment([
-            'msg' => 'Could not schedule subject: Monday (slot already filled)',
+            'msg' => 'This class already has a subject scheduled for this time slot.',
             'ok' => false,
         ]);
     }

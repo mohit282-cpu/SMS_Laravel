@@ -6,23 +6,11 @@
 ])
 
 @php
-    static $svgCache = [];
     $safeName = preg_replace('/[^a-z0-9\-]/', '', strtolower((string) $name));
-    if (!isset($svgCache[$safeName])) {
-        $path = public_path('assets/icons/lucide/' . $safeName . '.svg');
-        $raw = is_file($path) ? @file_get_contents($path) : '';
-        $svgCache[$safeName] = $raw ?: '';
-    }
-    $svg = $svgCache[$safeName];
-    $attrString = $attributes->merge([
-        'class' => 'sms-lucide-icon',
-        'width' => $size,
-        'height' => $size,
-        'stroke-width' => $strokeWidth,
-    ])->toHtml();
-    $aria = $label ? 'aria-label="' . e($label) . '" role="img"' : 'aria-hidden="true" focusable="false"';
+    $fontSize = is_numeric($size) ? ($size . 'px') : (string) $size;
+    $aria = $label ? 'aria-label="' . e($label) . '" role="img"' : 'aria-hidden="true"';
 @endphp
 
-@if($svg)
-{!! preg_replace('/^<svg\b[^>]*>/', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ' . $aria . ' ' . $attrString . '>', trim($svg), 1) !!}
+@if($safeName !== '')
+<i {{ $attributes->merge(['class' => 'lucide icon-' . $safeName . ' sms-lucide-icon', 'style' => 'font-size: ' . $fontSize . '; line-height: 1;']) }} {!! $aria !!}></i>
 @endif

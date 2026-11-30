@@ -200,52 +200,109 @@
         this.container.innerHTML = `
             <div class="nepali-calendar-wrapper">
                 <div class="nepali-calendar-header">
-                    <div class="nepali-calendar-nav-left">
-                        <div class="btn-group mr-2">
-                            <button type="button" class="btn btn-outline-secondary btn-sm nav-btn-prev" aria-label="Previous Month">
+                    <!-- Dedicated Desktop Header Bar (>= 768px) -->
+                    <div class="nepali-cal-desktop-bar d-none d-md-flex w-100 flex-column" style="gap: 0.85rem;">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 0.75rem;">
+                            <div class="nepali-calendar-nav-left">
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm nav-btn-prev" aria-label="Previous Month">
+                                        <i class="icon-arrow-left12"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm nav-btn-today">
+                                        आज (Today)
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm nav-btn-next" aria-label="Next Month">
+                                        <i class="icon-arrow-right13"></i>
+                                    </button>
+                                </div>
+                                <div class="nepali-calendar-selectors d-inline-flex align-items-center">
+                                    <select class="form-control form-control-sm select-bs-month nepali-desktop-select mr-2" aria-label="Select BS Month"></select>
+                                    <select class="form-control form-control-sm select-bs-year nepali-desktop-select" aria-label="Select BS Year"></select>
+                                </div>
+                            </div>
+                            <div class="nepali-calendar-title-center text-right">
+                                <h3 class="nepali-calendar-heading mb-0 font-weight-bold"></h3>
+                                <span class="nepali-calendar-subheading text-muted font-size-xs"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between pt-2 border-top" style="gap: 0.75rem;">
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-outline-primary btn-sm view-btn-month active">
+                                    <i class="icon-grid mr-1"></i>महिना (Month)
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm view-btn-agenda">
+                                    <i class="icon-list mr-1"></i>सूची (List)
+                                </button>
+                            </div>
+                            <div class="filter-dropdown">
+                                <select class="form-control form-control-sm select-bs-category nepali-desktop-select" aria-label="Filter Category">
+                                    <option value="">सबै विधा (All Categories)</option>
+                                    <option value="school_event">School Event</option>
+                                    <option value="public_holiday">Public Holiday</option>
+                                    <option value="school_holiday">School Holiday</option>
+                                    <option value="examination">Examination</option>
+                                    <option value="assignment_deadline">Assignment Deadline</option>
+                                    <option value="parent_teacher_meeting">PTM</option>
+                                    <option value="admission_deadline">Admission</option>
+                                    <option value="sports_extracurricular">Sports</option>
+                                    <option value="staff_meeting">Staff Meeting</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dedicated Mobile Header & Touch Selector Controls (< 768px) -->
+                    <div class="nepali-cal-mobile-bar d-flex d-md-none flex-column w-100" style="gap: 0.65rem;">
+                        <div class="nepali-cal-mobile-top">
+                            <button type="button" class="btn btn-light border nav-btn-prev-m" aria-label="Previous Month">
                                 <i class="icon-arrow-left12"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm nav-btn-today">
-                                आज (Today)
+                            <div class="nepali-cal-mobile-title text-center">
+                                <div class="nepali-calendar-heading-m font-weight-bold"></div>
+                                <div class="nepali-calendar-subheading-m text-muted font-size-xs"></div>
+                            </div>
+                            <div class="d-flex align-items-center" style="gap: 0.35rem;">
+                                <button type="button" class="btn btn-outline-primary btn-sm nav-btn-today-m">आज</button>
+                                <button type="button" class="btn btn-light border nav-btn-next-m" aria-label="Next Month">
+                                    <i class="icon-arrow-right13"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="nepali-cal-mobile-selectors-grid">
+                            <button type="button" class="sms-mobile-picker-trigger sms-cal-picker-month" aria-label="Choose BS Month">
+                                <span class="sms-mobile-picker-text">
+                                    <span class="sms-mobile-picker-prefix">महिना</span>
+                                    <span class="sms-mobile-picker-value cal-m-val"></span>
+                                </span>
+                                <i class="lucide icon-chevron-down sms-mobile-picker-arrow" aria-hidden="true"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm nav-btn-next" aria-label="Next Month">
-                                <i class="icon-arrow-right13"></i>
+                            <button type="button" class="sms-mobile-picker-trigger sms-cal-picker-year" aria-label="Choose BS Year">
+                                <span class="sms-mobile-picker-text">
+                                    <span class="sms-mobile-picker-prefix">वर्ष</span>
+                                    <span class="sms-mobile-picker-value cal-y-val"></span>
+                                </span>
+                                <i class="lucide icon-chevron-down sms-mobile-picker-arrow" aria-hidden="true"></i>
                             </button>
                         </div>
-                        <div class="nepali-calendar-selectors d-inline-flex align-items-center">
-                            <select class="form-control form-control-sm select-bs-month mr-1" aria-label="Select BS Month"></select>
-                            <select class="form-control form-control-sm select-bs-year mr-2" aria-label="Select BS Year"></select>
-                        </div>
-                    </div>
 
-                    <div class="nepali-calendar-title-center text-center">
-                        <h3 class="nepali-calendar-heading mb-0 font-weight-bold"></h3>
-                        <span class="nepali-calendar-subheading text-muted font-size-xs"></span>
-                    </div>
+                        <button type="button" class="sms-mobile-picker-trigger w-100 sms-cal-picker-cat" aria-label="Filter Event Category">
+                            <span class="sms-mobile-picker-text">
+                                <span class="sms-mobile-picker-prefix">विधा</span>
+                                <span class="sms-mobile-picker-value cal-c-val">सबै विधा (All Categories)</span>
+                            </span>
+                            <i class="lucide icon-chevron-down sms-mobile-picker-arrow" aria-hidden="true"></i>
+                        </button>
 
-                    <div class="nepali-calendar-nav-right d-flex align-items-center justify-content-end">
-                        <div class="btn-group mr-2">
-                            <button type="button" class="btn btn-outline-primary btn-sm view-btn-month active">
+                        <div class="nepali-cal-mobile-view-switch" role="group" aria-label="Calendar view">
+                            <button type="button" class="nepali-cal-seg-btn view-btn-month-m active">
                                 <i class="icon-grid mr-1"></i>महिना (Month)
                             </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm view-btn-agenda">
+                            <button type="button" class="nepali-cal-seg-btn view-btn-agenda-m">
                                 <i class="icon-list mr-1"></i>सूची (List)
                             </button>
-                        </div>
-                        <div class="filter-dropdown mr-2">
-                            <select class="form-control form-control-sm select-bs-category" aria-label="Filter Category">
-                                <option value="">सबै विधा (All Categories)</option>
-                                <option value="school_event">School Event</option>
-                                <option value="public_holiday">Public Holiday</option>
-                                <option value="school_holiday">School Holiday</option>
-                                <option value="examination">Examination</option>
-                                <option value="assignment_deadline">Assignment Deadline</option>
-                                <option value="parent_teacher_meeting">PTM</option>
-                                <option value="admission_deadline">Admission</option>
-                                <option value="sports_extracurricular">Sports</option>
-                                <option value="staff_meeting">Staff Meeting</option>
-                                <option value="other">Other</option>
-                            </select>
                         </div>
                     </div>
                 </div>
@@ -331,62 +388,123 @@
     };
 
     NepaliBsCalendar.prototype.updateHeaderTitle = function() {
+        var titleNe = MONTHS_NE[this.currentMonth - 1] + ' ' + toDevanagari(this.currentYear);
+        var titleEn = MONTHS_EN[this.currentMonth - 1] + ' ' + this.currentYear + ' BS';
+
         var heading = this.container.querySelector('.nepali-calendar-heading');
         var subheading = this.container.querySelector('.nepali-calendar-subheading');
+        if (heading) heading.textContent = titleNe;
+        if (subheading) subheading.textContent = titleEn;
 
-        heading.textContent = MONTHS_NE[this.currentMonth - 1] + ' ' + toDevanagari(this.currentYear);
-        subheading.textContent = MONTHS_EN[this.currentMonth - 1] + ' ' + this.currentYear + ' BS';
+        var headingM = this.container.querySelector('.nepali-calendar-heading-m');
+        var subheadingM = this.container.querySelector('.nepali-calendar-subheading-m');
+        if (headingM) headingM.textContent = titleNe;
+        if (subheadingM) subheadingM.textContent = titleEn;
+
+        this.syncMobileLabels();
+    };
+
+    NepaliBsCalendar.prototype.syncMobileLabels = function() {
+        var monthSel = this.container.querySelector('.select-bs-month');
+        var yearSel = this.container.querySelector('.select-bs-year');
+        var catSel = this.container.querySelector('.select-bs-category');
+
+        var mVal = this.container.querySelector('.cal-m-val');
+        var yVal = this.container.querySelector('.cal-y-val');
+        var cVal = this.container.querySelector('.cal-c-val');
+
+        if (mVal && monthSel && monthSel.selectedIndex >= 0) mVal.textContent = monthSel.options[monthSel.selectedIndex].text;
+        if (yVal && yearSel && yearSel.selectedIndex >= 0) yVal.textContent = yearSel.options[yearSel.selectedIndex].text;
+        if (cVal && catSel && catSel.selectedIndex >= 0) cVal.textContent = catSel.options[catSel.selectedIndex].text;
+    };
+
+    NepaliBsCalendar.prototype.setViewMode = function(mode) {
+        var btnMonth = this.container.querySelector('.view-btn-month');
+        var btnAgenda = this.container.querySelector('.view-btn-agenda');
+        var btnMonthM = this.container.querySelector('.view-btn-month-m');
+        var btnAgendaM = this.container.querySelector('.view-btn-agenda-m');
+        var monthView = this.container.querySelector('.nepali-calendar-month-view');
+        var agendaView = this.container.querySelector('.nepali-calendar-agenda-view');
+
+        this.currentView = mode;
+        if (mode === 'agenda') {
+            if (btnAgenda) btnAgenda.classList.add('active');
+            if (btnMonth) btnMonth.classList.remove('active');
+            if (btnAgendaM) btnAgendaM.classList.add('active');
+            if (btnMonthM) btnMonthM.classList.remove('active');
+            if (monthView) monthView.style.display = 'none';
+            if (agendaView) agendaView.style.display = 'block';
+            this.renderAgendaView();
+        } else {
+            if (btnMonth) btnMonth.classList.add('active');
+            if (btnAgenda) btnAgenda.classList.remove('active');
+            if (btnMonthM) btnMonthM.classList.add('active');
+            if (btnAgendaM) btnAgendaM.classList.remove('active');
+            if (monthView) monthView.style.display = 'block';
+            if (agendaView) agendaView.style.display = 'none';
+        }
     };
 
     NepaliBsCalendar.prototype.bindEvents = function() {
         var self = this;
 
-        // Navigation
-        this.container.querySelector('.nav-btn-prev').addEventListener('click', function() {
-            self.prevMonth();
+        // Navigation (Desktop & Mobile)
+        ['.nav-btn-prev', '.nav-btn-prev-m'].forEach(function(sel) {
+            var el = self.container.querySelector(sel);
+            if (el) el.addEventListener('click', function() { self.prevMonth(); });
         });
-        this.container.querySelector('.nav-btn-next').addEventListener('click', function() {
-            self.nextMonth();
+        ['.nav-btn-next', '.nav-btn-next-m'].forEach(function(sel) {
+            var el = self.container.querySelector(sel);
+            if (el) el.addEventListener('click', function() { self.nextMonth(); });
         });
-        this.container.querySelector('.nav-btn-today').addEventListener('click', function() {
-            self.goToToday();
+        ['.nav-btn-today', '.nav-btn-today-m'].forEach(function(sel) {
+            var el = self.container.querySelector(sel);
+            if (el) el.addEventListener('click', function() { self.goToToday(); });
         });
 
-        // Selectors
-        this.container.querySelector('.select-bs-month').addEventListener('change', function() {
+        // Desktop Selectors
+        var monthSel = this.container.querySelector('.select-bs-month');
+        var yearSel = this.container.querySelector('.select-bs-year');
+        var catSel = this.container.querySelector('.select-bs-category');
+
+        monthSel.addEventListener('change', function() {
             self.currentMonth = parseInt(this.value, 10);
             self.updateHeaderTitle();
             self.loadEvents();
         });
-        this.container.querySelector('.select-bs-year').addEventListener('change', function() {
+        yearSel.addEventListener('change', function() {
             self.currentYear = parseInt(this.value, 10);
             self.updateHeaderTitle();
             self.loadEvents();
         });
-
-        // Views
-        var btnMonth = this.container.querySelector('.view-btn-month');
-        var btnAgenda = this.container.querySelector('.view-btn-agenda');
-        btnMonth.addEventListener('click', function() {
-            btnMonth.classList.add('active');
-            btnAgenda.classList.remove('active');
-            self.currentView = 'month';
-            self.container.querySelector('.nepali-calendar-month-view').style.display = 'block';
-            self.container.querySelector('.nepali-calendar-agenda-view').style.display = 'none';
-        });
-        btnAgenda.addEventListener('click', function() {
-            btnAgenda.classList.add('active');
-            btnMonth.classList.remove('active');
-            self.currentView = 'agenda';
-            self.container.querySelector('.nepali-calendar-month-view').style.display = 'none';
-            self.container.querySelector('.nepali-calendar-agenda-view').style.display = 'block';
-            self.renderAgendaView();
-        });
-
-        // Category filter
-        this.container.querySelector('.select-bs-category').addEventListener('change', function() {
+        catSel.addEventListener('change', function() {
             self.options.categoryFilter = this.value;
+            self.syncMobileLabels();
             self.render();
+        });
+
+        // Dedicated Mobile Liquid Glass Picker Triggers (< 768px)
+        var bindPickerBtn = function(btnSelector, selectEl, title) {
+            var btn = self.container.querySelector(btnSelector);
+            if (!btn) return;
+            btn.addEventListener('click', function() {
+                if (window.SmsMobilePicker && typeof window.SmsMobilePicker.open === 'function') {
+                    window.SmsMobilePicker.open(selectEl, title, btn);
+                }
+            });
+        };
+        bindPickerBtn('.sms-cal-picker-month', monthSel, 'महिना छान्नुहोस् (Select Month)');
+        bindPickerBtn('.sms-cal-picker-year', yearSel, 'वर्ष छान्नुहोस् (Select Year)');
+        bindPickerBtn('.sms-cal-picker-cat', catSel, 'विधा छान्नुहोस् (Filter Category)');
+
+        // Views (Desktop & Mobile)
+        ['.view-btn-month', '.view-btn-month-m'].forEach(function(sel) {
+            var el = self.container.querySelector(sel);
+            if (el) el.addEventListener('click', function() { self.setViewMode('month'); });
+        });
+        ['.view-btn-agenda', '.view-btn-agenda-m'].forEach(function(sel) {
+            var el = self.container.querySelector(sel);
+            if (el) el.addEventListener('click', function() { self.setViewMode('agenda'); });
         });
     };
 
@@ -430,6 +548,7 @@
     NepaliBsCalendar.prototype.syncDropdowns = function() {
         this.container.querySelector('.select-bs-month').value = this.currentMonth;
         this.container.querySelector('.select-bs-year').value = this.currentYear;
+        this.syncMobileLabels();
     };
 
     NepaliBsCalendar.prototype.loadEvents = function() {

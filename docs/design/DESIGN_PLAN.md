@@ -112,21 +112,24 @@ Mobile (< 992px):
 
 ## 6. Icon System (`Lucide`)
 
-- **Package**: Verified static SVGs from `lucide-static@1.84.0` stored locally in `public/assets/icons/lucide/`.
-- **Blade Component (`<x-icon>`)**: Renders inline `<svg>` with `stroke-width="1.85"`, `stroke="currentColor"`, `aria-hidden="true"`, and explicit `16px` / `18px` / `20px` sizes.
-- **Unified Legacy Bridge (`public/assets/css/lucide-icons.css`)**: Removes the `icomoon.woff` font dependency across all 130+ existing Blade templates by rendering verified Lucide SVG masks (`background-color: currentColor; mask: url(...)`) via `.icon-*::before`.
+- **Bundled Package**: Official `lucide-static@1.84.0` distribution webfont (`lucide.woff2`, `lucide.css`, `codepoints.json`, `LICENSE`) installed locally under `public/assets/vendor/lucide/`.
+- **Blade Component (`<x-icon>`)**: Renders packaged icon font elements `<i class="lucide icon-{name} sms-lucide-icon" aria-hidden="true"></i>` backed by `lucide.woff2` (`font-family: "lucide"`).
+- **Unified Legacy Bridge (`public/assets/css/lucide-icons.css`)**: Replaces the `icomoon.woff` font dependency across all Blade templates and DataTables/Select2/Bootstrap pseudo-elements via official Unicode codepoints mapped in `lucide-icons.css`.
 - **Zero Emojis**: All Unicode emoji icons across landing views, navigation, empty states, status banners, and `pwa.js` are replaced with Lucide icons.
 
 ---
 
-## 7. Mobile-Only Liquid Glass Implementation & Fallback
+## 7. Mobile-Only Liquid Glass Implementation, Scrollbars & Separated Controls
 
-- **Strict Scoping**: Liquid Glass applies **only** on mobile (`@media (max-width: 991.98px)`) to the floating bottom navigation dock (`.sms-mobile-dock`, `.mobile-bottom-dock`) and transient mobile header/sheet controls. **Never** on desktop chrome, content cards, forms, or tables.
-- **Optical Material Architecture**:
-  1. SVG lens distortion filter (`#sms-liquid-glass-lens` in layout SVG defs using `<feTurbulence>` + `<feDisplacementMap>` at restrained `scale="3"` so text/icons remain crisp).
-  2. Multi-layer specular rim & directional sheen (`rgba(255,255,255,0.55)` top edge highlight, subtle bottom navy refractive tint `rgba(10, 25, 49, 0.08)`, layered inner/outer shadow).
-  3. Subtle touch/scroll sheen response (lightweight CSS pointer/active state, zero continuous idle animation, gated under `@media (prefers-reduced-motion: no-preference)`).
-- **Fallback**: Browsers without `backdrop-filter` or SVG filter support (or reduced-motion / low-power environments) fall back cleanly to a high-contrast translucent frosted paper surface (`rgba(246, 250, 253, 0.96)`) with `1px solid #B3CFE5` edge definition and shadow—never mislabeled as full optical refraction.
+- **Strict Scoping**: Liquid Glass applies **only** on mobile (`@media (max-width: 991.98px)` in ERP, `@media (max-width: 768px)` on public portal) to floating bottom docks (`.sms-mobile-dock`, `.mobile-bottom-dock`), scrolled mobile navbar chrome, slide-out mobile nav drawer, and mobile selection bottom sheets (`.sms-glass-sheet`). **Never** on desktop chrome, content cards, forms, or tables.
+- **Optical Toroidal Lens Architecture (`public/assets/js/liquid_glass.js`)**:
+  1. Runtime offscreen canvas toroidal edge-refraction displacement normal map (`#sms-glass-refraction-map`, `#sms-glass-pill-refraction-map`) baked into SVG `<filter id="sms-liquid-glass-lens">` (`scale="24"`) and `#sms-liquid-glass-pill-lens` (`scale="32"`) for genuine rounded-bezel light bending rather than static noise.
+  2. Interactive sliding Liquid Lens Capsule (`.sms-glass-lens-cursor`) tracking pointer/touch scrub with `backdrop-filter: saturate(225%) brightness(1.14) contrast(1.08)`, directional glare (`--lg-gx`, `--lg-gy`), and optical item magnification (`transform: translateY(-2px) scale(1.16)`).
+- **Desktop Independent Sidebar Scroll & Separated Responsive Controls**:
+  - Desktop (`>= 768px`): `.sidebar-expand-md.sidebar-main.sms-sidebar` is sticky (`top: 64px; height: calc(100vh - 64px)`) with independent `.sidebar-content` scrolling (`overflow-y: auto; overscroll-behavior: contain`) and thin custom scrollbar, keeping `.content-wrapper` scroll separate.
+  - Calendar & `<select>` separation: `nepali_bs_calendar.js` renders separate `.nepali-cal-desktop-bar` (`>= 768px`) and `.nepali-cal-mobile-bar` (`< 768px`), backed 1:1 with real `<select>` inputs; on mobile, `window.SmsMobilePicker` opens a thumb-zone Liquid Glass picker sheet instead of cramped desktop inline dropdowns.
+  - Calendar Grid (`repeat(7, minmax(0, 1fr))`) and single `.table-responsive` scroll container prevent horizontal clipping on desktop and mobile.
+- **Fallback**: Under `@media (prefers-reduced-motion: reduce)` or browsers lacking `backdrop-filter` / SVG displacement support, optical distortion disables cleanly onto a crisp translucent surface (`rgba(246, 250, 253, 0.96)`) with `1px solid #B3CFE5`.
 
 ---
 

@@ -12,7 +12,9 @@
     <link rel="icon" type="image/png" href="{{ asset('landing_assets/icons/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('landing_assets/icons/icon-192.png') }}">
 
-    <!-- Google Fonts & Original School-Demo Stylesheet -->
+    <!-- Official Lucide Icon Pack & Original School-Demo Stylesheet -->
+    <link rel="stylesheet" href="{{ asset('assets/vendor/lucide/font/lucide.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/lucide-icons.css') }}?v={{ @filemtime(public_path('assets/css/lucide-icons.css')) }}">
     <link rel="stylesheet" href="{{ asset('landing_assets/css/style.css') }}">
     @yield('extra_css')
 </head>
@@ -135,13 +137,18 @@
         </div>
     </footer>
 
-    <!-- Optical Lens Filter for Mobile-Only Liquid Glass Dock -->
+    <!-- Optical Toroidal Lens Filters for Mobile-Only Liquid Glass Dock -->
     <svg width="0" height="0" style="position:absolute;pointer-events:none;opacity:0;" aria-hidden="true">
         <defs>
             <filter id="sms-liquid-glass-lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-                <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
-                <feGaussianBlur in="noise" stdDeviation="1.2" result="softNoise" />
-                <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+                <feImage id="sms-glass-refraction-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="lensMap" />
+                <feGaussianBlur in="SourceGraphic" stdDeviation="0.4" result="blurred" />
+                <feDisplacementMap in="blurred" in2="lensMap" scale="24" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+            </filter>
+            <filter id="sms-liquid-glass-pill-lens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+                <feImage id="sms-glass-pill-refraction-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="pillMap" />
+                <feGaussianBlur in="SourceGraphic" stdDeviation="0.25" result="pillBlur" />
+                <feDisplacementMap in="pillBlur" in2="pillMap" scale="32" xChannelSelector="R" yChannelSelector="G" result="pillRefracted" />
             </filter>
         </defs>
     </svg>
@@ -180,6 +187,7 @@
         <div id="modalBody" class="modal-body"></div>
     </div>
 
+    <script src="{{ asset('assets/js/liquid_glass.js') }}?v={{ @filemtime(public_path('assets/js/liquid_glass.js')) }}"></script>
     <script src="{{ asset('landing_assets/js/main.js') }}"></script>
     @stack('scripts')
 </body>

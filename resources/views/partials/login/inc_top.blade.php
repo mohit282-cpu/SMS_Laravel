@@ -19,6 +19,7 @@
 <link href="{{ asset('assets/css/layout.min.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/components.min.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/colors.min.css') }}" rel="stylesheet" type="text/css">
+<link href="{{ asset('assets/vendor/lucide/font/lucide.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/lucide-icons.css') }}?v={{ @filemtime(public_path('assets/css/lucide-icons.css')) }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/qs.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/pwa.css') }}" rel="stylesheet" type="text/css">

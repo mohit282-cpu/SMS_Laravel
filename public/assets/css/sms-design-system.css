@@ -207,12 +207,15 @@ a:hover {
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  overflow: visible;
 }
 
 .content-wrapper {
   background-color: var(--color-paper-50);
   min-width: 0;
   max-width: 100%;
+  flex: 1 1 auto;
+  overflow-x: clip;
 }
 
 .content {
@@ -232,11 +235,30 @@ a:hover {
   overflow-wrap: break-word;
 }
 
+.table-responsive {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(26, 61, 99, 0.25) transparent;
+}
+
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background-color: rgba(26, 61, 99, 0.24);
+  border-radius: 9999px;
+}
+
 .dataTables_wrapper {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive > .dataTables_wrapper {
+  overflow-x: visible;
 }
 
 .select2-container {
@@ -397,7 +419,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   3. Sidebar Navigation (252px Desktop / 76px Collapsed)
+   3. Sidebar Navigation (252px Independent Scroll on Desktop / 76px Mini)
    ========================================================================== */
 .sms-sidebar,
 .sidebar-dark.sidebar-main {
@@ -406,8 +428,71 @@ a:hover {
   width: 252px;
 }
 
-.sidebar-xs .sidebar-main.sms-sidebar {
-  width: 76px;
+@media (min-width: 768px) {
+  .sidebar-xs .sidebar-main.sms-sidebar {
+    width: 76px;
+  }
+}
+
+@media (min-width: 768px) {
+  .page-content {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+  }
+
+  .sidebar-expand-md.sidebar-main.sms-sidebar {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 64px;
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    max-height: calc(100vh - 64px);
+    flex: 0 0 252px;
+    width: 252px;
+    align-self: flex-start;
+    z-index: 1020;
+    overflow: hidden;
+  }
+
+  body.sidebar-xs .sidebar-expand-md.sidebar-main.sms-sidebar {
+    flex: 0 0 76px;
+    width: 76px;
+  }
+
+  .sidebar-expand-md.sidebar-main.sms-sidebar .sidebar-content {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(179, 207, 229, 0.32) transparent;
+    padding-bottom: 1.5rem;
+  }
+
+  .sidebar-expand-md.sidebar-main.sms-sidebar .sidebar-content::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .sidebar-expand-md.sidebar-main.sms-sidebar .sidebar-content::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar-expand-md.sidebar-main.sms-sidebar .sidebar-content::-webkit-scrollbar-thumb {
+    background-color: rgba(179, 207, 229, 0.28);
+    border-radius: 9999px;
+  }
+
+  .sidebar-expand-md.sidebar-main.sms-sidebar .sidebar-content::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(179, 207, 229, 0.52);
+  }
 }
 
 .sms-sidebar-user {
@@ -1250,34 +1335,51 @@ a:hover {
 }
 
 /* ==========================================================================
-   11. Mobile-Only Functional Liquid Glass Dock & Responsive Refinements
+   11. Mobile-Only Real Optical Liquid Glass & Responsive Controls
    - Desktop keeps quiet flat surfaces (Section 8).
-   - Mobile bottom dock applies multi-layer optical Liquid Glass with static fallback.
+   - Mobile (< 992px / < 768px) uses true toroidal refraction, optical zoom lens,
+     dynamic pointer specular glare, separated mobile option sheets, and 44px+ targets.
    ========================================================================== */
 .sms-mobile-dock {
   position: fixed;
-  bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
   left: 0.65rem;
   right: 0.65rem;
   z-index: 1030;
-  border-radius: 20px;
+  border-radius: 26px;
   border: 1px solid var(--color-mist-300);
   background-color: rgba(246, 250, 253, 0.96);
-  box-shadow: 0 8px 24px rgba(10, 25, 49, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 28px rgba(10, 25, 49, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   overflow: hidden;
+  --lg-gx: 50%;
+  --lg-gy: 20%;
 }
 
 @media (max-width: 991.98px) {
+  body.sms-mobile-scrolled .sms-navbar {
+    background: linear-gradient(180deg, rgba(10, 25, 49, 0.88) 0%, rgba(10, 25, 49, 0.78) 100%) !important;
+    -webkit-backdrop-filter: saturate(185%) blur(18px);
+    backdrop-filter: saturate(185%) blur(18px);
+    border-bottom: 1px solid rgba(179, 207, 229, 0.28);
+    box-shadow: 0 6px 22px rgba(10, 25, 49, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  }
+
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .sms-mobile-dock {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 250, 253, 0.66) 100%);
-      -webkit-backdrop-filter: saturate(165%) blur(16px);
-      backdrop-filter: saturate(165%) blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(246, 250, 253, 0.44) 55%,
+        rgba(179, 207, 229, 0.34) 100%
+      );
+      -webkit-backdrop-filter: saturate(200%) contrast(1.06) brightness(1.05) blur(14px);
+      backdrop-filter: saturate(200%) contrast(1.06) brightness(1.05) blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
-        0 10px 28px rgba(10, 25, 49, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.92),
-        inset 0 -1px 0 rgba(10, 25, 49, 0.08);
+        0 14px 36px rgba(10, 25, 49, 0.20),
+        0 2px 8px rgba(74, 127, 167, 0.14),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1.5px 2px rgba(10, 25, 49, 0.10);
     }
 
     .sms-mobile-dock::before {
@@ -1286,7 +1388,9 @@ a:hover {
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: linear-gradient(135deg, rgba(179, 207, 229, 0.24) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(74, 127, 167, 0.12) 100%);
+      background:
+        radial-gradient(circle 120px at var(--lg-gx) var(--lg-gy), rgba(255, 255, 255, 0.72), rgba(179, 207, 229, 0.14) 55%, transparent 80%),
+        linear-gradient(125deg, rgba(255, 255, 255, 0.32) 0%, rgba(179, 207, 229, 0.12) 48%, rgba(74, 127, 167, 0.16) 100%);
       filter: url(#sms-liquid-glass-lens);
     }
   }
@@ -1296,11 +1400,51 @@ a:hover {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  min-height: 58px;
-  padding: 0.22rem 0.3rem;
+  min-height: 60px;
+  padding: 0.26rem 0.32rem;
   gap: 0.15rem;
+}
+
+/* Interactive Sliding Liquid Glass Magnification Lens Capsule */
+.sms-glass-lens-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 19px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background:
+    radial-gradient(circle at var(--lg-gx, 50%) var(--lg-gy, 22%), rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.32) 48%, rgba(179, 207, 229, 0.28) 100%);
+  -webkit-backdrop-filter: saturate(225%) brightness(1.14) contrast(1.08);
+  backdrop-filter: saturate(225%) brightness(1.14) contrast(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 16px rgba(26, 61, 99, 0.16),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 1px rgba(74, 127, 167, 0.22);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), width 95ms ease-out, box-shadow 95ms ease-out;
+  will-change: transform;
+}
+
+.sms-glass-lens-cursor::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.65) 0%, transparent 45%, rgba(74, 127, 167, 0.22) 100%);
+  filter: url(#sms-liquid-glass-pill-lens);
+  pointer-events: none;
+}
+
+.sms-mobile-dock.is-glass-interacting .sms-glass-lens-cursor {
+  box-shadow:
+    0 8px 24px rgba(10, 25, 49, 0.24),
+    0 0 0 1px rgba(179, 207, 229, 0.55),
+    inset 0 2px 2px rgba(255, 255, 255, 1),
+    inset 0 -2px 4px rgba(74, 127, 167, 0.3);
 }
 
 .sms-dock-item {
@@ -1308,38 +1452,53 @@ a:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 50px;
   min-width: 44px;
-  padding: 0.32rem 0.2rem;
+  padding: 0.34rem 0.2rem;
   color: var(--color-slate-600);
   background: transparent;
   border: 0;
-  border-radius: 14px;
+  border-radius: 19px;
   text-decoration: none !important;
   font-size: 0.68rem;
   font-weight: 500;
   position: relative;
+  z-index: 2;
   touch-action: manipulation;
-  transition: background-color var(--sms-transition), color var(--sms-transition);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), color 90ms ease-out;
 }
 
 .sms-dock-item i,
 .sms-dock-item svg {
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   margin-bottom: 0.14rem;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), color 90ms ease-out;
 }
 
 .sms-dock-item.active {
-  background-color: rgba(179, 207, 229, 0.42);
   color: var(--color-ink-950);
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.sms-dock-item.active i,
+.sms-dock-item.is-glass-magnified i {
+  color: var(--color-navy-800);
+}
+
+.sms-dock-item.is-glass-magnified {
+  color: var(--color-ink-950);
+  font-weight: 700;
+  transform: translateY(-2px) scale(1.16);
+}
+
+.sms-dock-item:active {
+  transform: scale(0.96);
 }
 
 .dock-badge-dot,
 .mobile-notification-dot {
   position: absolute;
-  top: 6px;
+  top: 7px;
   right: 26%;
   width: 7px;
   height: 7px;
@@ -1348,9 +1507,203 @@ a:hover {
   border: 1.5px solid var(--color-white);
 }
 
+/* Mobile-Only Liquid Glass Picker Trigger & Bottom Sheet (< 768px) */
+.sms-mobile-picker-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.52rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(179, 207, 229, 0.85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 240, 245, 0.86) 100%);
+  box-shadow: 0 2px 8px rgba(10, 25, 49, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--color-ink-950);
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 90ms ease-out, border-color 90ms ease-out, background-color 90ms ease-out;
+}
+
+.sms-mobile-picker-trigger:active {
+  transform: scale(0.985);
+  border-color: var(--color-steel-500);
+}
+
+.sms-mobile-picker-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.sms-mobile-picker-prefix {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-steel-500);
+  flex-shrink: 0;
+}
+
+.sms-mobile-picker-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sms-mobile-picker-arrow {
+  font-size: 1rem;
+  color: var(--color-navy-800);
+  flex-shrink: 0;
+}
+
+.sms-mobile-picker-compact {
+  min-height: 42px;
+  width: auto;
+  min-width: 112px;
+}
+
+.sms-glass-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background-color: rgba(10, 25, 49, 0.34);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 95ms ease-out;
+}
+
+.sms-glass-sheet-backdrop.is-open {
+  opacity: 1;
+}
+
+.sms-glass-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 250, 253, 0.92) 100%);
+  -webkit-backdrop-filter: saturate(210%) blur(24px);
+  backdrop-filter: saturate(210%) blur(24px);
+  box-shadow: 0 -12px 40px rgba(10, 25, 49, 0.24), inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+  padding: 0.65rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  transform: translateY(20px);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sms-glass-sheet-backdrop.is-open .sms-glass-sheet {
+  transform: translateY(0);
+}
+
+.sms-glass-sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: rgba(26, 61, 99, 0.24);
+  margin: 0 auto 0.65rem;
+}
+
+.sms-glass-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(26, 61, 99, 0.10);
+  margin-bottom: 0.65rem;
+}
+
+.sms-glass-sheet-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-ink-950);
+}
+
+.sms-glass-sheet-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(26, 61, 99, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--color-ink-950);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sms-glass-sheet-search-wrap {
+  margin-bottom: 0.65rem;
+}
+
+.sms-glass-sheet-search {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--sms-border-strong);
+  background: #FFFFFF;
+  color: var(--color-ink-950);
+  font-size: 16px;
+}
+
+.sms-glass-sheet-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sms-glass-sheet-option {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--color-ink-950);
+  font-size: 0.94rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.sms-glass-sheet-option.is-selected {
+  background: rgba(179, 207, 229, 0.42);
+  border-color: var(--color-steel-500);
+  color: var(--color-ink-950);
+  font-weight: 700;
+}
+
+.sms-glass-sheet-check {
+  color: var(--color-navy-800);
+  font-size: 1.05rem;
+}
+
+@media (min-width: 768px) {
+  .sms-mobile-picker-trigger {
+    display: none !important;
+  }
+}
+
 @media (max-width: 991.98px) {
   .content {
-    padding: 1rem 1rem 5.75rem;
+    padding: 1rem 1rem 6rem;
   }
 
   .sms-page-header {
@@ -1358,11 +1711,122 @@ a:hover {
   }
 
   .sms-footer {
-    padding-bottom: 5.5rem;
+    padding-bottom: 5.75rem;
   }
 }
 
 @media (max-width: 767.98px) {
+  .sms-select-desktop-only,
+  .sms-select-desktop-only + .select2-container,
+  .sms-select-desktop-only ~ .select2-container {
+    display: none !important;
+  }
+
+  .sidebar-mobile-main .sidebar-main.sms-sidebar {
+    width: 268px !important;
+  }
+
+  #admission-steps.nav-pills-bordered {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  #admission-steps.nav-pills-bordered .nav-item {
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  #admission-steps.nav-pills-bordered .nav-link {
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    min-height: 46px;
+    padding: 0.5rem 0.65rem !important;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .nav-tabs-bottom,
+  .nav-tabs-highlight {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .sidebar-mobile-main .sidebar-main.sms-sidebar {
+    background: linear-gradient(180deg, rgba(10, 25, 49, 0.90) 0%, rgba(15, 34, 65, 0.86) 100%) !important;
+    -webkit-backdrop-filter: saturate(185%) blur(24px);
+    backdrop-filter: saturate(185%) blur(24px);
+    border-right: 1px solid rgba(179, 207, 229, 0.25);
+  }
+
+  .sms-class-select-wrap,
+  .sms-filter-actions-group .select2-container {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .select2-container .select2-selection--single,
+  select.form-control {
+    min-height: 44px !important;
+    font-size: 16px !important;
+    display: flex;
+    align-items: center;
+  }
+
+  .dataTables_wrapper .datatable-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    padding: 0.75rem 0;
+  }
+
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dt-buttons {
+    float: none !important;
+    text-align: left !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .dataTables_wrapper .dataTables_filter label {
+    width: 100%;
+    display: block;
+    position: relative;
+  }
+
+  .dataTables_wrapper .dataTables_filter > label::after {
+    top: auto;
+    bottom: 14px;
+    right: 12px;
+    transform: none;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100% !important;
+    margin-left: 0 !important;
+    min-height: 44px;
+    font-size: 16px;
+    padding-right: 2.25rem !important;
+  }
+
+  .dataTables_wrapper .dt-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .dataTables_wrapper .dt-buttons .btn {
+    min-height: 40px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
   .dropdown-item {
     min-height: 44px;
     display: flex;
@@ -1376,6 +1840,37 @@ a:hover {
 }
 
 @media (max-width: 575.98px) {
+  .row:has(> [class*="col-"] > .sms-stat-card) {
+    margin-left: -0.35rem;
+    margin-right: -0.35rem;
+  }
+
+  .row:has(> [class*="col-"] > .sms-stat-card) > [class*="col-"] {
+    flex: 0 0 50%;
+    max-width: 50%;
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .sms-stat-card {
+    padding: 0.85rem;
+    margin-bottom: 0.7rem;
+    gap: 0.4rem;
+  }
+
+  .sms-stat-card .stat-number {
+    font-size: 1.35rem;
+  }
+
+  .sms-stat-card .stat-label {
+    font-size: 0.74rem;
+  }
+
+  .stat-icon-wrapper {
+    width: 34px;
+    height: 34px;
+    font-size: 0.98rem;
+  }
 
   .sms-brand-title,
   .app-brand-title {
@@ -1389,7 +1884,7 @@ a:hover {
   }
 
   .btn-sm {
-    min-height: 38px;
+    min-height: 40px;
   }
 
   .sms-btn-icon {

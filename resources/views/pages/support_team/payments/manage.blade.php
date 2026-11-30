@@ -17,12 +17,12 @@
         </div>
     </div>
 
-    {{-- Class Selector Card --}}
+    {{-- Class Selector Card (Separated Desktop vs Mobile Filter Controls) --}}
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-3">
-            <form method="post" action="{{ route('payments.select_class') }}" class="d-flex flex-wrap align-items-center justify-content-between">
+            <form method="post" action="{{ route('payments.select_class') }}" class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between" style="gap: 0.75rem;">
                 @csrf
-                <div class="d-flex align-items-center mb-2 mb-md-0">
+                <div class="d-flex align-items-center">
                     <i class="icon-users4 icon-2x text-primary mr-3" aria-hidden="true"></i>
                     <div>
                         <h6 class="font-weight-bold text-dark mb-0">{{ __('Select Class for Fee Collection') }}</h6>
@@ -30,9 +30,9 @@
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                    <div style="min-width: 220px;">
-                        <select required id="my_class_id" name="my_class_id" class="form-control select">
+                <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center sms-filter-actions-group" style="gap: 0.5rem;">
+                    <div class="sms-class-select-wrap" style="min-width: 220px;">
+                        <select required id="my_class_id" name="my_class_id" class="form-control select" data-mobile-sheet="1" data-mobile-sheet-title="{{ __('Select Class Cohort') }}">
                             <option value="">{{ __('Select Class') }}</option>
                             @foreach($my_classes as $c)
                                 <option {{ (($my_class_id ?? '') == $c->id) ? 'selected' : '' }} value="{{ $c->id }}">{{ $c->name }}</option>
@@ -45,10 +45,10 @@
                 </div>
             </form>
 
-            {{-- Quick Class Pills --}}
+            {{-- Desktop Quick Class Pills (>= 768px) --}}
             @if(count($my_classes ?? []) > 0)
-                <div class="border-top pt-2 mt-3">
-                    <span class="text-muted font-size-xs font-weight-bold text-uppercase mr-2">{{ __('Quick Classes') }}:</span>
+                <div class="border-top pt-2 mt-3 d-none d-md-block">
+                    <span class="text-muted font-size-xs font-weight-bold mr-2">{{ __('Quick Classes') }}:</span>
                     <div class="d-inline-flex flex-wrap" style="gap: 4px;">
                         @foreach($my_classes as $c)
                             <a href="{{ route('payments.manage', $c->id) }}"
@@ -56,6 +56,25 @@
                                 {{ $c->name }}
                             </a>
                         @endforeach
+                    </div>
+                </div>
+
+                {{-- Mobile Collapsible Quick Jump (< 768px) --}}
+                <div class="border-top pt-2 mt-3 d-md-none">
+                    <button type="button" class="btn btn-light border btn-sm w-100 d-flex align-items-center justify-content-between" data-toggle="collapse" data-target="#mobileQuickClassesCollapse" aria-expanded="false">
+                        <span><i class="icon-windows2 mr-1 text-primary"></i> {{ __('Quick Jump Classes') }} ({{ count($my_classes) }})</span>
+                        <i class="lucide icon-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse mt-2" id="mobileQuickClassesCollapse">
+                        <div class="d-flex flex-wrap" style="gap: 6px;">
+                            @foreach($my_classes as $c)
+                                <a href="{{ route('payments.manage', $c->id) }}"
+                                   class="btn btn-sm {{ (($my_class_id ?? '') == $c->id) ? 'btn-primary font-weight-bold' : 'btn-light border' }}"
+                                   style="min-height: 40px; flex: 1 1 calc(50% - 6px);">
+                                    {{ $c->name }}
+                                </a>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             @endif
