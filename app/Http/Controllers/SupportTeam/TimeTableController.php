@@ -214,6 +214,7 @@ class TimeTableController extends Controller
         $slotEnd = strtotime('1970-01-01 ' . $tms->time_to);
         $created = 0;
         $conflicts = [];
+        $hasClassConflict = false;
 
         foreach ($targets as $d_date) {
             // Conflict check 1: Class already has a subject scheduled in this slot
@@ -222,6 +223,7 @@ class TimeTableController extends Controller
                 ->where($day_col, $d_date)
                 ->exists();
             if ($classConflict) {
+                $hasClassConflict = true;
                 $conflicts[] = $d_date . ' (' . __('slot already filled') . ')';
                 continue;
             }
@@ -272,8 +274,12 @@ class TimeTableController extends Controller
         }
 
         if ($created === 0) {
+            $msg = (count($targets) === 1 && $hasClassConflict)
+                ? __('This class already has a subject scheduled for this time slot.')
+                : __('Could not schedule subject: ') . implode(', ', $conflicts);
+
             return response()->json([
-                'msg' => __('Could not schedule subject: ') . implode(', ', $conflicts),
+                'msg' => $msg,
                 'ok' => false,
             ], 422);
         }
