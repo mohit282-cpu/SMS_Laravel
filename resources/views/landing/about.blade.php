@@ -129,7 +129,11 @@
                         "Education is not merely the transmission of information; it is the ignition of character and purpose. We ensure every student gains the confidence to lead in an interconnected world."
                     </div>
                     <div class="leader-meta">
-                        <img src="{{ asset('landing_assets/images/principal.jpg') }}" alt="{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}" class="leader-avatar">
+                        @php
+                            $principalImgPath = !empty($settings['principal_image']) ? $settings['principal_image'] : 'landing_assets/images/principal.jpg';
+                            $principalImgSrc = str_starts_with($principalImgPath, 'http') ? $principalImgPath : asset($principalImgPath);
+                        @endphp
+                        <img src="{{ $principalImgSrc }}" alt="{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}" class="leader-avatar">
                         <div>
                             <h3>{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}</h3>
                             <p>{{ !empty($settings['principal_title']) ? $settings['principal_title'] : 'Principal & Academic Head' }}</p>
@@ -142,7 +146,11 @@
                         "We continuously upgrade our laboratory infrastructure, teacher training frameworks, and digital learning assets to provide scholars with exceptional academic opportunities."
                     </div>
                     <div class="leader-meta">
-                        <img src="{{ asset('landing_assets/images/director.jpg') }}" alt="{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}" class="leader-avatar">
+                        @php
+                            $directorImgPath = !empty($settings['director_image']) ? $settings['director_image'] : 'landing_assets/images/director.jpg';
+                            $directorImgSrc = str_starts_with($directorImgPath, 'http') ? $directorImgPath : asset($directorImgPath);
+                        @endphp
+                        <img src="{{ $directorImgSrc }}" alt="{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}" class="leader-avatar">
                         <div>
                             <h3>{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}</h3>
                             <p>{{ !empty($settings['director_title']) ? $settings['director_title'] : 'Director of Academics & Curriculum' }}</p>

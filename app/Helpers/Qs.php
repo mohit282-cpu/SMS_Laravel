@@ -34,6 +34,34 @@ class Qs
         return asset('global_assets/images/user.png');
     }
 
+    public static function getSchoolLogo(?string $logo = null): string
+    {
+        $value = $logo ?? self::getSetting('logo');
+        $default = asset('landing_assets/images/logo.png');
+
+        if (empty($value)) {
+            return $default;
+        }
+
+        if (str_contains($value, 'storage/')) {
+            $subPath = substr($value, strpos($value, 'storage/') + 8);
+            if (file_exists(storage_path('app/public/' . $subPath))) {
+                return asset('storage/' . $subPath);
+            }
+            return $default;
+        }
+
+        if (file_exists(public_path(ltrim($value, '/')))) {
+            return asset(ltrim($value, '/'));
+        }
+
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            return $value;
+        }
+
+        return $default;
+    }
+
     public static function getPanelOptions()
     {
         return '    <div class="header-elements">
