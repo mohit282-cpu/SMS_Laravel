@@ -434,6 +434,9 @@ class PwaFeatureTest extends TestCase
         // Verify sync methods
         $this->assertStringContainsString('syncDraft:', $content);
         $this->assertStringContainsString('syncAllPending:', $content);
+        $this->assertStringContainsString('isSyncingAll', $content);
+        $this->assertStringContainsString('PwaAttendanceStore.delete(draft.client_uuid', $content);
+        $this->assertStringContainsString('initPwaApp', $content);
         $this->assertStringContainsString('PwaAttendanceUI', $content);
 
         // Verify conflict handling
@@ -455,5 +458,61 @@ class PwaFeatureTest extends TestCase
         $response->assertSee('pwa-btn-sync-all');
         $response->assertSee('pwa-drafts-tbody');
         $response->assertSee('PwaAttendance.saveDraft');
+    }
+
+    /**
+     * Test service worker enforces role-scoped offline caching and excludes sensitive routes
+     */
+    public function test_service_worker_role_offline_caching_and_security_boundaries()
+    {
+        $swContent = file_get_contents(public_path('sw.js'));
+
+        $this->assertStringContainsString('lav-sms-role-pages-uid-', $swContent);
+        $this->assertStringContainsString("const OFFLINE_CAPABLE_ROLES = ['teacher', 'student', 'parent'];", $swContent);
+        $this->assertStringContainsString('if (!navigator.onLine)', $swContent);
+        $this->assertStringContainsString('SET_PWA_SESSION', $swContent);
+        $this->assertStringContainsString('PREWARM_ROLE_PAGES', $swContent);
+        $this->assertStringContainsString('PURGE_USER_CACHES', $swContent);
+        $this->assertStringContainsString("ignoreSearch: true", $swContent);
+
+        // Ensure marks and payments are excluded from role offline caching
+        $this->assertStringNotContainsString("'/marks/show'", $swContent);
+        $this->assertStringNotContainsString("'/marks/year_selector'", $swContent);
+        $this->assertStringNotContainsString("'/payments/invoice'", $swContent);
+        $this->assertStringContainsString('login|logout|password|marks|payments|receipts|invoices|pwa\/push|ajax|api', $swContent);
+    }
+
+    /**
+     * Test pwa.js implements role prewarming, offline queue sync lock, and logout purge
+     */
+    public function test_pwa_client_prewarms_role_pages_queues_offline_forms_and_purges_on_logout()
+    {
+        $pwaJs = file_get_contents(public_path('assets/js/pwa.js'));
+
+        $this->assertStringContainsString('SET_PWA_SESSION', $pwaJs);
+        $this->assertStringContainsString('PREWARM_ROLE_PAGES', $pwaJs);
+        $this->assertStringContainsString('PURGE_USER_CACHES', $pwaJs);
+        $this->assertStringContainsString('purgeUserOfflineStorage', $pwaJs);
+        $this->assertStringContainsString('PwaOfflineQueue', $pwaJs);
+        $this->assertStringContainsString('isFlushing', $pwaJs);
+        $this->assertStringContainsString('syncRoleSessionAndPrewarm(true)', $pwaJs);
+        $this->assertStringNotContainsString('/payments/invoice/', $pwaJs);
+        $this->assertStringNotContainsString('/marks/year_selector/', $pwaJs);
+    }
+
+    /**
+     * Test authenticated role user receives PWA_USER_ROLE and session bindings in layout
+     */
+    public function test_role_user_receives_pwa_role_and_session_bindings_in_layout()
+    {
+        $student = User::where('user_type', 'student')->first();
+        $this->assertNotNull($student);
+
+        $response = $this->actingAs($student)->get(route('dashboard'));
+        $response->assertStatus(200);
+        $response->assertSee('window.PWA_USER_ID = ' . $student->id . ';', false);
+        $response->assertSee('window.PWA_USER_ROLE = "student";', false);
+        $response->assertSee('window.PWA_USER_HASH =', false);
+        $response->assertSee('window.PWA_CURRENT_SESSION =', false);
     }
 }

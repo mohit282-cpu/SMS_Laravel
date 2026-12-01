@@ -84,9 +84,6 @@ const ROLE_OFFLINE_PATH_PREFIXES = [
     '/homework',
     '/study_materials',
     '/attendance',
-    '/marks/show',
-    '/marks/year_selector',
-    '/payments/invoice',
     '/my_children',
     '/leaves',
     '/books',
@@ -101,6 +98,9 @@ const ROLE_OFFLINE_PATH_PREFIXES = [
 ];
 
 function isRoleOfflineAllowedPath(pathname) {
+    if (/\/(login|logout|password|marks|payments|receipts|invoices|pwa\/push|ajax|api)/i.test(pathname)) {
+        return false;
+    }
     return ROLE_OFFLINE_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
 }
 
@@ -112,6 +112,7 @@ const PRECACHE_URLS = [
     './assets/css/layout.min.css',
     './assets/css/components.min.css',
     './assets/css/colors.min.css',
+    './assets/css/bootstrap-datepicker.min.css',
     './assets/css/qs.css',
     './assets/css/nepali_datepicker.css',
     './assets/css/nepali_bs_calendar.css',
@@ -119,15 +120,22 @@ const PRECACHE_URLS = [
     './assets/css/sms-design-system.css',
     './assets/css/lucide-icons.css',
     './assets/vendor/lucide/font/lucide.css',
+    './assets/vendor/lucide/font/lucide.woff2',
     './global_assets/css/icons/icomoon/styles.css',
     './global_assets/js/main/jquery.min.js',
     './global_assets/js/main/bootstrap.bundle.min.js',
+    './global_assets/js/plugins/loaders/blockui.min.js',
     './assets/js/app.js',
     './assets/js/custom.js',
+    './assets/js/nepali_datepicker.js',
+    './assets/js/nepali_bs_calendar.js',
     './assets/js/liquid_glass.js',
     './assets/js/pwa.js',
     './global_assets/images/logo.png',
+    './global_assets/images/user.png',
     './global_assets/images/favicon.png',
+    './landing_assets/images/logo.png',
+    './assets/images/icons/apple-touch-icon.png',
     './assets/images/icons/icon-72x72.png',
     './assets/images/icons/icon-192x192.png',
     './assets/images/icons/icon-512x512.png',
@@ -334,6 +342,14 @@ self.addEventListener('fetch', (event) => {
                     return cachedResponse;
                 }
 
+                if (!navigator.onLine) {
+                    const precache = await caches.open(PRECACHE_NAME);
+                    const offlineFallback = await precache.match('./offline') || await precache.match('/offline');
+                    if (offlineFallback) {
+                        return offlineFallback;
+                    }
+                }
+
                 try {
                     return await fetchAndCache;
                 } catch (err) {
@@ -416,7 +432,9 @@ self.addEventListener('fetch', (event) => {
     // Rule 5: Approved Static Assets Only (CSS, JS, Fonts, Images)
     if (isApprovedStaticAsset(url)) {
         event.respondWith(
-            caches.match(request).then((cachedResponse) => {
+            caches.match(request).then((exactMatch) => {
+                return exactMatch || caches.match(request, { ignoreSearch: true });
+            }).then((cachedResponse) => {
                 if (cachedResponse) {
                     // Return cached asset immediately, revalidate in background when online
                     if (navigator.onLine) {
@@ -575,14 +593,14 @@ self.addEventListener('push', (event) => {
         try {
             const parsed = event.data.json();
             if (parsed && typeof parsed === 'object') {
-                if (parsed.title) data.title = String(parsed.title).replace(/<[^>]*>?/gm, '');
-                if (parsed.body) data.body = String(parsed.body).replace(/<[^>]*>?/gm, '');
+                if (parsed.title) data.title = String(parsed.title).replace(/<[^>]*>?/gm, '').trim().slice(0, 80);
+                if (parsed.body) data.body = String(parsed.body).replace(/<[^>]*>?/gm, '').trim().slice(0, 180);
                 if (parsed.url) data.url = parsed.url;
             }
         } catch (e) {
             const text = event.data.text();
             if (text) {
-                data.body = String(text).replace(/<[^>]*>?/gm, '');
+                data.body = String(text).replace(/<[^>]*>?/gm, '').trim().slice(0, 180);
             }
         }
     }
