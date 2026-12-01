@@ -1353,7 +1353,7 @@ a:hover {
   --lg-gy: 20%;
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 767.98px) {
   body.sms-mobile-scrolled .sms-navbar {
     background: linear-gradient(180deg, rgba(10, 25, 49, 0.88) 0%, rgba(10, 25, 49, 0.78) 100%) !important;
     -webkit-backdrop-filter: saturate(185%) blur(18px);
@@ -1692,12 +1692,14 @@ a:hover {
 }
 
 @media (min-width: 768px) {
-  .sms-mobile-picker-trigger {
+  .sms-mobile-dock,
+  .sms-mobile-picker-trigger,
+  .sms-glass-sheet-backdrop {
     display: none !important;
   }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 767.98px) {
   .content {
     padding: 1rem 1rem 6rem;
   }

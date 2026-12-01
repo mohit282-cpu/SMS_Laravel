@@ -374,7 +374,7 @@
         var $mobileDock = $('.sms-mobile-dock, .apple-mobile-dock');
 
         function triggerDockInteraction() {
-            if ($mobileDock.length && window.innerWidth < 992) {
+            if ($mobileDock.length && window.innerWidth < 768) {
                 $mobileDock.addClass('dock-shrunk');
                 clearTimeout(dockShrinkTimeout);
                 dockShrinkTimeout = setTimeout(function() {

@@ -30,7 +30,7 @@
 <link href="{{ asset('assets/css/qs.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/nepali_datepicker.css') }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/nepali_bs_calendar.css') }}" rel="stylesheet" type="text/css">
-<link href="{{ asset('assets/css/pwa.css') }}" rel="stylesheet" type="text/css">
+<link href="{{ asset('assets/css/pwa.css') }}?v={{ @filemtime(public_path('assets/css/pwa.css')) }}" rel="stylesheet" type="text/css">
 <link href="{{ asset('assets/css/sms-design-system.css') }}?v={{ @filemtime(public_path('assets/css/sms-design-system.css')) }}" rel="stylesheet" type="text/css">
 
 {{-- Core JS files --}}

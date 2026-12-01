@@ -15,7 +15,7 @@
     <!-- Official Lucide Icon Pack & Original School-Demo Stylesheet -->
     <link rel="stylesheet" href="{{ asset('assets/vendor/lucide/font/lucide.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/lucide-icons.css') }}?v={{ @filemtime(public_path('assets/css/lucide-icons.css')) }}">
-    <link rel="stylesheet" href="{{ asset('landing_assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('landing_assets/css/style.css') }}?v={{ @filemtime(public_path('landing_assets/css/style.css')) }}">
     @yield('extra_css')
 </head>
 <body>

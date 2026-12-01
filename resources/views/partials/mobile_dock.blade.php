@@ -59,7 +59,7 @@
     }
 @endphp
 
-<nav class="sms-mobile-dock d-lg-none no-print" aria-label="{{ __('Mobile Navigation') }}">
+<nav class="sms-mobile-dock d-md-none no-print" aria-label="{{ __('Mobile Navigation') }}">
     <div class="sms-mobile-dock-inner">
         <a href="{{ route('dashboard') }}" class="sms-dock-item {{ (Route::is('dashboard') || Route::is('home')) ? 'active' : '' }}" @if(Route::is('dashboard') || Route::is('home')) aria-current="page" @endif>
             <x-icon name="home" size="20" />
