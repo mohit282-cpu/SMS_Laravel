@@ -35,7 +35,7 @@
                 <div class="row align-items-end">
                     <div class="col-md-3">
                         <label for="bs_year" class="font-weight-bold text-muted small text-uppercase">{{ __('Bikram Sambat Year') }}</label>
-                        <select id="bs_year" name="bs_year" class="form-control select font-weight-semibold">
+                        <select id="bs_year" name="bs_year" class="form-control select font-weight-semibold" data-mobile-sheet="1" data-mobile-sheet-title="{{ __('Bikram Sambat Year') }}">
                             @for($y = 2080; $y <= 2090; $y++)
                                 <option value="{{ $y }}" {{ $bs_year == $y ? 'selected' : '' }}>{{ $y }} BS ({{ \App\Helpers\NepaliHelper::toDevanagari($y) }})</option>
                             @endfor
@@ -44,7 +44,7 @@
 
                     <div class="col-md-4">
                         <label for="bs_month" class="font-weight-bold text-muted small text-uppercase">{{ __('Billing Month') }}</label>
-                        <select id="bs_month" name="bs_month" class="form-control select font-weight-semibold">
+                        <select id="bs_month" name="bs_month" class="form-control select font-weight-semibold" data-mobile-sheet="1" data-mobile-sheet-title="{{ __('Billing Month') }}">
                             @foreach($months as $mId => $m)
                                 <option value="{{ $mId }}" {{ $bs_month == $mId ? 'selected' : '' }}>
                                     {{ __('Month :m', ['m' => $mId]) }}: {{ $m['en'] }} ({{ $m['ne'] }})
@@ -55,7 +55,7 @@
 
                     <div class="col-md-3">
                         <label for="my_class_id" class="font-weight-bold text-muted small text-uppercase">{{ __('Filter by Class') }}</label>
-                        <select id="my_class_id" name="my_class_id" class="form-control select">
+                        <select id="my_class_id" name="my_class_id" class="form-control select" data-mobile-sheet="1" data-mobile-sheet-title="{{ __('Filter by Class') }}">
                             <option value="">{{ __('All Classes') }}</option>
                             @foreach($my_classes as $c)
                                 <option value="{{ $c->id }}" {{ $my_class_id == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>

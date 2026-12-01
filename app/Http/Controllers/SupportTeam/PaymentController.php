@@ -107,6 +107,28 @@ class PaymentController extends Controller
         $pr = $inv->get();
         $d['uncleared'] = $pr->where('paid', 0);
         $d['cleared'] = $pr->where('paid', 1);
+        $d['year'] = $year;
+        $d['isCashier'] = Qs::userIsTeamAccount();
+        $d['isSuperAdmin'] = Qs::userIsSuperAdmin();
+        $d['summary'] = [
+            'billed' => $pr->sum(function ($rec) {
+                return (float) optional($rec->payment)->amount;
+            }),
+            'discount' => $pr->sum(function ($rec) {
+                return (float) ($rec->discount_amt ?? 0);
+            }),
+            'paid' => $pr->sum(function ($rec) {
+                return (float) ($rec->amt_paid ?? 0);
+            }),
+            'balance' => $pr->sum(function ($rec) {
+                return (float) ($rec->balance ?? 0);
+            }),
+        ];
+        $d['parentChildren'] = Qs::userIsParent()
+            ? \App\Models\StudentRecord::with(['user', 'my_class', 'section'])
+                ->where('my_parent_id', \Illuminate\Support\Facades\Auth::id())
+                ->get()
+            : collect();
 
         return view('pages.support_team.payments.invoice', $d);
     }
@@ -161,6 +183,9 @@ class PaymentController extends Controller
             if (!Qs::userIsStudent() && !Qs::userIsParent()) {
                 abort(403);
             }
+            if ((float) ($pr->amt_paid ?? 0) <= 0) {
+                abort(403, __('Receipt is only available after a payment is recorded at the Accounts Desk.'));
+            }
         }
 
         $d['pr'] = $pr;
@@ -176,6 +201,10 @@ class PaymentController extends Controller
 
     public function pay_now(Request $req, $pr_id)
     {
+        if (!Qs::userIsTeamAccount()) {
+            abort(403);
+        }
+
         $this->validate($req, [
             'amt_paid' => ['required', 'numeric', 'gt:0', 'max:1000000000']
         ], [], ['amt_paid' => 'Amount Paid']);
@@ -293,15 +322,8 @@ class PaymentController extends Controller
             }
 
             if (!Qs::userIsTeamAccount()) {
-                if (Qs::userIsStudent() && \Illuminate\Support\Facades\Auth::id() != $pr->student_id) {
-                    abort(403);
-                }
-                if (Qs::userIsParent() && !Qs::userIsMyChild($pr->student_id, \Illuminate\Support\Facades\Auth::id())) {
-                    abort(403);
-                }
-                if (!Qs::userIsStudent() && !Qs::userIsParent()) {
-                    abort(403);
-                }
+                $releaseIdemKey();
+                abort(403);
             }
 
             if ($pr->paid) {
@@ -526,6 +548,10 @@ class PaymentController extends Controller
 
     public function destroy($id)
     {
+        if (!Qs::userIsSuperAdmin()) {
+            abort(403);
+        }
+
         $payment = $this->pay->find($id);
         if (!$payment) {
             return Qs::goWithDanger('payments.index');
@@ -553,6 +579,10 @@ class PaymentController extends Controller
 
     public function reset_record($id)
     {
+        if (!Qs::userIsSuperAdmin()) {
+            abort(403);
+        }
+
         $id = Qs::decodeHash($id) ?: $id;
 
         return \Illuminate\Support\Facades\DB::transaction(function() use ($id) {

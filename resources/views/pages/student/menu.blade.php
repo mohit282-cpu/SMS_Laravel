@@ -19,7 +19,7 @@
 
 {{--Fees & Invoices--}}
 <li class="nav-item">
-    <a href="{{ route('payments.invoice', [Qs::hash(Auth::user()->id), Qs::getCurrentSession()]) }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.invoice', 'payments.receipts']) ? 'active' : '' }}"><i class="icon-cash"></i> <span>{{ __('Fees & Payments') }}</span></a>
+    <a href="{{ route('payments.invoice', [Qs::hash(Auth::user()->id), Qs::getCurrentSession()]) }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.invoice', 'payments.receipts']) ? 'active' : '' }}"><i class="icon-cash"></i> <span>{{ __('Fees & Dues') }}</span></a>
 </li>
 
 {{--Library--}}

@@ -301,19 +301,25 @@
                 </li>
 
                 {{--Study Materials--}}
+                @if(Qs::userIsAcademic())
                 <li class="nav-item">
                     <a href="{{ route('study_materials.index') }}" class="nav-link {{ Route::is('study_materials.index') ? 'active' : '' }}">
                         <i class="icon-file-text2"></i> <span>{{ __('Study Materials') }}</span>
                     </a>
                 </li>
+                @endif
 
                 {{--Student Care & Leaves--}}
                 <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['leaves.index', 'wellness.index', 'certificates.index', 'documents.id_cards', 'documents.admit_cards']) ? 'nav-item-expanded nav-item-open' : '' }}">
                     <a href="#" class="nav-link"><i class="icon-heart5"></i> <span>{{ __('Care & Documents') }}</span></a>
                     <ul class="nav nav-group-sub" data-submenu-title="{{ __('Care & Documents') }}">
                         <li class="nav-item"><a href="{{ route('leaves.index') }}" class="nav-link {{ Route::is('leaves.*') ? 'active' : '' }}">{{ __('Leave Applications') }}</a></li>
+                        @if(Qs::userIsTeamSAT() || Qs::userIsStudent() || Qs::userIsParent())
                         <li class="nav-item"><a href="{{ route('wellness.index') }}" class="nav-link {{ Route::is('wellness.*') ? 'active' : '' }}">{{ __('Wellness, ECA & Merit') }}</a></li>
+                        @endif
+                        @if(Qs::userIsTeamSA() || Qs::userIsStudent() || Qs::userIsParent())
                         <li class="nav-item"><a href="{{ route('certificates.index') }}" class="nav-link {{ Route::is('certificates.*') ? 'active' : '' }}">{{ __('Certificates & Vault') }}</a></li>
+                        @endif
                         @if(Qs::userIsTeamSA())
                             <li class="nav-item"><a href="{{ route('documents.id_cards') }}" class="nav-link {{ Route::is('documents.id_cards') ? 'active' : '' }}">{{ __('Smart ID Cards') }}</a></li>
                             <li class="nav-item"><a href="{{ route('documents.admit_cards') }}" class="nav-link {{ Route::is('documents.admit_cards') ? 'active' : '' }}">{{ __('Exam Admit Cards') }}</a></li>
@@ -338,9 +344,11 @@
                 <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['transport.index', 'hostel_canteen.index', 'visitors.index', 'feedback.index']) ? 'nav-item-expanded nav-item-open' : '' }}">
                     <a href="#" class="nav-link"><i class="icon-bus"></i> <span>{{ __('Campus Operations') }}</span></a>
                     <ul class="nav nav-group-sub" data-submenu-title="{{ __('Campus Operations') }}">
+                        @if(Qs::userIsTeamSA() || Qs::userIsAccountant() || Qs::userIsStudent() || Qs::userIsParent())
                         <li class="nav-item"><a href="{{ route('transport.index') }}" class="nav-link {{ Route::is('transport.*') ? 'active' : '' }}">{{ __('Transport & Bus') }}</a></li>
                         <li class="nav-item"><a href="{{ route('hostel_canteen.index') }}" class="nav-link {{ Route::is('hostel_canteen.*') ? 'active' : '' }}">{{ __('Hostel & Lunch') }}</a></li>
-                        @if(Qs::userIsStaff())
+                        @endif
+                        @if(Qs::userIsTeamSA() || Qs::userIsAccountant())
                             <li class="nav-item"><a href="{{ route('visitors.index') }}" class="nav-link {{ Route::is('visitors.*') ? 'active' : '' }}">{{ __('Visitor Register') }}</a></li>
                         @endif
                         <li class="nav-item"><a href="{{ route('feedback.index') }}" class="nav-link {{ Route::is('feedback.*') ? 'active' : '' }}">{{ __('Feedback & Complaints') }}</a></li>
@@ -359,7 +367,7 @@
                     </ul>
                 </li>
 
-                @if(Qs::userIsStaff() && !Qs::userIsTeamSA())
+                @if(Qs::userIsStaff() && !Qs::userIsTeamSA() && !Qs::userIsAccountant())
                     <li class="nav-item">
                         <a href="{{ route('payroll.index') }}" class="nav-link {{ Route::is('payroll.*') ? 'active' : '' }}">
                             <i class="icon-cash3"></i> <span>{{ __('My Payslips') }}</span>

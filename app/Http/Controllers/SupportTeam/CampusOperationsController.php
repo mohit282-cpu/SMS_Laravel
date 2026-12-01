@@ -26,7 +26,7 @@ class CampusOperationsController extends Controller
 
     public function visitorsIndex()
     {
-        if (!Qs::userIsStaff()) {
+        if (!Qs::userIsTeamSA() && !Qs::userIsAccountant()) {
             abort(403);
         }
 
@@ -46,7 +46,7 @@ class CampusOperationsController extends Controller
 
     public function storeVisitor(Request $request)
     {
-        if (!Qs::userIsStaff()) {
+        if (!Qs::userIsTeamSA() && !Qs::userIsAccountant()) {
             abort(403);
         }
 
@@ -86,7 +86,7 @@ class CampusOperationsController extends Controller
 
     public function checkoutVisitor($id)
     {
-        if (!Qs::userIsStaff()) {
+        if (!Qs::userIsTeamSA() && !Qs::userIsAccountant()) {
             abort(403);
         }
 
@@ -171,6 +171,10 @@ class CampusOperationsController extends Controller
 
     public function hostelCanteenIndex()
     {
+        if (!(Qs::userIsTeamSA() || Qs::userIsAccountant() || Qs::userIsStudent() || Qs::userIsParent())) {
+            abort(403);
+        }
+
         $user = Auth::user();
         $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
 

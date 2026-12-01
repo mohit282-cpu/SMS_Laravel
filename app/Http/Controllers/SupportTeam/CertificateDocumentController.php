@@ -31,6 +31,10 @@ class CertificateDocumentController extends Controller
 
     public function index(Request $request)
     {
+        if (!(Qs::userIsTeamSA() || Qs::userIsStudent() || Qs::userIsParent())) {
+            abort(403);
+        }
+
         $user = Auth::user();
         $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
 

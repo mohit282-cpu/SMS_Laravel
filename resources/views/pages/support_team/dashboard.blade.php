@@ -558,6 +558,9 @@
             <a href="{{ route('tt.student_timetable', Qs::hash(Auth::user()->id)) }}" class="btn btn-outline-primary btn-sm mr-2 mb-2">
                 <i class="icon-calendar mr-1" aria-hidden="true"></i>{{ __('Class Timetable') }}
             </a>
+            <a href="{{ route('payments.invoice', [Qs::hash(Auth::user()->id), Qs::getCurrentSession()]) }}" class="btn btn-outline-success btn-sm mr-2 mb-2">
+                <i class="icon-cash2 mr-1" aria-hidden="true"></i>{{ __('Fees & Dues') }}
+            </a>
             <a href="{{ route('study_materials.index') }}" class="btn btn-outline-info btn-sm mr-2 mb-2">
                 <i class="icon-download mr-1" aria-hidden="true"></i>{{ __('Study Materials') }}
             </a>

@@ -49,7 +49,7 @@
                                 <td class="text-right">
                                     <div class="d-inline-flex align-items-center" style="gap: 0.35rem;">
                                         <a href="{{ route('payments.invoice', [Qs::hash($s->user->id), Qs::getCurrentSession()]) }}" class="btn btn-primary btn-sm">
-                                            <i class="icon-cash mr-1" aria-hidden="true"></i> {{ __('Fees & Payments') }}
+                                            <i class="icon-cash mr-1" aria-hidden="true"></i> {{ __('Fees & Dues') }}
                                         </a>
                                         <div class="dropdown">
                                             <a href="#" class="btn btn-light btn-sm sms-btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('More actions for') }} {{ $s->user->name }}">
@@ -59,7 +59,7 @@
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a href="{{ route('students.show', Qs::hash($s->id)) }}" class="dropdown-item"><i class="icon-eye mr-2" aria-hidden="true"></i> {{ __('View Profile') }}</a>
                                                 <a target="_blank" href="{{ route('marks.year_selector', Qs::hash($s->user->id)) }}" class="dropdown-item"><i class="icon-check mr-2" aria-hidden="true"></i> {{ __('Marksheet') }}</a>
-                                                <a href="{{ route('payments.invoice', [Qs::hash($s->user->id), Qs::getCurrentSession()]) }}" class="dropdown-item"><i class="icon-cash mr-2" aria-hidden="true"></i> {{ __('Fees & Payments') }}</a>
+                                                <a href="{{ route('payments.invoice', [Qs::hash($s->user->id), Qs::getCurrentSession()]) }}" class="dropdown-item"><i class="icon-cash mr-2" aria-hidden="true"></i> {{ __('Fees & Dues') }}</a>
                                                 <a href="{{ route('tt.student_timetable', Qs::hash($s->user->id)) }}" class="dropdown-item"><i class="icon-calendar mr-2" aria-hidden="true"></i> {{ __('Timetable') }}</a>
                                                 <a href="{{ route('attendance.student_history', $s->user_id) }}" class="dropdown-item"><i class="icon-alarm mr-2" aria-hidden="true"></i> {{ __('Attendance') }}</a>
                                             </div>

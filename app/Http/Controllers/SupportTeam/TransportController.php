@@ -24,6 +24,10 @@ class TransportController extends Controller
 
     public function index()
     {
+        if (!(Qs::userIsTeamSA() || Qs::userIsAccountant() || Qs::userIsStudent() || Qs::userIsParent())) {
+            abort(403);
+        }
+
         $user = Auth::user();
         $allowedSrIds = $this->erp->accessibleStudentRecordIds($user);
 

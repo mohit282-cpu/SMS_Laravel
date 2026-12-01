@@ -42,10 +42,10 @@
         $actionLabel = __('Fees');
         $actionActive = in_array(Route::currentRouteName(), ['payments.invoice', 'payments.receipts']);
     } elseif (Qs::userIsParent()) {
-        $actionRoute = route('my_children');
+        $actionRoute = route('my_children.fees');
         $actionIcon = 'receipt';
         $actionLabel = __('Fees');
-        $actionActive = in_array(Route::currentRouteName(), ['my_children', 'payments.invoice', 'payments.receipts']);
+        $actionActive = in_array(Route::currentRouteName(), ['my_children.fees', 'payments.invoice', 'payments.receipts']);
     } elseif (Qs::userIsTeacher()) {
         $actionRoute = route('attendance.index');
         $actionIcon = 'calendar-check';

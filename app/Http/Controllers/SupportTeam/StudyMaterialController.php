@@ -26,6 +26,10 @@ class StudyMaterialController extends Controller
 
     public function index(Request $request)
     {
+        if (!Qs::userIsAcademic()) {
+            abort(403);
+        }
+
         $user = Auth::user();
         $query = StudyMaterial::visibleTo($user)
             ->with(['teacher', 'my_class', 'section', 'subject'])
