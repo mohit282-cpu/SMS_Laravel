@@ -17,11 +17,92 @@
  *    confirms that no active form submissions or transactions are in-flight.
  */
 
-const CACHE_VERSION = 'lav-sms-v1.1.2';
+const CACHE_VERSION = 'lav-sms-v1.2.0';
 const CACHE_PREFIX = 'lav-sms-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-${CACHE_VERSION}`;
 const RUNTIME_STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
-const EXPECTED_CACHES = [PRECACHE_NAME, RUNTIME_STATIC_CACHE];
+const ROLE_PAGE_CACHE_PREFIX = `${CACHE_PREFIX}role-pages-uid-`;
+const SESSION_META_CACHE = `${CACHE_PREFIX}session-meta`;
+const EXPECTED_CACHES = [PRECACHE_NAME, RUNTIME_STATIC_CACHE, SESSION_META_CACHE];
+const OFFLINE_CAPABLE_ROLES = ['teacher', 'student', 'parent'];
+
+let activePwaSession = {
+    userId: null,
+    role: null
+};
+
+async function loadActivePwaSession() {
+    if (activePwaSession.userId && activePwaSession.role) {
+        return activePwaSession;
+    }
+    try {
+        const metaCache = await caches.open(SESSION_META_CACHE);
+        const res = await metaCache.match('/_pwa_session');
+        if (res) {
+            const parsed = await res.json();
+            if (parsed && parsed.userId) {
+                activePwaSession = parsed;
+            }
+        }
+    } catch (e) { }
+    return activePwaSession;
+}
+
+async function saveActivePwaSession(session) {
+    activePwaSession = session || { userId: null, role: null };
+    try {
+        const metaCache = await caches.open(SESSION_META_CACHE);
+        if (activePwaSession.userId) {
+            await metaCache.put('/_pwa_session', new Response(JSON.stringify(activePwaSession), {
+                headers: { 'Content-Type': 'application/json' }
+            }));
+        } else {
+            await metaCache.delete('/_pwa_session');
+        }
+    } catch (e) { }
+}
+
+function isSessionOfflineEligible(sess) {
+    return Boolean(
+        sess &&
+        sess.userId &&
+        OFFLINE_CAPABLE_ROLES.includes(String(sess.role || ''))
+    );
+}
+
+function getRolePageCacheName(sess) {
+    const target = sess || activePwaSession;
+    return `${ROLE_PAGE_CACHE_PREFIX}${target.userId}`;
+}
+
+const ROLE_OFFLINE_PATH_PREFIXES = [
+    '/dashboard',
+    '/home',
+    '/notices',
+    '/timetables',
+    '/tt/',
+    '/homework',
+    '/study_materials',
+    '/attendance',
+    '/marks/show',
+    '/marks/year_selector',
+    '/payments/invoice',
+    '/my_children',
+    '/leaves',
+    '/books',
+    '/elearning',
+    '/wellness',
+    '/certificates',
+    '/transport',
+    '/hostel_canteen',
+    '/feedback',
+    '/messages',
+    '/surveys'
+];
+
+function isRoleOfflineAllowedPath(pathname) {
+    return ROLE_OFFLINE_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
+}
 
 // Pre-cached core static assets and offline fallback shell
 const PRECACHE_URLS = [
@@ -33,10 +114,17 @@ const PRECACHE_URLS = [
     './assets/css/colors.min.css',
     './assets/css/qs.css',
     './assets/css/nepali_datepicker.css',
+    './assets/css/nepali_bs_calendar.css',
     './assets/css/pwa.css',
+    './assets/css/sms-design-system.css',
+    './assets/css/lucide-icons.css',
+    './assets/vendor/lucide/font/lucide.css',
     './global_assets/css/icons/icomoon/styles.css',
     './global_assets/js/main/jquery.min.js',
     './global_assets/js/main/bootstrap.bundle.min.js',
+    './assets/js/app.js',
+    './assets/js/custom.js',
+    './assets/js/liquid_glass.js',
     './assets/js/pwa.js',
     './global_assets/images/logo.png',
     './global_assets/images/favicon.png',
@@ -101,8 +189,12 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
-                    // Only delete caches starting with 'lav-sms-' that are not in EXPECTED_CACHES
-                    if (cacheName.startsWith(CACHE_PREFIX) && !EXPECTED_CACHES.includes(cacheName)) {
+                    // Preserve active user-scoped role page caches during normal updates, delete obsolete static caches
+                    if (
+                        cacheName.startsWith(CACHE_PREFIX) &&
+                        !EXPECTED_CACHES.includes(cacheName) &&
+                        !cacheName.startsWith(ROLE_PAGE_CACHE_PREFIX)
+                    ) {
                         console.log(`[PWA SW] Deleting obsolete application cache: ${cacheName}`);
                         return caches.delete(cacheName);
                     }
@@ -111,6 +203,17 @@ self.addEventListener('activate', (event) => {
         }).then(() => self.clients.claim())
     );
 });
+
+function isSafeRoleHtmlToCache(response) {
+    if (!response || response.status !== 200) {
+        return false;
+    }
+    if (response.type === 'opaque' || response.redirected) {
+        return false;
+    }
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    return contentType.includes('text/html');
+}
 
 /**
  * Helper: Check if response can safely be stored in CacheStorage
@@ -200,10 +303,66 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Rule 3: Deny-list check for sensitive/authenticated routes
-    const isSensitive = SENSITIVE_PATH_PATTERNS.some((pattern) => pattern.test(url.pathname));
+    // Rule 2.8: Role-Scoped Offline App Mode for Teacher, Student & Parent
     const isNavigation = request.mode === 'navigate' ||
         (request.headers.get('accept') && request.headers.get('accept').includes('text/html'));
+
+    if (isNavigation && isRoleOfflineAllowedPath(url.pathname)) {
+        event.respondWith((async () => {
+            const sess = await loadActivePwaSession();
+            if (isSessionOfflineEligible(sess)) {
+                const roleCacheName = getRolePageCacheName(sess);
+                const cache = await caches.open(roleCacheName);
+                const cachedResponse = await cache.match(request, { ignoreVary: true });
+
+                const fetchAndCache = fetch(request).then(async (networkResponse) => {
+                    if (networkResponse.redirected && networkResponse.url.includes('/login')) {
+                        await saveActivePwaSession({ userId: null, role: null });
+                        await caches.delete(roleCacheName);
+                        return networkResponse;
+                    }
+                    if (isSafeRoleHtmlToCache(networkResponse)) {
+                        await cache.put(request, networkResponse.clone());
+                    }
+                    return networkResponse;
+                });
+
+                if (cachedResponse) {
+                    if (navigator.onLine) {
+                        event.waitUntil(fetchAndCache.catch(() => { }));
+                    }
+                    return cachedResponse;
+                }
+
+                try {
+                    return await fetchAndCache;
+                } catch (err) {
+                    const precache = await caches.open(PRECACHE_NAME);
+                    const offlineFallback = await precache.match('./offline') || await precache.match('/offline');
+                    if (offlineFallback) {
+                        return offlineFallback;
+                    }
+                    return new Response(
+                        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Offline - School Portal</title></head><body style="font-family:sans-serif;text-align:center;padding:50px;"><h2>Offline Mode</h2><p>This page has not been cached yet for offline use.</p><button onclick="window.location.reload()">Retry</button></body></html>',
+                        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+                    );
+                }
+            }
+
+            // Not an offline-eligible role: fall through to network-only with offline fallback
+            try {
+                return await fetch(request);
+            } catch (err) {
+                const precache = await caches.open(PRECACHE_NAME);
+                const offlineFallback = await precache.match('./offline') || await precache.match('/offline');
+                return offlineFallback || new Response('Offline', { status: 503 });
+            }
+        })());
+        return;
+    }
+
+    // Rule 3: Deny-list check for sensitive/authenticated routes
+    const isSensitive = SENSITIVE_PATH_PATTERNS.some((pattern) => pattern.test(url.pathname));
 
     if (isSensitive) {
         if (isNavigation) {
@@ -294,12 +453,109 @@ self.addEventListener('fetch', (event) => {
 });
 
 /**
- * 4. Message Event: Safe update activation command from client
+ * 4. Message Event: Safe update activation, role session binding & offline pre-warming
  */
 self.addEventListener('message', (event) => {
-    if (event.data && event.data.action === 'SKIP_WAITING') {
+    const msg = event.data || {};
+
+    if (msg.action === 'SKIP_WAITING') {
         console.log('[PWA SW] Safe update approved: activating new service worker...');
         self.skipWaiting();
+        return;
+    }
+
+    if (msg.action === 'SET_PWA_SESSION') {
+        const nextUid = msg.userId ? String(msg.userId) : null;
+        const nextRole = msg.role ? String(msg.role) : null;
+
+        event.waitUntil((async () => {
+            await saveActivePwaSession({ userId: nextUid, role: nextRole });
+            const names = await caches.keys();
+            await Promise.all(
+                names.map((name) => {
+                    if (name.startsWith(ROLE_PAGE_CACHE_PREFIX) && (!nextUid || name !== `${ROLE_PAGE_CACHE_PREFIX}${nextUid}`)) {
+                        return caches.delete(name);
+                    }
+                })
+            );
+        })());
+        return;
+    }
+
+    if (msg.action === 'PURGE_USER_CACHES') {
+        event.waitUntil((async () => {
+            await saveActivePwaSession({ userId: null, role: null });
+            const names = await caches.keys();
+            await Promise.all(
+                names.map((name) => {
+                    if (name.startsWith(ROLE_PAGE_CACHE_PREFIX)) {
+                        return caches.delete(name);
+                    }
+                })
+            );
+        })());
+        return;
+    }
+
+    if (msg.action === 'PREWARM_ROLE_PAGES' && Array.isArray(msg.urls)) {
+        event.waitUntil((async () => {
+            const sess = msg.userId && msg.role
+                ? { userId: String(msg.userId), role: String(msg.role) }
+                : await loadActivePwaSession();
+            if (!isSessionOfflineEligible(sess)) return;
+            await saveActivePwaSession(sess);
+
+            const roleCacheName = getRolePageCacheName(sess);
+            const cache = await caches.open(roleCacheName);
+            await Promise.allSettled(
+                msg.urls.map((rawUrl) => {
+                    try {
+                        const target = new URL(rawUrl, self.location.origin);
+                        if (target.origin !== self.location.origin || !isRoleOfflineAllowedPath(target.pathname)) {
+                            return Promise.resolve();
+                        }
+                        const req = new Request(target.href, {
+                            method: 'GET',
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'text/html' }
+                        });
+                        return fetch(req).then(async (res) => {
+                            if (isSafeRoleHtmlToCache(res)) {
+                                return cache.put(target.href, res.clone());
+                            }
+                            if (res && res.status === 200 && res.redirected && !res.url.includes('/login')) {
+                                const finalUrl = new URL(res.url);
+                                const ct = (res.headers.get('content-type') || '').toLowerCase();
+                                if (finalUrl.origin === self.location.origin && isRoleOfflineAllowedPath(finalUrl.pathname) && ct.includes('text/html')) {
+                                    const bodyBuf = await res.clone().arrayBuffer();
+                                    const cleanRes1 = new Response(bodyBuf, { status: 200, statusText: 'OK', headers: res.headers });
+                                    const cleanRes2 = new Response(bodyBuf, { status: 200, statusText: 'OK', headers: res.headers });
+                                    await cache.put(target.href, cleanRes1);
+                                    await cache.put(finalUrl.href, cleanRes2);
+                                }
+                            }
+                        }).catch(() => { });
+                    } catch (e) {
+                        return Promise.resolve();
+                    }
+                })
+            );
+        })());
+    }
+});
+
+/**
+ * 4b. Background Sync Event: Flush queued offline writes when connectivity returns
+ */
+self.addEventListener('sync', (event) => {
+    if (event.tag === 'sms-offline-sync') {
+        event.waitUntil(
+            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+                clientList.forEach((client) => {
+                    client.postMessage({ action: 'RUN_OFFLINE_SYNC' });
+                });
+            })
+        );
     }
 });
 

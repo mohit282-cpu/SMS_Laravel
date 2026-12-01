@@ -1010,11 +1010,32 @@
         }
     };
 
+    function purgeAllAttendanceDrafts(callback) {
+        PwaAttendanceStore.clearAll(callback);
+    }
+
+    function postSwMessage(payload) {
+        if (!('serviceWorker' in navigator)) return;
+        if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage(payload);
+        } else {
+            navigator.serviceWorker.ready.then(function (reg) {
+                if (reg && reg.active) {
+                    reg.active.postMessage(payload);
+                }
+            }).catch(function () {});
+        }
+    }
+
     function enforceUserSessionIsolation() {
         var currentUserId = window.PWA_USER_ID ? String(window.PWA_USER_ID) : null;
         var lastKnownUser = localStorage.getItem('lav_sms_active_uid');
 
         if (lastKnownUser !== currentUserId) {
+            if (lastKnownUser && !currentUserId) {
+                purgeAllAttendanceDrafts();
+                postSwMessage({ action: 'PURGE_USER_CACHES' });
+            }
             if (currentUserId) {
                 localStorage.setItem('lav_sms_active_uid', currentUserId);
             } else {
@@ -1389,25 +1410,246 @@
     // Run session isolation check immediately
     enforceUserSessionIsolation();
 
+    // Role-Scoped Offline App Mode & Background Sync for Teacher, Student & Parent
+    var OFFLINE_ROLES = ['teacher', 'student', 'parent'];
+
+    function isOfflineRoleUser() {
+        return Boolean(
+            window.PWA_USER_ID &&
+            OFFLINE_ROLES.indexOf(String(window.PWA_USER_ROLE || '')) !== -1
+        );
+    }
+
+    function getRolePrewarmUrls() {
+        var role = String(window.PWA_USER_ROLE || '');
+        var hash = String(window.PWA_USER_HASH || '');
+        var sess = encodeURIComponent(String(window.PWA_CURRENT_SESSION || ''));
+
+        if (role === 'teacher') {
+            return ['/dashboard', '/timetables/my_timetable', '/attendance', '/homework', '/notices', '/study_materials'];
+        }
+        if (role === 'student') {
+            var urls = ['/dashboard', '/timetables/my_timetable', '/homework', '/study_materials', '/notices'];
+            if (hash) {
+                urls.push('/payments/invoice/' + encodeURIComponent(hash) + (sess ? '/' + sess : ''));
+                urls.push('/marks/year_selector/' + encodeURIComponent(hash));
+            }
+            return urls;
+        }
+        if (role === 'parent') {
+            return ['/dashboard', '/my_children', '/my_children/fees', '/timetables/my_timetable', '/notices'];
+        }
+        return [];
+    }
+
+    function syncRoleSessionAndPrewarm() {
+        if (!('serviceWorker' in navigator)) return;
+        if (!window.PWA_USER_ID) {
+            postSwMessage({ action: 'PURGE_USER_CACHES' });
+            return;
+        }
+
+        postSwMessage({
+            action: 'SET_PWA_SESSION',
+            userId: window.PWA_USER_ID,
+            role: window.PWA_USER_ROLE || ''
+        });
+
+        if (isOfflineRoleUser() && navigator.onLine) {
+            var prewarmKey = 'lav_sms_prewarm_uid_' + window.PWA_USER_ID;
+            var lastWarm = parseInt(sessionStorage.getItem(prewarmKey) || '0', 10);
+            if (!lastWarm || (Date.now() - lastWarm) > 15 * 60 * 1000) {
+                var triggerWarm = function () {
+                    sessionStorage.setItem(prewarmKey, String(Date.now()));
+                    postSwMessage({
+                        action: 'SET_PWA_SESSION',
+                        userId: window.PWA_USER_ID,
+                        role: window.PWA_USER_ROLE || ''
+                    });
+                    postSwMessage({
+                        action: 'PREWARM_ROLE_PAGES',
+                        userId: window.PWA_USER_ID,
+                        role: window.PWA_USER_ROLE || '',
+                        urls: getRolePrewarmUrls()
+                    });
+                };
+                if (navigator.serviceWorker.controller) {
+                    setTimeout(triggerWarm, 400);
+                } else {
+                    navigator.serviceWorker.ready.then(function () {
+                        setTimeout(triggerWarm, 400);
+                    }).catch(function () {});
+                }
+            }
+        }
+    }
+
+    var PwaOfflineQueue = {
+        getKey: function () {
+            return window.PWA_USER_ID ? 'lav_sms_offline_queue_uid_' + window.PWA_USER_ID : null;
+        },
+        list: function () {
+            var k = this.getKey();
+            if (!k) return [];
+            try {
+                return JSON.parse(localStorage.getItem(k) || '[]');
+            } catch (e) {
+                return [];
+            }
+        },
+        saveList: function (items) {
+            var k = this.getKey();
+            if (!k) return;
+            localStorage.setItem(k, JSON.stringify(items));
+        },
+        enqueue: function (item) {
+            var items = this.list();
+            items.push(item);
+            this.saveList(items);
+            if ('serviceWorker' in navigator && 'SyncManager' in window) {
+                navigator.serviceWorker.ready.then(function (reg) {
+                    if (reg && reg.sync) {
+                        reg.sync.register('sms-offline-sync').catch(function () {});
+                    }
+                });
+            }
+            updateOfflinePill();
+        },
+        flush: function () {
+            if (!navigator.onLine || !isOfflineRoleUser()) return;
+            var items = this.list();
+            if (!items.length) return;
+
+            var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            var remaining = [];
+            var chain = Promise.resolve();
+
+            items.forEach(function (entry) {
+                chain = chain.then(function () {
+                    var body = new URLSearchParams(entry.fields || {});
+                    if (csrf && body.has('_token')) {
+                        body.set('_token', csrf);
+                    }
+                    return fetch(entry.url, {
+                        method: entry.method || 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': csrf
+                        },
+                        body: body.toString()
+                    }).then(function (res) {
+                        if (!res.ok && res.status >= 500) {
+                            remaining.push(entry);
+                        }
+                    }).catch(function () {
+                        remaining.push(entry);
+                    });
+                });
+            });
+
+            chain.then(function () {
+                PwaOfflineQueue.saveList(remaining);
+                updateOfflinePill();
+                if (remaining.length === 0) {
+                    syncRoleSessionAndPrewarm();
+                }
+            });
+        }
+    };
+
+    function updateOfflinePill() {
+        if (!isOfflineRoleUser()) return;
+        var pill = document.getElementById('sms-pwa-offline-pill');
+        var pending = PwaOfflineQueue.list().length;
+        if (navigator.onLine && pending === 0) {
+            if (pill) pill.remove();
+            return;
+        }
+        if (!pill) {
+            pill = document.createElement('div');
+            pill.id = 'sms-pwa-offline-pill';
+            pill.style.cssText = 'position:fixed;bottom:76px;right:14px;z-index:1045;background:#0A1931;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 6px 18px rgba(10,25,49,0.25);display:flex;align-items:center;gap:6px;';
+            document.body.appendChild(pill);
+        }
+        pill.textContent = navigator.onLine
+            ? ('Syncing ' + pending + ' offline action(s)...')
+            : ('Offline Mode' + (pending ? ' • ' + pending + ' queued' : ' • Cached access'));
+    }
+
+    function runAllOfflineSyncs() {
+        if (!navigator.onLine) return;
+        if (window.PwaAttendance && typeof window.PwaAttendance.syncAllPending === 'function' && window.PWA_USER_ROLE === 'teacher') {
+            window.PwaAttendance.syncAllPending(function () {});
+        }
+        PwaOfflineQueue.flush();
+    }
+
+    // Intercept safe offline-capable form submissions for Teacher, Student, Parent when offline
+    document.addEventListener('submit', function (e) {
+        if (!isOfflineRoleUser() || navigator.onLine) return;
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        var action = String(form.getAttribute('action') || '');
+        var method = String(form.getAttribute('method') || 'GET').toUpperCase();
+        if (method === 'GET' || !action) return;
+        if (/\/(login|logout|password|payments|delete|destroy|reset)/i.test(action)) return;
+        if (!/\/(leaves|feedback|homework|messages|surveys)/i.test(action) && form.dataset.offlineQueue !== '1') return;
+
+        e.preventDefault();
+        var fd = new FormData(form);
+        var fields = {};
+        fd.forEach(function (v, k) {
+            if (typeof v === 'string') fields[k] = v;
+        });
+        PwaOfflineQueue.enqueue({
+            id: generateUUID(),
+            url: action,
+            method: method,
+            fields: fields,
+            queued_at: Date.now()
+        });
+        alert('You are offline. Your submission has been saved to the offline queue and will sync automatically when back online.');
+    }, true);
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (event) {
+            if (event.data && event.data.action === 'RUN_OFFLINE_SYNC') {
+                runAllOfflineSyncs();
+            }
+        });
+    }
+
+    window.PwaOfflineQueue = PwaOfflineQueue;
+
     // Export state machine for testing and monitoring
     window.PwaUpdateStateMachine = PwaUpdateStateMachine;
 
     // Background reconciliation when connectivity is restored
     window.addEventListener('online', function () {
+        updateOfflinePill();
+        runAllOfflineSyncs();
+        syncRoleSessionAndPrewarm();
         if (window.PwaPush && window.PwaPush.reconcilePendingUnsubscribes) {
             window.PwaPush.reconcilePendingUnsubscribes();
         }
     });
+    window.addEventListener('offline', updateOfflinePill);
 
     // Initialize on DOM load
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
             registerServiceWorker();
+            syncRoleSessionAndPrewarm();
+            updateOfflinePill();
             window.PwaAttendanceUI.init();
             window.PwaPushUI.init();
         });
     } else {
         registerServiceWorker();
+        syncRoleSessionAndPrewarm();
+        updateOfflinePill();
         window.PwaAttendanceUI.init();
         window.PwaPushUI.init();
     }

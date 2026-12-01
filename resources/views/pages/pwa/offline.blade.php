@@ -136,12 +136,16 @@
         </p>
 
         <div class="feature-box">
-            <strong>{{ __('Important School System Guidelines / महत्त्वपूर्ण जानकारी:') }}</strong>
+            <strong>{{ __('Offline Mode Ready for Teacher, Student & Parent') }}</strong>
             <ul>
-                <li>{{ __('Offline Shell: Core layout design and branding assets remain available while disconnected.') }}</li>
-                <li>{{ __('Live Records Required: Student records, examination marks, and attendance data are never stored in browser caches to protect student privacy.') }}</li>
-                <li>{{ __('Audit Safety: Recording attendance, publishing marks, generating invoices, and processing fee payments strictly require a live server connection.') }}</li>
+                <li>{{ __('Cached Pages: Your Dashboard, Timetable, Homework, Study Materials, Notices, and Fee Ledger remain viewable offline once loaded.') }}</li>
+                <li>{{ __('Offline Actions: Teacher attendance drafts and eligible forms are queued locally and synced automatically when internet returns.') }}</li>
+                <li>{{ __('Privacy Guard: Cached pages are scoped to your account and cleared automatically on logout.') }}</li>
             </ul>
+            <div id="offline-cached-links" class="mt-3" style="display:none;">
+                <strong class="d-block mb-2">{{ __('Available Offline Pages:') }}</strong>
+                <div id="offline-cached-links-list" class="d-flex flex-wrap" style="gap:6px;"></div>
+            </div>
         </div>
 
         <div class="mt-4">
@@ -189,6 +193,32 @@
         window.addEventListener('online', updateStatus);
         window.addEventListener('offline', updateStatus);
         updateStatus();
+
+        // Populate clickable cached offline pages for Teacher / Student / Parent
+        if (window.caches) {
+            caches.keys().then(function(names) {
+                var uid = localStorage.getItem('lav_sms_active_uid');
+                var roleCacheName = uid ? ('lav-sms-role-pages-uid-' + uid) : names.find(function(n) { return n.indexOf('lav-sms-role-pages-uid-') === 0; });
+                if (!roleCacheName) return;
+                caches.open(roleCacheName).then(function(cache) {
+                    return cache.keys();
+                }).then(function(reqs) {
+                    if (!reqs || !reqs.length) return;
+                    var wrap = document.getElementById('offline-cached-links');
+                    var list = document.getElementById('offline-cached-links-list');
+                    if (!wrap || !list) return;
+                    reqs.slice(0, 8).forEach(function(r) {
+                        var u = new URL(r.url);
+                        var a = document.createElement('a');
+                        a.href = u.pathname + u.search;
+                        a.className = 'btn btn-sm btn-outline-primary';
+                        a.textContent = u.pathname === '/dashboard' ? 'Dashboard' : u.pathname.replace(/^\//, '').replace(/\//g, ' › ');
+                        list.appendChild(a);
+                    });
+                    wrap.style.display = 'block';
+                }).catch(function() {});
+            });
+        }
     </script>
 </body>
 </html>
