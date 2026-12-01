@@ -229,24 +229,56 @@
                     </h6>
 
                     <div class="row">
-                        <div class="col-md-3 mb-2 mb-md-0">
-                            <label class="font-weight-semibold text-dark">{{ __('Enrolled Scholars') }}:</label>
-                            <input name="stat_students" value="{{ $settings['stat_students'] ?? '1,850+' }}" type="text" class="form-control">
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="p-3 bg-light rounded border h-100">
+                                <div class="form-group mb-2">
+                                    <label class="font-weight-semibold text-dark">{{ __('Institutional Legacy Value') }}:</label>
+                                    <input name="stat_experience" value="{{ $settings['stat_experience'] ?? '30+' }}" type="text" class="form-control" placeholder="e.g. 30+">
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-semibold text-muted font-size-xs">{{ __('Label') }}:</label>
+                                    <input name="stat_experience_label" value="{{ $settings['stat_experience_label'] ?? 'Years of Academic Heritage' }}" type="text" class="form-control form-control-sm">
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="col-md-3 mb-2 mb-md-0">
-                            <label class="font-weight-semibold text-dark">{{ __('Dedicated Educators') }}:</label>
-                            <input name="stat_teachers" value="{{ $settings['stat_teachers'] ?? '95+' }}" type="text" class="form-control">
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="p-3 bg-light rounded border h-100">
+                                <div class="form-group mb-2">
+                                    <label class="font-weight-semibold text-dark">{{ __('Enrolled Scholars Value') }}:</label>
+                                    <input name="stat_students" value="{{ $settings['stat_students'] ?? '1,850+' }}" type="text" class="form-control" placeholder="e.g. 1,850+">
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-semibold text-muted font-size-xs">{{ __('Label') }}:</label>
+                                    <input name="stat_students_label" value="{{ $settings['stat_students_label'] ?? 'Active Enrolled Scholars' }}" type="text" class="form-control form-control-sm">
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="col-md-3 mb-2 mb-md-0">
-                            <label class="font-weight-semibold text-dark">{{ __('National Board Pass Rate') }}:</label>
-                            <input name="stat_pass_rate" value="{{ $settings['stat_pass_rate'] ?? '99.4%' }}" type="text" class="form-control">
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="p-3 bg-light rounded border h-100">
+                                <div class="form-group mb-2">
+                                    <label class="font-weight-semibold text-dark">{{ __('Board Pass Rate Value') }}:</label>
+                                    <input name="stat_pass_rate" value="{{ $settings['stat_pass_rate'] ?? '99.4%' }}" type="text" class="form-control" placeholder="e.g. 99.4%">
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-semibold text-muted font-size-xs">{{ __('Label') }}:</label>
+                                    <input name="stat_pass_rate_label" value="{{ $settings['stat_pass_rate_label'] ?? 'Board Examination Success' }}" type="text" class="form-control form-control-sm">
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-md-3">
-                            <label class="font-weight-semibold text-dark">{{ __('Institutional Legacy') }}:</label>
-                            <input name="stat_experience" value="{{ $settings['stat_experience'] ?? '30+ Years' }}" type="text" class="form-control">
+                            <div class="p-3 bg-light rounded border h-100">
+                                <div class="form-group mb-2">
+                                    <label class="font-weight-semibold text-dark">{{ __('Dedicated Faculty Value') }}:</label>
+                                    <input name="stat_teachers" value="{{ $settings['stat_teachers'] ?? '95+' }}" type="text" class="form-control" placeholder="e.g. 95+">
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-semibold text-muted font-size-xs">{{ __('Label') }}:</label>
+                                    <input name="stat_teachers_label" value="{{ $settings['stat_teachers_label'] ?? 'Dedicated Qualified Faculty' }}" type="text" class="form-control form-control-sm">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

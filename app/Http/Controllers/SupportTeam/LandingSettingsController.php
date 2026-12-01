@@ -60,9 +60,13 @@ class LandingSettingsController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_subtitle' => 'nullable|string|max:500',
             'stat_students' => 'nullable|string|max:50',
+            'stat_students_label' => 'nullable|string|max:80',
             'stat_teachers' => 'nullable|string|max:50',
+            'stat_teachers_label' => 'nullable|string|max:80',
             'stat_pass_rate' => 'nullable|string|max:50',
+            'stat_pass_rate_label' => 'nullable|string|max:80',
             'stat_experience' => 'nullable|string|max:50',
+            'stat_experience_label' => 'nullable|string|max:80',
             'director_name' => 'nullable|string|max:100',
             'director_title' => 'nullable|string|max:150',
             'principal_name' => 'nullable|string|max:100',
@@ -110,7 +114,7 @@ class LandingSettingsController extends Controller
     public function update_inquiry_status(Request $request, $id)
     {
         $validated = $request->validate([
-            'status' => 'required|string|in:pending,contacted,reviewed,admitted,closed',
+            'status' => 'required|string|in:pending,contacted,reviewed,admitted,closed,archived',
             'admin_notes' => 'nullable|string|max:2000',
         ]);
 
