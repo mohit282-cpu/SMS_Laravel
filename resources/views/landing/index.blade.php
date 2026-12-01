@@ -5,16 +5,25 @@
 
 @section('content')
     <!-- Dynamic Hero Section with Real Campus Drone Video (Exact School-Demo) -->
+    @php
+        $heroVideoPath = !empty($settings['hero_video_url']) ? $settings['hero_video_url'] : 'landing_assets/videos/hero-drone.mp4';
+        $heroPosterPath = !empty($settings['hero_poster_url']) ? $settings['hero_poster_url'] : 'landing_assets/images/facilities/robotics_lab.jpg';
+        $heroVideoSrc = str_starts_with($heroVideoPath, 'http') ? $heroVideoPath : asset($heroVideoPath);
+        $heroPosterSrc = str_starts_with($heroPosterPath, 'http') ? $heroPosterPath : asset($heroPosterPath);
+        $heroBadgeText = !empty($settings['hero_badge_text']) ? $settings['hero_badge_text'] : 'Admissions open for academic session 2083/84 B.S.';
+        $heroCtaPrimary = !empty($settings['hero_cta_primary_text']) ? $settings['hero_cta_primary_text'] : 'Explore campus life & events';
+        $heroCtaSecondary = !empty($settings['hero_cta_secondary_text']) ? $settings['hero_cta_secondary_text'] : 'Admissions inquiry';
+    @endphp
     <section class="hero-section">
-        <video class="hero-video-bg" autoplay loop muted playsinline poster="{{ asset('landing_assets/images/facilities/robotics_lab.jpg') }}">
-            <source src="{{ asset('landing_assets/videos/hero-drone.mp4') }}" type="video/mp4">
+        <video class="hero-video-bg" autoplay loop muted playsinline poster="{{ $heroPosterSrc }}">
+            <source src="{{ $heroVideoSrc }}" type="video/mp4">
         </video>
         <div class="hero-overlay"></div>
         <div class="container">
             <div class="hero-content">
                 @if(($settings['admissions_open'] ?? '1') == '1')
                     <div class="hero-badge-pill">
-                        Admissions open for academic session 2083/84 B.S.
+                        {{ $heroBadgeText }}
                     </div>
                 @endif
 
@@ -38,10 +47,10 @@
 
                 <div class="hero-cta-group">
                     <a href="{{ route('landing.events') }}" class="btn btn-primary">
-                        Explore campus life & events
+                        {{ $heroCtaPrimary }}
                     </a>
                     <a href="{{ route('landing.contact') }}" class="btn btn-gold">
-                        Admissions inquiry
+                        {{ $heroCtaSecondary }}
                     </a>
                 </div>
             </div>
@@ -49,6 +58,7 @@
     </section>
 
     <!-- Rolling Metrics Counter Strip (Exact School-Demo) -->
+    @if(($settings['show_metrics_section'] ?? '1') === '1')
     @php
         $parseMetric = function (?string $raw, string $fallbackNum, string $fallbackSuffix) {
             if (empty($raw)) {
@@ -92,179 +102,151 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- Academic Streams & Levels Section with Real Image Cards (Exact School-Demo) -->
+    @if(($settings['show_programs_section'] ?? '1') === '1')
+    @php
+        $programDefaults = [
+            1 => ['title' => 'Pre-Primary & Primary', 'desc' => 'Playgroup to Grade 5 focusing on foundational literacy, numeracy, creative arts, and joyful inquiry-based learning environments.', 'grade' => 'Grades PG – 5', 'image' => 'landing_assets/images/events/assembly.jpg', 'anim' => 'left'],
+            2 => ['title' => 'Lower Secondary (BLE)', 'desc' => 'Grades 6 to 8 building strong analytical skills in mathematics, environmental science, digital literacy, and languages.', 'grade' => 'Grades 6 – 8', 'image' => 'landing_assets/images/facilities/computer_lab.jpg', 'anim' => 'up'],
+            3 => ['title' => 'Secondary (SEE Prep)', 'desc' => 'Grades 9 & 10 preparing scholars for Secondary Education Examination (SEE) with intensive laboratory experiments and tutorials.', 'grade' => 'Grades 9 – 10', 'image' => 'landing_assets/images/facilities/robotics_lab.jpg', 'anim' => 'up'],
+            4 => ['title' => 'Senior Secondary 10+2', 'desc' => 'NEB affiliated streams in Science, Management, and Humanities equipping students for university admissions and career leadership.', 'grade' => 'Grades 11 – 12', 'image' => 'landing_assets/images/facilities/library.jpg', 'anim' => 'right'],
+        ];
+    @endphp
     <section class="section">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">Academic Pathways</span>
-                <h2 class="section-h2">Comprehensive Academic Programs</h2>
-                <p class="section-desc prose-constrained">Structured curriculum approved by the Ministry of Education & National Examination Board (NEB) fostering intellectual curiosity at every age.</p>
+                <span class="section-tag">{{ !empty($settings['programs_tag']) ? $settings['programs_tag'] : 'Academic Pathways' }}</span>
+                <h2 class="section-h2">{{ !empty($settings['programs_title']) ? $settings['programs_title'] : 'Comprehensive Academic Programs' }}</h2>
+                <p class="section-desc prose-constrained">{{ !empty($settings['programs_subtitle']) ? $settings['programs_subtitle'] : 'Structured curriculum approved by the Ministry of Education & National Examination Board (NEB) fostering intellectual curiosity at every age.' }}</p>
             </div>
 
             <div class="streams-grid">
-                <div class="stream-card scroll-anim" data-anim="left">
-                    <img src="{{ asset('landing_assets/images/events/assembly.jpg') }}" alt="Pre-Primary & Primary" class="stream-card-img">
-                    <div class="stream-card-body">
-                        <h3>Pre-Primary & Primary</h3>
-                        <p>Playgroup to Grade 5 focusing on foundational literacy, numeracy, creative arts, and joyful inquiry-based learning environments.</p>
-                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades PG – 5</span>
+                @foreach($programDefaults as $idx => $def)
+                    @php
+                        $pTitle = !empty($settings["program_{$idx}_title"]) ? $settings["program_{$idx}_title"] : $def['title'];
+                        $pDesc = !empty($settings["program_{$idx}_desc"]) ? $settings["program_{$idx}_desc"] : $def['desc'];
+                        $pGrade = !empty($settings["program_{$idx}_grade"]) ? $settings["program_{$idx}_grade"] : $def['grade'];
+                        $pImgPath = !empty($settings["program_{$idx}_image"]) ? $settings["program_{$idx}_image"] : $def['image'];
+                        $pImgSrc = str_starts_with($pImgPath, 'http') ? $pImgPath : asset($pImgPath);
+                    @endphp
+                    <div class="stream-card scroll-anim" data-anim="{{ $def['anim'] }}">
+                        <img src="{{ $pImgSrc }}" alt="{{ $pTitle }}" class="stream-card-img">
+                        <div class="stream-card-body">
+                            <h3>{{ $pTitle }}</h3>
+                            <p>{{ $pDesc }}</p>
+                            <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">{{ $pGrade }}</span>
+                        </div>
                     </div>
-                </div>
-
-                <div class="stream-card scroll-anim" data-anim="up">
-                    <img src="{{ asset('landing_assets/images/facilities/computer_lab.jpg') }}" alt="Lower Secondary" class="stream-card-img">
-                    <div class="stream-card-body">
-                        <h3>Lower Secondary (BLE)</h3>
-                        <p>Grades 6 to 8 building strong analytical skills in mathematics, environmental science, digital literacy, and languages.</p>
-                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades 6 – 8</span>
-                    </div>
-                </div>
-
-                <div class="stream-card scroll-anim" data-anim="up">
-                    <img src="{{ asset('landing_assets/images/facilities/robotics_lab.jpg') }}" alt="Secondary SEE Prep" class="stream-card-img">
-                    <div class="stream-card-body">
-                        <h3>Secondary (SEE Prep)</h3>
-                        <p>Grades 9 & 10 preparing scholars for Secondary Education Examination (SEE) with intensive laboratory experiments and tutorials.</p>
-                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades 9 – 10</span>
-                    </div>
-                </div>
-
-                <div class="stream-card scroll-anim" data-anim="right">
-                    <img src="{{ asset('landing_assets/images/facilities/library.jpg') }}" alt="Senior Secondary 10+2" class="stream-card-img">
-                    <div class="stream-card-body">
-                        <h3>Senior Secondary 10+2</h3>
-                        <p>NEB affiliated streams in Science, Management, and Humanities equipping students for university admissions and career leadership.</p>
-                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--navy-800, #1A3D63);">Grades 11 – 12</span>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
+    @endif
 
     <!-- Facilities Showcase Section (Exact School-Demo) -->
+    @if(($settings['show_facilities_section'] ?? '1') === '1')
+    @php
+        $facilityDefaults = [
+            1 => ['title' => 'Advanced STEM & Robotics Lab', 'desc' => 'Equipped with 3D printers, microcontroller kits, and robotic assembly stations empowering practical engineering mindset.', 'image' => 'landing_assets/images/facilities/robotics_lab.jpg', 'anim' => 'left'],
+            2 => ['title' => 'High-Speed Computer Lab', 'desc' => 'Fully networked workstations with high-speed fiber connectivity, programming IDEs, and multimedia software.', 'image' => 'landing_assets/images/facilities/computer_lab.jpg', 'anim' => 'up'],
+            3 => ['title' => 'Knowledge Resource Center', 'desc' => 'Comprehensive physical and digital library featuring over 10,000 academic titles, periodicals, and quiet study zones.', 'image' => 'landing_assets/images/facilities/library.jpg', 'anim' => 'right'],
+            4 => ['title' => 'Sports Complex & Futsal Ground', 'desc' => 'Dedicated basketball courts, badminton courts, track grounds, and futsal arena supporting house championships.', 'image' => 'landing_assets/images/facilities/sports_ground.jpg', 'anim' => 'left'],
+            5 => ['title' => 'Safe Student Transport Fleets', 'desc' => 'Modern bus fleet covering major transportation corridors across Koshi Province with trained safety attendants.', 'image' => 'landing_assets/images/facilities/school_bus.jpg', 'anim' => 'up'],
+            6 => ['title' => 'Integrated Science Laboratories', 'desc' => 'Individual Physics, Chemistry, and Biology laboratories enabling real-world scientific experimentation.', 'image' => 'landing_assets/images/events/science_fair.jpg', 'anim' => 'right'],
+        ];
+    @endphp
     <section class="section section-alt">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">Campus Infrastructure</span>
-                <h2 class="section-h2">World-Class Learning Facilities</h2>
-                <p class="section-desc prose-constrained">State-of-the-art infrastructure designed to foster hands-on exploration, physical health, and technological mastery.</p>
+                <span class="section-tag">{{ !empty($settings['facilities_tag']) ? $settings['facilities_tag'] : 'Campus Infrastructure' }}</span>
+                <h2 class="section-h2">{{ !empty($settings['facilities_title']) ? $settings['facilities_title'] : 'World-Class Learning Facilities' }}</h2>
+                <p class="section-desc prose-constrained">{{ !empty($settings['facilities_subtitle']) ? $settings['facilities_subtitle'] : 'State-of-the-art infrastructure designed to foster hands-on exploration, physical health, and technological mastery.' }}</p>
             </div>
 
             <div class="facilities-grid">
-                <div class="facility-card scroll-anim" data-anim="left">
-                    <div class="facility-img-wrap">
-                        <img src="{{ asset('landing_assets/images/facilities/robotics_lab.jpg') }}" alt="Robotics & STEM Lab">
+                @foreach($facilityDefaults as $idx => $def)
+                    @php
+                        $fTitle = !empty($settings["facility_{$idx}_title"]) ? $settings["facility_{$idx}_title"] : $def['title'];
+                        $fDesc = !empty($settings["facility_{$idx}_desc"]) ? $settings["facility_{$idx}_desc"] : $def['desc'];
+                        $fImgPath = !empty($settings["facility_{$idx}_image"]) ? $settings["facility_{$idx}_image"] : $def['image'];
+                        $fImgSrc = str_starts_with($fImgPath, 'http') ? $fImgPath : asset($fImgPath);
+                    @endphp
+                    <div class="facility-card scroll-anim" data-anim="{{ $def['anim'] }}">
+                        <div class="facility-img-wrap">
+                            <img src="{{ $fImgSrc }}" alt="{{ $fTitle }}">
+                        </div>
+                        <div class="facility-body">
+                            <h3>{{ $fTitle }}</h3>
+                            <p>{{ $fDesc }}</p>
+                        </div>
                     </div>
-                    <div class="facility-body">
-                        <h3>Advanced STEM & Robotics Lab</h3>
-                        <p>Equipped with 3D printers, microcontroller kits, and robotic assembly stations empowering practical engineering mindset.</p>
-                    </div>
-                </div>
-
-                <div class="facility-card scroll-anim" data-anim="up">
-                    <div class="facility-img-wrap">
-                        <img src="{{ asset('landing_assets/images/facilities/computer_lab.jpg') }}" alt="Computer Laboratory">
-                    </div>
-                    <div class="facility-body">
-                        <h3>High-Speed Computer Lab</h3>
-                        <p>Fully networked workstations with high-speed fiber connectivity, programming IDEs, and multimedia software.</p>
-                    </div>
-                </div>
-
-                <div class="facility-card scroll-anim" data-anim="right">
-                    <div class="facility-img-wrap">
-                        <img src="{{ asset('landing_assets/images/facilities/library.jpg') }}" alt="Resource Center">
-                    </div>
-                    <div class="facility-body">
-                        <h3>Knowledge Resource Center</h3>
-                        <p>Comprehensive physical and digital library featuring over 10,000 academic titles, periodicals, and quiet study zones.</p>
-                    </div>
-                </div>
-
-                <div class="facility-card scroll-anim" data-anim="left">
-                    <div class="facility-img-wrap">
-                        <img src="{{ asset('landing_assets/images/facilities/sports_ground.jpg') }}" alt="Sports Grounds">
-                    </div>
-                    <div class="facility-body">
-                        <h3>Sports Complex & Futsal Ground</h3>
-                        <p>Dedicated basketball courts, badminton courts, track grounds, and futsal arena supporting house championships.</p>
-                    </div>
-                </div>
-
-                <div class="facility-card scroll-anim" data-anim="up">
-                    <div class="facility-img-wrap">
-                        <img src="{{ asset('landing_assets/images/facilities/school_bus.jpg') }}" alt="School Transport">
-                    </div>
-                    <div class="facility-body">
-                        <h3>Safe Student Transport Fleets</h3>
-                        <p>Modern bus fleet covering major transportation corridors across Koshi Province with trained safety attendants.</p>
-                    </div>
-                </div>
-
-                <div class="facility-card scroll-anim" data-anim="right">
-                    <div class="facility-img-wrap">
-                        <img src="{{ asset('landing_assets/images/events/science_fair.jpg') }}" alt="Science Laboratories">
-                    </div>
-                    <div class="facility-body">
-                        <h3>Integrated Science Laboratories</h3>
-                        <p>Individual Physics, Chemistry, and Biology laboratories enabling real-world scientific experimentation.</p>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
+    @endif
 
     <!-- School Leadership Vision Section (Exact School-Demo) -->
+    @if(($settings['show_leadership_section'] ?? '1') === '1')
+    @php
+        $principalImgPath = !empty($settings['principal_image']) ? $settings['principal_image'] : 'landing_assets/images/principal.jpg';
+        $principalImgSrc = str_starts_with($principalImgPath, 'http') ? $principalImgPath : asset($principalImgPath);
+        $directorImgPath = !empty($settings['director_image']) ? $settings['director_image'] : 'landing_assets/images/director.jpg';
+        $directorImgSrc = str_starts_with($directorImgPath, 'http') ? $directorImgPath : asset($directorImgPath);
+    @endphp
     <section class="section">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">Leadership Vision</span>
-                <h2 class="section-h2">Guided by Educational Pioneers</h2>
-                <p class="section-desc prose-constrained">Meet the dedicated leaders steering {{ $settings['system_name'] ?? 'our institution' }} towards academic distinction.</p>
+                <span class="section-tag">{{ !empty($settings['leadership_tag']) ? $settings['leadership_tag'] : 'Leadership Vision' }}</span>
+                <h2 class="section-h2">{{ !empty($settings['leadership_title']) ? $settings['leadership_title'] : 'Guided by Educational Pioneers' }}</h2>
+                <p class="section-desc prose-constrained">{{ !empty($settings['leadership_subtitle']) ? $settings['leadership_subtitle'] : ('Meet the dedicated leaders steering ' . ($settings['system_name'] ?? 'our institution') . ' towards academic distinction.') }}</p>
             </div>
 
             <div class="leadership-grid">
                 <div class="leader-card scroll-anim" data-anim="left">
                     <div class="leader-header-block">
-                        <img src="{{ asset('landing_assets/images/principal.jpg') }}" alt="{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}" class="leader-avatar-lg">
+                        <img src="{{ $principalImgSrc }}" alt="{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}" class="leader-avatar-lg">
                         <div>
                             <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary-navy);">{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}</h3>
                             <p style="font-size: 0.85rem; color: var(--accent-gold); font-weight: 700; margin-top: 0.2rem;">{{ !empty($settings['principal_title']) ? $settings['principal_title'] : 'Principal & Academic Head' }}</p>
-                            <span style="font-size: 0.75rem; background-color: #dbeafe; color: #1e40af; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; display: inline-block; margin-top: 0.4rem;">Academic Administration</span>
+                            <span style="font-size: 0.75rem; background-color: #dbeafe; color: #1e40af; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; display: inline-block; margin-top: 0.4rem;">{{ !empty($settings['principal_badge']) ? $settings['principal_badge'] : 'Academic Administration' }}</span>
                         </div>
                     </div>
                     <div class="leader-quote">
-                        "Our institution stands as a beacon of academic excellence and holistic student formation. Our mission is to inspire critical thinking, foster ethical leadership, and equip scholars with 21st-century competencies."
+                        "{{ !empty($settings['principal_quote']) ? $settings['principal_quote'] : 'Our institution stands as a beacon of academic excellence and holistic student formation. Our mission is to inspire critical thinking, foster ethical leadership, and equip scholars with 21st-century competencies.' }}"
                     </div>
                 </div>
 
                 <div class="leader-card scroll-anim" data-anim="right">
                     <div class="leader-header-block">
-                        <img src="{{ asset('landing_assets/images/director.jpg') }}" alt="{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}" class="leader-avatar-lg">
+                        <img src="{{ $directorImgSrc }}" alt="{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}" class="leader-avatar-lg">
                         <div>
                             <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary-navy);">{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}</h3>
                             <p style="font-size: 0.85rem; color: var(--accent-gold); font-weight: 700; margin-top: 0.2rem;">{{ !empty($settings['director_title']) ? $settings['director_title'] : 'Director of Academics & Curriculum' }}</p>
-                            <span style="font-size: 0.75rem; background-color: #dcfce7; color: #166534; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; display: inline-block; margin-top: 0.4rem;">Curriculum Directorate</span>
+                            <span style="font-size: 0.75rem; background-color: #dcfce7; color: #166534; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; display: inline-block; margin-top: 0.4rem;">{{ !empty($settings['director_badge']) ? $settings['director_badge'] : 'Curriculum Directorate' }}</span>
                         </div>
                     </div>
                     <div class="leader-quote">
-                        "Our forward-thinking curriculum integrates rigorous STEM inquiry, modern robotics laboratories, and rich co-curricular engagement, ensuring every student discovers their potential and leads with integrity."
+                        "{{ !empty($settings['director_quote']) ? $settings['director_quote'] : 'Our forward-thinking curriculum integrates rigorous STEM inquiry, modern robotics laboratories, and rich co-curricular engagement, ensuring every student discovers their potential and leads with integrity.' }}"
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    @endif
 
     <!-- Recent School Life & Events Strip (Exact School-Demo) -->
+    @if(($settings['show_events_section'] ?? '1') === '1')
     <section class="section section-alt">
         <div class="container">
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
-                    <span class="section-tag">Campus Life</span>
-                    <h2 class="section-h2" style="margin-bottom: 0;">Recent Happenings & Events</h2>
+                    <span class="section-tag">{{ !empty($settings['events_tag']) ? $settings['events_tag'] : 'Campus Life' }}</span>
+                    <h2 class="section-h2" style="margin-bottom: 0;">{{ !empty($settings['events_title']) ? $settings['events_title'] : 'Recent Happenings & Events' }}</h2>
                 </div>
-                <a href="{{ route('landing.events') }}" class="btn btn-outline btn-sm">View all gallery events</a>
+                <a href="{{ route('landing.events') }}" class="btn btn-outline btn-sm">{{ !empty($settings['events_cta_text']) ? $settings['events_cta_text'] : 'View all gallery events' }}</a>
             </div>
 
             <div class="events-grid">
@@ -302,4 +284,5 @@
             </div>
         </div>
     </section>
+    @endif
 @endsection

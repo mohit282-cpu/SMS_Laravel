@@ -24,32 +24,16 @@ class LandingController extends Controller
     protected function getCommonSettings(): array
     {
         $allSettings = Setting::all()->pluck('description', 'type');
+        $settings = $allSettings->toArray();
 
-        return [
-            'system_name' => $allSettings->get('system_name') ?: Qs::getSystemName(),
-            'system_title' => $allSettings->get('system_title') ?: Qs::getSystemTitle(),
-            'admissions_open' => (string) ($allSettings->get('admissions_open') ?? '1'),
-            'entrance_results_visible' => (string) ($allSettings->get('entrance_results_visible') ?? '0'),
-            'established_year' => (string) ($allSettings->get('established_year') ?? ''),
-            'hero_title' => (string) ($allSettings->get('hero_title') ?: 'Inspiring Academic Excellence, Leadership & Character.'),
-            'hero_subtitle' => (string) ($allSettings->get('hero_subtitle') ?: 'Nurturing young minds through holistic education, comprehensive academics, and character development.'),
-            'stat_students' => (string) ($allSettings->get('stat_students') ?? ''),
-            'stat_students_label' => (string) ($allSettings->get('stat_students_label') ?? ''),
-            'stat_teachers' => (string) ($allSettings->get('stat_teachers') ?? ''),
-            'stat_teachers_label' => (string) ($allSettings->get('stat_teachers_label') ?? ''),
-            'stat_pass_rate' => (string) ($allSettings->get('stat_pass_rate') ?? ''),
-            'stat_pass_rate_label' => (string) ($allSettings->get('stat_pass_rate_label') ?? ''),
-            'stat_experience' => (string) ($allSettings->get('stat_experience') ?? ''),
-            'stat_experience_label' => (string) ($allSettings->get('stat_experience_label') ?? ''),
-            'director_name' => (string) ($allSettings->get('director_name') ?? ''),
-            'director_title' => (string) ($allSettings->get('director_title') ?? ''),
-            'principal_name' => (string) ($allSettings->get('principal_name') ?? ''),
-            'principal_title' => (string) ($allSettings->get('principal_title') ?? ''),
-            'pamphlet_image' => (string) ($allSettings->get('pamphlet_image') ?? ''),
-            'phone' => (string) ($allSettings->get('phone') ?: ''),
-            'address' => (string) ($allSettings->get('address') ?: ''),
-            'system_email' => (string) ($allSettings->get('system_email') ?: ''),
-        ];
+        $settings['system_name'] = $allSettings->get('system_name') ?: Qs::getSystemName();
+        $settings['system_title'] = $allSettings->get('system_title') ?: Qs::getSystemTitle();
+        $settings['admissions_open'] = (string) ($allSettings->get('admissions_open') ?? '1');
+        $settings['entrance_results_visible'] = (string) ($allSettings->get('entrance_results_visible') ?? '0');
+        $settings['hero_title'] = (string) ($allSettings->get('hero_title') ?: 'Inspiring Academic Excellence, Leadership & Character.');
+        $settings['hero_subtitle'] = (string) ($allSettings->get('hero_subtitle') ?: 'Nurturing young minds through holistic education, comprehensive academics, and character development.');
+
+        return $settings;
     }
 
     /**

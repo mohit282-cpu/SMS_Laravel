@@ -48,7 +48,7 @@ class LandingSettingsController extends Controller
      */
     public function update(Request $request)
     {
-        $validated = $request->validate([
+        $rules = [
             'system_name' => 'nullable|string|max:100',
             'system_title' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:255',
@@ -56,9 +56,22 @@ class LandingSettingsController extends Controller
             'system_email' => 'nullable|email|max:100',
             'admissions_open' => 'nullable|in:0,1',
             'entrance_results_visible' => 'nullable|in:0,1',
+            'show_metrics_section' => 'nullable|in:0,1',
+            'show_programs_section' => 'nullable|in:0,1',
+            'show_facilities_section' => 'nullable|in:0,1',
+            'show_leadership_section' => 'nullable|in:0,1',
+            'show_events_section' => 'nullable|in:0,1',
             'established_year' => 'nullable|string|max:50',
+            'landing_location_tag' => 'nullable|string|max:80',
+            'hero_badge_text' => 'nullable|string|max:150',
             'hero_title' => 'nullable|string|max:255',
             'hero_subtitle' => 'nullable|string|max:500',
+            'hero_cta_primary_text' => 'nullable|string|max:80',
+            'hero_cta_secondary_text' => 'nullable|string|max:80',
+            'hero_video_url' => 'nullable|string|max:255',
+            'hero_poster_url' => 'nullable|string|max:255',
+            'hero_video_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/ogg|max:51200',
+            'hero_poster_file' => 'nullable|image|max:5120',
             'stat_students' => 'nullable|string|max:50',
             'stat_students_label' => 'nullable|string|max:80',
             'stat_teachers' => 'nullable|string|max:50',
@@ -67,14 +80,84 @@ class LandingSettingsController extends Controller
             'stat_pass_rate_label' => 'nullable|string|max:80',
             'stat_experience' => 'nullable|string|max:50',
             'stat_experience_label' => 'nullable|string|max:80',
+            'programs_tag' => 'nullable|string|max:80',
+            'programs_title' => 'nullable|string|max:150',
+            'programs_subtitle' => 'nullable|string|max:400',
+            'facilities_tag' => 'nullable|string|max:80',
+            'facilities_title' => 'nullable|string|max:150',
+            'facilities_subtitle' => 'nullable|string|max:400',
+            'leadership_tag' => 'nullable|string|max:80',
+            'leadership_title' => 'nullable|string|max:150',
+            'leadership_subtitle' => 'nullable|string|max:400',
             'director_name' => 'nullable|string|max:100',
             'director_title' => 'nullable|string|max:150',
+            'director_badge' => 'nullable|string|max:80',
+            'director_quote' => 'nullable|string|max:600',
+            'director_image' => 'nullable|string|max:255',
+            'director_image_file' => 'nullable|image|max:5120',
             'principal_name' => 'nullable|string|max:100',
             'principal_title' => 'nullable|string|max:150',
+            'principal_badge' => 'nullable|string|max:80',
+            'principal_quote' => 'nullable|string|max:600',
+            'principal_image' => 'nullable|string|max:255',
+            'principal_image_file' => 'nullable|image|max:5120',
             'vice_principal_name' => 'nullable|string|max:100',
             'vice_principal_title' => 'nullable|string|max:150',
+            'events_tag' => 'nullable|string|max:80',
+            'events_title' => 'nullable|string|max:150',
+            'events_cta_text' => 'nullable|string|max:80',
+            'landing_whatsapp' => 'nullable|string|max:50',
+            'landing_footer_bio' => 'nullable|string|max:500',
+            'landing_hours_sun_thu' => 'nullable|string|max:100',
+            'landing_hours_fri' => 'nullable|string|max:100',
+            'landing_hours_sat' => 'nullable|string|max:100',
             'pamphlet_image' => 'nullable|string|max:255',
-        ]);
+        ];
+
+        for ($i = 1; $i <= 4; $i++) {
+            $rules["program_{$i}_title"] = 'nullable|string|max:120';
+            $rules["program_{$i}_desc"] = 'nullable|string|max:400';
+            $rules["program_{$i}_grade"] = 'nullable|string|max:60';
+            $rules["program_{$i}_image"] = 'nullable|string|max:255';
+            $rules["program_{$i}_image_file"] = 'nullable|image|max:5120';
+        }
+
+        for ($i = 1; $i <= 6; $i++) {
+            $rules["facility_{$i}_title"] = 'nullable|string|max:120';
+            $rules["facility_{$i}_desc"] = 'nullable|string|max:400';
+            $rules["facility_{$i}_image"] = 'nullable|string|max:255';
+            $rules["facility_{$i}_image_file"] = 'nullable|image|max:5120';
+        }
+
+        $validated = $request->validate($rules);
+
+        $uploadMap = [
+            'hero_video_file' => 'hero_video_url',
+            'hero_poster_file' => 'hero_poster_url',
+            'principal_image_file' => 'principal_image',
+            'director_image_file' => 'director_image',
+        ];
+        for ($i = 1; $i <= 4; $i++) {
+            $uploadMap["program_{$i}_image_file"] = "program_{$i}_image";
+        }
+        for ($i = 1; $i <= 6; $i++) {
+            $uploadMap["facility_{$i}_image_file"] = "facility_{$i}_image";
+        }
+
+        foreach ($uploadMap as $fileKey => $targetSetting) {
+            unset($validated[$fileKey]);
+            if ($request->hasFile($fileKey) && $request->file($fileKey)->isValid()) {
+                $file = $request->file($fileKey);
+                $uploadDir = public_path('landing_assets/uploads');
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $ext = $file->getClientOriginalExtension() ?: 'bin';
+                $filename = $targetSetting . '_' . time() . '.' . preg_replace('/[^a-zA-Z0-9]/', '', $ext);
+                $file->move($uploadDir, $filename);
+                $validated[$targetSetting] = 'landing_assets/uploads/' . $filename;
+            }
+        }
 
         foreach ($validated as $key => $val) {
             Setting::updateOrCreate(

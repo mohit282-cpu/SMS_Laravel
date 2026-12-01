@@ -134,4 +134,66 @@ class LandingSettingsTest extends TestCase
             'admin_notes' => 'Handled and archived.',
         ]);
     }
+
+    public function test_super_admin_can_control_all_landing_sections_and_toggle_visibility()
+    {
+        $admin = $this->getSuperAdmin();
+
+        $response = $this->actingAs($admin)->post(route('landing_settings.update'), [
+            'admissions_open' => '1',
+            'show_metrics_section' => '1',
+            'show_programs_section' => '1',
+            'show_facilities_section' => '1',
+            'show_leadership_section' => '1',
+            'show_events_section' => '1',
+            'hero_badge_text' => 'Custom Admissions Badge 2084',
+            'hero_cta_primary_text' => 'Explore Custom Events',
+            'hero_cta_secondary_text' => 'Apply Custom Now',
+            'programs_title' => 'Custom Academic Pathways Title',
+            'program_1_title' => 'Custom Montessori Wing',
+            'facilities_title' => 'Custom Facilities Showcase',
+            'facility_1_title' => 'Custom AI & Robotics Center',
+            'leadership_title' => 'Custom Leadership Team',
+            'principal_quote' => 'Custom Principal Vision Statement',
+            'events_title' => 'Custom Campus Happenings',
+            'landing_whatsapp' => '+977-9811111111',
+            'landing_hours_sat' => 'Saturday: Open Half-Day',
+            'landing_footer_bio' => 'Custom footer bio controlled by super admin.',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('flash_success');
+
+        $home = $this->get(route('landing.home'));
+        $home->assertStatus(200);
+        $home->assertSee('Custom Admissions Badge 2084');
+        $home->assertSee('Explore Custom Events');
+        $home->assertSee('Apply Custom Now');
+        $home->assertSee('Custom Academic Pathways Title');
+        $home->assertSee('Custom Montessori Wing');
+        $home->assertSee('Custom Facilities Showcase');
+        $home->assertSee('Custom AI & Robotics Center');
+        $home->assertSee('Custom Leadership Team');
+        $home->assertSee('Custom Principal Vision Statement');
+        $home->assertSee('Custom Campus Happenings');
+        $home->assertSee('+977-9811111111');
+        $home->assertSee('Saturday: Open Half-Day');
+        $home->assertSee('Custom footer bio controlled by super admin.');
+
+        // Now hide sections and verify they are not rendered
+        $this->actingAs($admin)->post(route('landing_settings.update'), [
+            'show_metrics_section' => '0',
+            'show_programs_section' => '0',
+            'show_facilities_section' => '0',
+            'show_leadership_section' => '0',
+            'show_events_section' => '0',
+        ])->assertRedirect();
+
+        $hiddenHome = $this->get(route('landing.home'));
+        $hiddenHome->assertStatus(200);
+        $hiddenHome->assertDontSee('Custom Academic Pathways Title');
+        $hiddenHome->assertDontSee('Custom Facilities Showcase');
+        $hiddenHome->assertDontSee('Custom Leadership Team');
+        $hiddenHome->assertDontSee('Custom Campus Happenings');
+    }
 }
