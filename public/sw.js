@@ -17,7 +17,7 @@
  *    confirms that no active form submissions or transactions are in-flight.
  */
 
-const CACHE_VERSION = 'lav-sms-v1.1.1';
+const CACHE_VERSION = 'lav-sms-v1.1.2';
 const CACHE_PREFIX = 'lav-sms-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-${CACHE_VERSION}`;
 const RUNTIME_STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
@@ -184,6 +184,19 @@ self.addEventListener('fetch', (event) => {
 
     // Rule 2: Ignore browser extensions, chrome-extension, and non-http protocols
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        return;
+    }
+
+    // Rule 2.5: Bypass PWA Service Worker completely for Public Landing Pages & Landing Assets
+    const isPublicLanding = url.origin === self.location.origin && (
+        url.pathname === '/' ||
+        url.pathname === '/about' ||
+        url.pathname === '/events' ||
+        url.pathname === '/contact' ||
+        url.pathname.startsWith('/admissions') ||
+        url.pathname.startsWith('/landing_assets/')
+    );
+    if (isPublicLanding) {
         return;
     }
 

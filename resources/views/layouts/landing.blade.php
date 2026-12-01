@@ -4,13 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        (function () {
+            var isStandalone = (window.matchMedia && (
+                window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: fullscreen)').matches ||
+                window.matchMedia('(display-mode: minimal-ui)').matches
+            )) || window.navigator.standalone === true;
+            if (isStandalone) {
+                window.location.replace(@json(auth()->check() ? route('dashboard') : route('login')));
+            }
+        })();
+    </script>
     <title>@yield('title', 'Apex Model Secondary School - Excellence in Academics, Leadership & Integrity')</title>
     <meta name="description" content="@yield('meta_description', 'Apex Model Secondary School established 2052 B.S. in Koshi Province, Nepal. Premier academic institution offering Early Childhood to Senior Secondary 10+2 programs.')">
     <meta name="theme-color" content="#0A1931">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('landing_assets/icons/icon-192.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('landing_assets/icons/icon-192.png') }}">
 
     <!-- Official Lucide Icon Pack & Original School-Demo Stylesheet -->
     <link rel="stylesheet" href="{{ asset('assets/vendor/lucide/font/lucide.css') }}">

@@ -18,7 +18,7 @@ class PwaService
         $shortName = Qs::getSetting('system_title') ?: 'SMS Academy';
         $baseUrl = url('/');
         $basePath = parse_url($baseUrl, PHP_URL_PATH) ?: '';
-        $startUrl = rtrim($baseUrl, '/') . '/';
+        $startUrl = rtrim($baseUrl, '/') . '/dashboard?pwa=1';
         $scope = rtrim($baseUrl, '/') . '/';
 
         return [
