@@ -18,12 +18,22 @@
                     </div>
                 @endif
 
+                @php
+                    $heroTitle = !empty($settings['hero_title']) ? $settings['hero_title'] : 'Inspiring Academic Excellence, Leadership & Character.';
+                    $heroSubtitle = !empty($settings['hero_subtitle']) ? $settings['hero_subtitle'] : 'Nurturing young minds from Early Childhood through Grade 12 with forward-thinking STEM laboratories, comprehensive humanities, and dedicated character discipline in Koshi Province.';
+                @endphp
+
                 <h1 class="hero-h1">
-                    Inspiring Academic Excellence,<br><span>Leadership & Character.</span>
+                    @if(str_contains($heroTitle, ','))
+                        @php [$heroLead, $heroTail] = explode(',', $heroTitle, 2); @endphp
+                        {{ trim($heroLead) }},<br><span>{{ trim($heroTail) }}</span>
+                    @else
+                        {{ $heroTitle }}
+                    @endif
                 </h1>
 
                 <p class="hero-body-text prose-constrained">
-                    Nurturing young minds from Early Childhood through Grade 12 with forward-thinking STEM laboratories, comprehensive humanities, and dedicated character discipline in Koshi Province.
+                    {{ $heroSubtitle }}
                 </p>
 
                 <div class="hero-cta-group">
@@ -39,24 +49,45 @@
     </section>
 
     <!-- Rolling Metrics Counter Strip (Exact School-Demo) -->
+    @php
+        $parseMetric = function (?string $raw, string $fallbackNum, string $fallbackSuffix) {
+            if (empty($raw)) {
+                return [$fallbackNum, $fallbackSuffix];
+            }
+            $clean = str_replace(',', '', trim($raw));
+            if (preg_match('/^(\d+(?:\.\d+)?)\s*(.*)$/', $clean, $m)) {
+                return [$m[1], $m[2] !== '' ? $m[2] : $fallbackSuffix];
+            }
+            return [$fallbackNum, $fallbackSuffix];
+        };
+        [$heritageNum, $heritageSuffix] = $parseMetric($settings['stat_experience'] ?? null, (string) ($settings['stats_heritage_years'] ?? 30), '+');
+        [$studentsNum, $studentsSuffix] = $parseMetric($settings['stat_students'] ?? null, (string) ($settings['stats_enrolled_scholars'] ?? 1400), '+');
+        [$passNum, $passSuffix] = $parseMetric($settings['stat_pass_rate'] ?? null, (string) ($settings['stats_pass_rate'] ?? 100), '%');
+        [$teachersNum, $teachersSuffix] = $parseMetric($settings['stat_teachers'] ?? null, (string) ($settings['stats_faculty_count'] ?? 65), '+');
+
+        $heritageLabel = !empty($settings['stat_experience_label']) ? $settings['stat_experience_label'] : 'Years of Academic Heritage';
+        $studentsLabel = !empty($settings['stat_students_label']) ? $settings['stat_students_label'] : 'Active Enrolled Scholars';
+        $passLabel = !empty($settings['stat_pass_rate_label']) ? $settings['stat_pass_rate_label'] : 'Board Examination Success';
+        $teachersLabel = !empty($settings['stat_teachers_label']) ? $settings['stat_teachers_label'] : 'Dedicated Qualified Faculty';
+    @endphp
     <div class="container">
         <div class="metrics-strip scroll-anim" data-anim="up">
             <div class="metrics-grid">
                 <div class="metric-item">
-                    <div class="metric-number"><span class="counter-val" data-target="{{ $settings['stats_heritage_years'] ?? 30 }}">0</span><span>+</span></div>
-                    <div class="metric-label">Years of Academic Heritage</div>
+                    <div class="metric-number"><span class="counter-val" data-target="{{ $heritageNum }}">{{ $heritageNum }}</span><span>{{ $heritageSuffix }}</span></div>
+                    <div class="metric-label">{{ $heritageLabel }}</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-number"><span class="counter-val" data-target="{{ $settings['stats_enrolled_scholars'] ?? 1400 }}">0</span><span>+</span></div>
-                    <div class="metric-label">Active Enrolled Scholars</div>
+                    <div class="metric-number"><span class="counter-val" data-target="{{ $studentsNum }}">{{ $studentsNum }}</span><span>{{ $studentsSuffix }}</span></div>
+                    <div class="metric-label">{{ $studentsLabel }}</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-number"><span class="counter-val" data-target="{{ $settings['stats_pass_rate'] ?? 100 }}">0</span><span>%</span></div>
-                    <div class="metric-label">Board Examination Success</div>
+                    <div class="metric-number"><span class="counter-val" data-target="{{ $passNum }}">{{ $passNum }}</span><span>{{ $passSuffix }}</span></div>
+                    <div class="metric-label">{{ $passLabel }}</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-number"><span class="counter-val" data-target="{{ $settings['stats_faculty_count'] ?? 65 }}">0</span><span>+</span></div>
-                    <div class="metric-label">Dedicated Qualified Faculty</div>
+                    <div class="metric-number"><span class="counter-val" data-target="{{ $teachersNum }}">{{ $teachersNum }}</span><span>{{ $teachersSuffix }}</span></div>
+                    <div class="metric-label">{{ $teachersLabel }}</div>
                 </div>
             </div>
         </div>

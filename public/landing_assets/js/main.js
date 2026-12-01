@@ -70,7 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Display Metric Counters Immediately (fast operational display)
     document.querySelectorAll('.counter-val').forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-target'), 10);
+        const raw = counter.getAttribute('data-target') || '';
+        const target = raw.includes('.') ? parseFloat(raw) : parseInt(raw, 10);
         if (!isNaN(target)) {
             counter.textContent = target.toLocaleString();
         }
