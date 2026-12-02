@@ -258,4 +258,77 @@ class TwoSidedBillingWorkflowTest extends TestCase
             $this->actingAs($outsider)->get(route('billing.receipt.pdf', $receiptHash))->assertStatus(403);
         }
     }
+
+    public function test_fee_structure_creation_removes_payment_channel_and_supports_bus_hostel_and_specific_students()
+    {
+        $accountant = $this->makeUser('accountant');
+        [$busStudent, , $busSr, $myClass] = $this->makeStudentWithParent();
+        [$hostelStudent, , $hostelSr] = $this->makeStudentWithParent();
+        [$regularStudent, , $regularSr] = $this->makeStudentWithParent();
+
+        // Ensure all 3 are in the same class
+        $hostelSr->update(['my_class_id' => $myClass->id]);
+        $regularSr->update(['my_class_id' => $myClass->id]);
+
+        // Create transport route and assign busStudent
+        $route = \App\Models\TransportRoute::create([
+            'name' => 'Route A ' . uniqid(),
+            'monthly_fee' => 1500,
+            'is_active' => true,
+        ]);
+        \App\Models\StudentTransport::create([
+            'student_record_id' => $busSr->id,
+            'transport_route_id' => $route->id,
+            'academic_year' => Qs::getCurrentSession(),
+            'is_active' => true,
+        ]);
+
+        // Assign dorm/hostel to hostelStudent
+        $dorm = \App\Models\Dorm::first() ?: \App\Models\Dorm::create(['name' => 'Boys Hostel']);
+        $hostelSr->update(['dorm_id' => $dorm->id]);
+
+        // 1. Create page does not expose Payment Channel field
+        $this->actingAs($accountant)
+            ->get(route('payments.create'))
+            ->assertStatus(200)
+            ->assertDontSee('name="method"', false)
+            ->assertSee('Bus / Transport Students Only')
+            ->assertSee('Hostel / Dorm Students Only')
+            ->assertSee('Specific Students Only');
+
+        // 2. Bus-only fee structure (no method provided)
+        $this->actingAs($accountant)->postJson(route('payments.store'), [
+            'title' => 'Bus Fee ' . uniqid(),
+            'amount' => 1500,
+            'my_class_id' => $myClass->id,
+            'target_scope' => 'bus',
+        ])->assertStatus(200);
+
+        $this->assertEquals(1, PaymentRecord::where('student_id', $busStudent->id)->count());
+        $this->assertEquals(0, PaymentRecord::where('student_id', $hostelStudent->id)->count());
+        $this->assertEquals(0, PaymentRecord::where('student_id', $regularStudent->id)->count());
+
+        // 3. Hostel-only fee structure
+        $this->actingAs($accountant)->postJson(route('payments.store'), [
+            'title' => 'Hostel Fee ' . uniqid(),
+            'amount' => 4000,
+            'my_class_id' => $myClass->id,
+            'target_scope' => 'hostel',
+        ])->assertStatus(200);
+
+        $this->assertEquals(1, PaymentRecord::where('student_id', $hostelStudent->id)->count());
+        $this->assertEquals(0, PaymentRecord::where('student_id', $regularStudent->id)->count());
+
+        // 4. Specific students only
+        $this->actingAs($accountant)->postJson(route('payments.store'), [
+            'title' => 'Special Lab Fee ' . uniqid(),
+            'amount' => 900,
+            'my_class_id' => $myClass->id,
+            'target_scope' => 'specific',
+            'target_student_ids' => [$regularStudent->id],
+        ])->assertStatus(200);
+
+        $this->assertEquals(1, PaymentRecord::where('student_id', $regularStudent->id)->count());
+        $this->assertEquals(1, PaymentRecord::where('student_id', $busStudent->id)->count());
+    }
 }

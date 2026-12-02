@@ -75,6 +75,17 @@ class PaymentController extends Controller
     public function create()
     {
         $d['my_classes'] = $this->my_class->all();
+        $d['students'] = \App\Models\StudentRecord::with(['user', 'my_class', 'section'])
+            ->where('grad', 0)
+            ->get()
+            ->sortBy(fn ($sr) => strtolower((string) optional($sr->user)->name));
+        $d['bus_students_count'] = \App\Models\StudentTransport::where('is_active', true)->distinct('student_record_id')->count('student_record_id');
+        $d['hostel_students_count'] = \App\Models\StudentRecord::where('grad', 0)
+            ->where(function ($q) {
+                $q->whereNotNull('dorm_id')
+                  ->orWhereIn('id', \App\Models\HostelAllocation::where('status', 'active')->select('student_record_id'));
+            })->count();
+
         return view('pages.support_team.payments.create', $d);
     }
 
@@ -84,23 +95,68 @@ class PaymentController extends Controller
         if (!$year) {
             return response()->json(['msg' => __('No active academic session found. Please configure an academic year first.')], 422);
         }
-        $data = $req->all();
+
+        $targetScope = $req->input('target_scope') ?: \App\Models\Payment::TARGET_ALL;
+        $targetStudentIds = array_values(array_unique(array_map('intval', (array) $req->input('target_student_ids', []))));
+
+        $data = $req->except(['target_student_ids']);
         $data['year'] = $year;
         $data['ref_no'] = Pay::genRefCode();
+        $data['method'] = $req->input('method') ?: 'Cash';
+        $data['target_scope'] = $targetScope;
 
         if (!empty($data['due_date_bs'])) {
             $data['due_date'] = app(\App\Services\NepaliDateService::class)->toAdDateString($data['due_date_bs']);
         }
 
-        $payment = $this->pay->create($data);
+        $assignedCount = 0;
+        $payment = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $targetScope, $targetStudentIds, &$assignedCount) {
+            $payment = $this->pay->create($data);
+
+            if ($targetScope === \App\Models\Payment::TARGET_SPECIFIC && !empty($targetStudentIds)) {
+                $payment->targetStudents()->sync($targetStudentIds);
+            }
+
+            if ($targetScope !== \App\Models\Payment::TARGET_ALL) {
+                $billing = app(\App\Services\BillingService::class);
+                $query = \App\Models\StudentRecord::query()->where('grad', 0);
+
+                if (!empty($payment->my_class_id)) {
+                    $query->where('my_class_id', $payment->my_class_id);
+                }
+
+                if ($targetScope === \App\Models\Payment::TARGET_BUS) {
+                    $query->whereIn('id', \App\Models\StudentTransport::where('is_active', true)->select('student_record_id'));
+                } elseif ($targetScope === \App\Models\Payment::TARGET_HOSTEL) {
+                    $query->where(function ($q) {
+                        $q->whereNotNull('dorm_id')
+                          ->orWhereIn('id', \App\Models\HostelAllocation::where('status', 'active')->select('student_record_id'));
+                    });
+                } elseif ($targetScope === \App\Models\Payment::TARGET_SPECIFIC) {
+                    $query->whereIn('user_id', $targetStudentIds);
+                }
+
+                $matchingStudents = $query->get();
+                foreach ($matchingStudents as $sr) {
+                    try {
+                        $billing->assignFeeItem((int) $sr->user_id, (int) $payment->id, [], (int) \Illuminate\Support\Facades\Auth::id());
+                        $assignedCount++;
+                    } catch (\InvalidArgumentException $e) {
+                        // Already assigned; skip
+                    }
+                }
+            }
+
+            return $payment;
+        });
 
         app(\App\Services\AuditLogService::class)->log(
             'payment.create',
             'finance',
-            "Created fee/payment item '{$data['title']}' for Rs. {$data['amount']}",
+            "Created fee/payment item '{$data['title']}' for Rs. {$data['amount']} (scope: {$targetScope}, auto-assigned: {$assignedCount})",
             $payment,
             [],
-            ['title' => $data['title'], 'amount' => $data['amount'], 'my_class_id' => $data['my_class_id'] ?? null],
+            ['title' => $data['title'], 'amount' => $data['amount'], 'my_class_id' => $data['my_class_id'] ?? null, 'target_scope' => $targetScope],
             'success'
         );
 

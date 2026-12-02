@@ -167,7 +167,7 @@
                                         <th>{{ __('Amount') }}</th>
                                         <th>{{ __('Ref Code') }}</th>
                                         <th>{{ __('Target Class') }}</th>
-                                        <th>{{ __('Method') }}</th>
+                                        <th>{{ __('Target Audience') }}</th>
                                         <th>{{ __('Description') }}</th>
                                         <th class="text-center" style="width: 120px;">{{ __('Action') }}</th>
                                     </tr>
@@ -192,7 +192,18 @@
                                                     <span class="badge badge-secondary"><i class="icon-globe mr-1"></i>{{ __('All Classes') }}</span>
                                                 @endif
                                             </td>
-                                            <td><span class="text-muted">{{ ucwords($p->method) }}</span></td>
+                                            <td>
+                                                @php $scope = $p->target_scope ?? 'all'; @endphp
+                                                @if($scope === 'bus')
+                                                    <span class="badge badge-warning">{{ __('Bus Students') }}</span>
+                                                @elseif($scope === 'hostel')
+                                                    <span class="badge badge-primary">{{ __('Hostel Students') }}</span>
+                                                @elseif($scope === 'specific')
+                                                    <span class="badge badge-dark">{{ __('Specific Students') }}</span>
+                                                @else
+                                                    <span class="badge badge-light border text-muted">{{ __('All Students') }}</span>
+                                                @endif
+                                            </td>
                                             <td><span class="text-muted small">{{ $p->description ?: '-' }}</span></td>
                                             <td class="text-center">
                                                 <div class="list-icons">
@@ -245,7 +256,7 @@
                                             <th>{{ __('Title') }}</th>
                                             <th>{{ __('Amount') }}</th>
                                             <th>{{ __('Ref Code') }}</th>
-                                            <th>{{ __('Method') }}</th>
+                                            <th>{{ __('Target Audience') }}</th>
                                             <th>{{ __('Description') }}</th>
                                             <th class="text-center" style="width: 120px;">{{ __('Action') }}</th>
                                         </tr>
@@ -261,7 +272,18 @@
                                                     </span>
                                                 </td>
                                                 <td><span class="badge badge-light font-weight-bold">{{ $p->ref_no }}</span></td>
-                                                <td><span class="text-muted">{{ ucwords($p->method) }}</span></td>
+                                                <td>
+                                                    @php $scope = $p->target_scope ?? 'all'; @endphp
+                                                    @if($scope === 'bus')
+                                                        <span class="badge badge-warning">{{ __('Bus Students') }}</span>
+                                                    @elseif($scope === 'hostel')
+                                                        <span class="badge badge-primary">{{ __('Hostel Students') }}</span>
+                                                    @elseif($scope === 'specific')
+                                                        <span class="badge badge-dark">{{ __('Specific Students') }}</span>
+                                                    @else
+                                                        <span class="badge badge-light border text-muted">{{ __('All Students') }}</span>
+                                                    @endif
+                                                </td>
                                                 <td><span class="text-muted small">{{ $p->description ?: '-' }}</span></td>
                                                 <td class="text-center">
                                                     <div class="list-icons">

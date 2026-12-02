@@ -28,9 +28,17 @@
                         </div>
 
                         <div class="form-group row">
-                            <label for="method" class="col-lg-3 col-form-label font-weight-semibold">Payment Method</label>
+                            <label class="col-lg-3 col-form-label font-weight-semibold">{{ __('Target Audience') }}</label>
                             <div class="col-lg-9">
-                                <input title="method" value="{{ ucwords($payment->method) }}" disabled class="form-control" type="text">
+                                @php
+                                    $scopeLabels = [
+                                        'all' => __('All Students'),
+                                        'bus' => __('Bus / Transport Students'),
+                                        'hostel' => __('Hostel / Dorm Students'),
+                                        'specific' => __('Specific Students'),
+                                    ];
+                                @endphp
+                                <input value="{{ $scopeLabels[$payment->target_scope ?? 'all'] ?? __('All Students') }}" disabled class="form-control" type="text">
                             </div>
                         </div>
 

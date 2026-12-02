@@ -2,7 +2,7 @@
 @section('page_title', __('Create Payment Structure'))
 @section('content')
 
-    {{-- Executive Header with Dual Date & Academic Session --}}
+    {{-- Executive Header --}}
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 pb-3 border-bottom">
         <div>
             <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Create Payment & Fee Structure') }}</h2>
@@ -25,18 +25,18 @@
                     <h5 class="font-weight-bold mb-0 text-dark">
                         <i class="icon-plus-circle2 mr-2 text-primary" aria-hidden="true"></i>{{ __('New Fee Item Definition') }}
                     </h5>
-                    <span class="text-muted font-size-xs">{{ __('Define the fee title, target class, payment method, and amount in NPR.') }}</span>
+                    <span class="text-muted font-size-xs">{{ __('Define the fee title, target class or student group, and amount in NPR. Payment channel is selected when recording a payment.') }}</span>
                 </div>
 
                 <div class="card-body p-4">
                     <form class="ajax-store" method="post" action="{{ route('payments.store') }}">
                         @csrf
                         <div class="form-group row align-items-center">
-                            <label class="col-lg-3 col-form-label font-weight-semibold">
+                            <label for="title" class="col-lg-3 col-form-label font-weight-semibold">
                                 {{ __('Fee Title') }} <span class="text-danger">*</span>
                             </label>
                             <div class="col-lg-9">
-                                <input name="title" value="{{ old('title') }}" required type="text" class="form-control" placeholder="{{ __('e.g. Monthly Tuition Fee, Examination Fee, Annual Development') }}">
+                                <input id="title" name="title" value="{{ old('title') }}" required type="text" class="form-control" placeholder="{{ __('e.g. Monthly Tuition Fee, Bus Fee, Hostel Fee') }}">
                             </div>
                         </div>
 
@@ -58,15 +58,47 @@
                         </div>
 
                         <div class="form-group row align-items-center">
-                            <label for="method" class="col-lg-3 col-form-label font-weight-semibold">
-                                {{ __('Payment Channel') }}
+                            <label for="target_scope" class="col-lg-3 col-form-label font-weight-semibold">
+                                {{ __('Assign To') }} <span class="text-danger">*</span>
                             </label>
                             <div class="col-lg-9">
-                                <select class="form-control select" name="method" id="method">
-                                    <option value="Cash" {{ old('method') == 'Cash' ? 'selected' : '' }}>{{ __('Cash at Counter') }}</option>
-                                    <option value="Bank Transfer" {{ old('method') == 'Bank Transfer' ? 'selected' : '' }}>{{ __('Bank Transfer / Direct Deposit') }}</option>
-                                    <option value="Digital Wallet" {{ old('method') == 'Digital Wallet' ? 'selected' : '' }}>{{ __('Digital Wallet (eSewa / Khalti / ConnectIPS)') }}</option>
+                                <select class="form-control select" name="target_scope" id="target_scope">
+                                    <option value="all" {{ old('target_scope', 'all') === 'all' ? 'selected' : '' }}>
+                                        {{ __('All Students (in Target Class / School)') }}
+                                    </option>
+                                    <option value="bus" {{ old('target_scope') === 'bus' ? 'selected' : '' }}>
+                                        {{ __('Bus / Transport Students Only') }} ({{ $bus_students_count ?? 0 }})
+                                    </option>
+                                    <option value="hostel" {{ old('target_scope') === 'hostel' ? 'selected' : '' }}>
+                                        {{ __('Hostel / Dorm Students Only') }} ({{ $hostel_students_count ?? 0 }})
+                                    </option>
+                                    <option value="specific" {{ old('target_scope') === 'specific' ? 'selected' : '' }}>
+                                        {{ __('Specific Students Only') }}
+                                    </option>
                                 </select>
+                                <small class="form-text text-muted">
+                                    {{ __('Target feature cohorts (Bus or Hostel students) or pick specific students individually.') }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="form-group row {{ old('target_scope') === 'specific' ? '' : 'd-none' }}" id="specific-students-row">
+                            <label for="target_student_ids" class="col-lg-3 col-form-label font-weight-semibold">
+                                {{ __('Select Students') }} <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-lg-9">
+                                <select class="form-control select-search" name="target_student_ids[]" id="target_student_ids" multiple="multiple" data-placeholder="{{ __('Choose specific students...') }}">
+                                    @foreach($students ?? [] as $sr)
+                                        <option value="{{ $sr->user_id }}"
+                                                data-class-id="{{ $sr->my_class_id }}"
+                                                {{ in_array($sr->user_id, (array) old('target_student_ids', [])) ? 'selected' : '' }}>
+                                            {{ optional($sr->user)->name }} ({{ $sr->adm_no }} &bull; {{ optional($sr->my_class)->name }} {{ optional($sr->section)->name }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="form-text text-muted">
+                                    {{ __('Only the selected students will be billed for this fee structure.') }}
+                                </small>
                             </div>
                         </div>
 
@@ -112,9 +144,9 @@
                         <i class="icon-info22 mr-2 text-info" aria-hidden="true"></i>{{ __('Fee Structure Principles') }}
                     </h6>
                     <ul class="text-muted font-size-sm pl-3 mb-3" style="line-height: 1.8;">
-                        <li><strong>{{ __('Universal vs Grade-Specific') }}:</strong> {{ __('Fees created without selecting a class automatically apply across all student cohorts.') }}</li>
+                        <li><strong>{{ __('Universal vs Targeted') }}:</strong> {{ __('Assign fees to all students, Bus/Hostel cohorts, or specific individuals.') }}</li>
+                        <li><strong>{{ __('Payment Channel at Collection') }}:</strong> {{ __('Cash, Bank, or Wallet channel is chosen when recording a payment.') }}</li>
                         <li><strong>{{ __('Bikram Sambat Integration') }}:</strong> {{ __('Recurring fees can be billed monthly using the 12-Month Nepali calendar generator.') }}</li>
-                        <li><strong>{{ __('Audit Trail') }}:</strong> {{ __('Every generated invoice is tracked with unique reference numbers and receipts.') }}</li>
                     </ul>
 
                     <div class="p-3 bg-white rounded border">
@@ -136,4 +168,20 @@
         </div>
     </div>
 
+@endsection
+
+@section('scripts')
+<script>
+(function () {
+    function toggleSpecificStudents() {
+        var scope = $('#target_scope').val();
+        var isSpecific = scope === 'specific';
+        $('#specific-students-row').toggleClass('d-none', !isSpecific);
+        $('#target_student_ids').prop('required', isSpecific);
+    }
+
+    $('#target_scope').on('change', toggleSpecificStudents);
+    toggleSpecificStudents();
+})();
+</script>
 @endsection

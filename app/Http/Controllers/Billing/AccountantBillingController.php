@@ -86,6 +86,9 @@ class AccountantBillingController extends Controller
         if ($payments->isNotEmpty() && $students->isNotEmpty()) {
             foreach ($payments as $p) {
                 foreach ($students as $st) {
+                    if (!$p->appliesToStudentRecord($st)) {
+                        continue;
+                    }
                     try {
                         $this->billing->assignFeeItem((int) $st->user_id, (int) $p->id, [], (int) Auth::id());
                     } catch (InvalidArgumentException $e) {
