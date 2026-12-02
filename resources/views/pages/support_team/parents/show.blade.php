@@ -170,7 +170,7 @@
                         <div class="row align-items-end">
                             <div class="col-md-6 mb-2 mb-md-0">
                                 <label class="font-size-xs font-weight-bold text-uppercase text-muted">{{ __('Select Student') }}: <span class="text-danger">*</span></label>
-                                <select name="student_id" class="form-control select" required>
+                                <select name="student_id" class="form-control" data-smart-search="student" data-placeholder="{{ __('Search student by name or ADM no...') }}" required>
                                     <option value="">{{ __('Choose Student...') }}</option>
                                     @foreach($all_students as $st)
                                         <option value="{{ $st->id }}">{{ $st->user->name }} ({{ $st->my_class->name ?? '' }} - {{ $st->adm_no }})</option>

@@ -43,6 +43,8 @@
 
 <script src="{{ asset('assets/js/liquid_glass.js') }}?v={{ @filemtime(public_path('assets/js/liquid_glass.js')) }}"></script>
 <script src="{{ asset('assets/js/custom.js') }}?v={{ @filemtime(public_path('assets/js/custom.js')) }}"></script>
+<script src="{{ asset('assets/js/smart-search.js') }}?v={{ @filemtime(public_path('assets/js/smart-search.js')) }}"></script>
+<script>window.SMS_SEARCH_PEOPLE_URL = "{{ route('ajax.search_people') }}";</script>
 <script src="{{ asset('assets/js/nepali_datepicker.js') }}"></script>
 <script src="{{ asset('assets/js/nepali_bs_calendar.js') }}"></script>
 

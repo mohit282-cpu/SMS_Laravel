@@ -68,7 +68,7 @@
                             @csrf
                             <div class="row align-items-end">
                                 <div class="col-md-3 form-group mb-md-0"><label>{{ __('Route') }} *</label><select name="transport_route_id" class="form-control" required>@foreach($routes as $rt)<option value="{{ $rt->id }}">{{ $rt->name }}</option>@endforeach</select></div>
-                                <div class="col-md-3 form-group mb-md-0"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" required>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->user->name ?? '' }}</option>@endforeach</select></div>
+                                <div class="col-md-3 form-group mb-md-0"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}" required><option value="">{{ __('Search student...') }}</option></select></div>
                                 <div class="col-md-2 form-group mb-md-0"><label>{{ __('Trip') }}</label><select name="trip_type" class="form-control"><option value="pickup">Pickup</option><option value="drop">Drop</option></select></div>
                                 <div class="col-md-2 form-group mb-md-0"><label>{{ __('Status') }}</label><select name="status" class="form-control"><option value="boarded">Boarded</option><option value="missed">Missed</option><option value="absent">Absent</option></select></div>
                                 <div class="col-md-2"><button type="submit" class="btn btn-primary btn-block">{{ __('Mark') }}</button></div>
@@ -114,7 +114,7 @@
                             @csrf
                             <h6 class="font-weight-bold mb-3">{{ __('Assign Student to Bus Route') }}</h6>
                             <div class="row">
-                                <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" required>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->adm_no }} - {{ $st->user->name ?? '' }}</option>@endforeach</select></div>
+                                <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}" required><option value="">{{ __('Search student...') }}</option></select></div>
                                 <div class="col-md-4 form-group"><label>{{ __('Route') }} *</label><select name="transport_route_id" class="form-control" required>@foreach($routes as $rt)<option value="{{ $rt->id }}">{{ $rt->name }}</option>@endforeach</select></div>
                                 <div class="col-md-4 form-group"><label>{{ __('Pickup Point / Stop') }}</label><input type="text" name="pickup_point" class="form-control"></div>
                             </div>

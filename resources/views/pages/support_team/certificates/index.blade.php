@@ -101,7 +101,7 @@
                         <form method="POST" action="{{ route('certificates.store') }}">
                             @csrf
                             <div class="row">
-                                <div class="col-md-5 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" required>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->adm_no }} - {{ $st->user->name ?? '' }}</option>@endforeach</select></div>
+                                <div class="col-md-5 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}" required><option value="">{{ __('Search student...') }}</option></select></div>
                                 <div class="col-md-4 form-group">
                                     <label>{{ __('Certificate Type') }} *</label>
                                     <select name="certificate_type" class="form-control" required>
@@ -123,7 +123,7 @@
                         <form method="POST" action="{{ route('certificates.documents.store') }}" enctype="multipart/form-data">
                             @csrf
                             <div class="row">
-                                <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" required>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->adm_no }} - {{ $st->user->name ?? '' }}</option>@endforeach</select></div>
+                                <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}" required><option value="">{{ __('Search student...') }}</option></select></div>
                                 <div class="col-md-4 form-group"><label>{{ __('Document Type') }} *</label><input type="text" name="document_type" class="form-control" required placeholder="Birth Certificate / Transfer Record"></div>
                                 <div class="col-md-4 form-group"><label>{{ __('Document Title') }} *</label><input type="text" name="title" class="form-control" required></div>
                                 <div class="col-md-6 form-group"><label>{{ __('File') }} *</label><input type="file" name="document_file" class="form-control-file" required></div>

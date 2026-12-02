@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Qs;
+use App\Models\StudentRecord;
 use App\Repositories\LocationRepo;
 use App\Repositories\MyClassRepo;
+use App\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AjaxController extends Controller
@@ -53,6 +56,147 @@ class AjaxController extends Controller
         })->all();
 
         return $d;
+    }
+
+    /**
+     * Progressive server-side search for students, staff, teachers, parents, and library members.
+     * Returns Select2-compatible paginated JSON results.
+     */
+    public function searchPeople(Request $req)
+    {
+        $type = (string) $req->input('type', 'student');
+        $allowedTypes = ['student', 'student_record', 'staff', 'teacher', 'parent', 'member', 'recipient'];
+        if (!in_array($type, $allowedTypes, true)) {
+            return response()->json(['results' => [], 'pagination' => ['more' => false]], 422);
+        }
+
+        // Only staff/team roles may query student/staff directories
+        if ($type !== 'recipient' && (Qs::userIsStudent() || Qs::userIsParent())) {
+            abort(403);
+        }
+
+        $q = trim((string) $req->input('q', ''));
+        $classId = $req->input('class_id');
+        $page = max(1, (int) $req->input('page', 1));
+        $perPage = 20;
+        $offset = ($page - 1) * $perPage;
+
+        if ($type === 'student' || $type === 'student_record') {
+            $query = StudentRecord::query()
+                ->join('users', 'users.id', '=', 'student_records.user_id')
+                ->leftJoin('my_classes', 'my_classes.id', '=', 'student_records.my_class_id')
+                ->leftJoin('sections', 'sections.id', '=', 'student_records.section_id')
+                ->where('student_records.grad', 0)
+                ->where('users.user_type', 'student');
+
+            if (!empty($classId)) {
+                $query->where('student_records.my_class_id', (int) $classId);
+            }
+
+            if ($q !== '') {
+                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+                $query->where(function ($sub) use ($like) {
+                    $sub->where('users.name', 'like', $like)
+                        ->orWhere('users.email', 'like', $like)
+                        ->orWhere('users.username', 'like', $like)
+                        ->orWhere('student_records.adm_no', 'like', $like);
+                });
+            }
+
+            $rows = $query->select([
+                'student_records.id as sr_id',
+                'users.id as user_id',
+                'users.name',
+                'student_records.adm_no',
+                'my_classes.name as class_name',
+                'sections.name as section_name',
+            ])
+                ->orderBy('users.name')
+                ->offset($offset)
+                ->limit($perPage + 1)
+                ->get();
+
+            $hasMore = $rows->count() > $perPage;
+            $results = $rows->take($perPage)->map(function ($row) use ($type) {
+                $meta = trim(implode(' • ', array_filter([
+                    $row->adm_no ?: null,
+                    trim(($row->class_name ?? '') . ' ' . ($row->section_name ?? '')) ?: null,
+                ])));
+
+                return [
+                    'id' => $type === 'student_record' ? (int) $row->sr_id : (int) $row->user_id,
+                    'text' => $meta !== '' ? "{$row->name} ({$meta})" : $row->name,
+                ];
+            })->values();
+
+            return response()->json([
+                'results' => $results,
+                'pagination' => ['more' => $hasMore],
+            ]);
+        }
+
+        $query = User::query();
+
+        if ($type === 'staff') {
+            $query->whereIn('users.user_type', ['super_admin', 'admin', 'teacher', 'accountant', 'librarian']);
+        } elseif ($type === 'teacher') {
+            $query->where('users.user_type', 'teacher');
+        } elseif ($type === 'parent') {
+            $query->where('users.user_type', 'parent');
+        } elseif ($type === 'member') {
+            $query->whereIn('users.user_type', ['student', 'super_admin', 'admin', 'teacher', 'accountant', 'librarian']);
+        } elseif ($type === 'recipient') {
+            $query->where('users.id', '!=', Auth::id());
+        }
+
+        $query->leftJoin('student_records', function ($join) {
+            $join->on('student_records.user_id', '=', 'users.id')->where('student_records.grad', 0);
+        })->leftJoin('my_classes', 'my_classes.id', '=', 'student_records.my_class_id');
+
+        if ($q !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+            $query->where(function ($sub) use ($like) {
+                $sub->where('users.name', 'like', $like)
+                    ->orWhere('users.email', 'like', $like)
+                    ->orWhere('users.username', 'like', $like)
+                    ->orWhere('users.phone', 'like', $like)
+                    ->orWhere('student_records.adm_no', 'like', $like);
+            });
+        }
+
+        $rows = $query->select([
+            'users.id',
+            'users.name',
+            'users.user_type',
+            'users.email',
+            'student_records.adm_no',
+            'my_classes.name as class_name',
+        ])
+            ->orderBy('users.name')
+            ->offset($offset)
+            ->limit($perPage + 1)
+            ->get();
+
+        $hasMore = $rows->count() > $perPage;
+        $results = $rows->take($perPage)->map(function ($row) {
+            $roleLabel = ucwords(str_replace('_', ' ', (string) $row->user_type));
+            if ($row->user_type === 'student' && ($row->adm_no || $row->class_name)) {
+                $detail = trim(implode(' • ', array_filter([$row->adm_no, $row->class_name])));
+                $label = "{$row->name} (Student • {$detail})";
+            } else {
+                $label = "{$row->name} ({$roleLabel})";
+            }
+
+            return [
+                'id' => (int) $row->id,
+                'text' => $label,
+            ];
+        })->values();
+
+        return response()->json([
+            'results' => $results,
+            'pagination' => ['more' => $hasMore],
+        ]);
     }
 
 }

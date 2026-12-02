@@ -144,8 +144,8 @@
                                     <form method="post" action="{{ route('payments.reset_record', $item['hash']) }}" class="d-inline" onsubmit="return confirm('{{ __('Reverse all payments on this entry?') }}')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('Reset / Reverse') }}">
-                                            <i class="icon-undo2" aria-hidden="true"></i>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger font-weight-semibold" title="{{ __('Reverse / Reset Payment') }}">
+                                            <i class="icon-undo mr-1" aria-hidden="true"></i>{{ __('Reverse') }}
                                         </button>
                                     </form>
                                 @endif

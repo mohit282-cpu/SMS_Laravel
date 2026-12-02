@@ -62,7 +62,7 @@
                         <div class="row">
                             <div class="col-md-4 form-group"><label>{{ __('Type') }}</label><select name="entry_type" class="form-control"><option value="feedback">Feedback</option><option value="suggestion">Suggestion</option><option value="appreciation">Appreciation</option><option value="complaint">Complaint</option><option value="discipline_case">Disciplinary Case</option></select></div>
                             <div class="col-md-4 form-group"><label>{{ __('Priority') }}</label><select name="priority" class="form-control"><option value="medium">Medium</option><option value="low">Low</option><option value="high">High</option></select></div>
-                            <div class="col-md-4 form-group"><label>{{ __('Related Student (Optional)') }}</label><select name="student_record_id" class="form-control"><option value="">{{ __('Optional') }}</option>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->user->name ?? '' }}</option>@endforeach</select></div>
+                            <div class="col-md-4 form-group"><label>{{ __('Related Student (Optional)') }}</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student (optional)...') }}"><option value="">{{ __('Optional') }}</option></select></div>
                             <div class="col-md-12 form-group"><label>{{ __('Subject') }} *</label><input type="text" name="subject" class="form-control" required></div>
                             <div class="col-md-12 form-group"><label>{{ __('Details') }} *</label><textarea name="description" rows="4" class="form-control" required></textarea></div>
                         </div>

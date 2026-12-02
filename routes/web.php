@@ -385,6 +385,7 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::get('get_lga/{state_id}', 'AjaxController@get_lga')->name('get_lga');
         Route::get('get_class_sections/{class_id}', 'AjaxController@get_class_sections')->name('get_class_sections');
         Route::get('get_class_subjects/{class_id}', 'AjaxController@get_class_subjects')->name('get_class_subjects');
+        Route::get('search-people', 'AjaxController@searchPeople')->name('ajax.search_people');
     });
 
 });

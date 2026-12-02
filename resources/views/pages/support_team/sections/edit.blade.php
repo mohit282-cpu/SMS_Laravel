@@ -58,7 +58,7 @@
 
                         <div class="form-group mb-4">
                             <label for="teacher_id" class="font-weight-semibold">{{ __('Class Teacher (Teacher-in-Charge)') }}:</label>
-                            <select data-placeholder="{{ __('Select Teacher') }}" class="form-control select-search" name="teacher_id" id="teacher_id">
+                            <select data-placeholder="{{ __('Search Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id">
                                 <option value="">{{ __('None (Unassigned)') }}</option>
                                 @foreach($teachers as $t)
                                     <option {{ $s->teacher_id == $t->id ? 'selected' : '' }} value="{{ Qs::hash($t->id) }}">{{ $t->name }}</option>

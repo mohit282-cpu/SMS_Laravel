@@ -87,7 +87,7 @@
                     <form method="POST" action="{{ route('accounting.concessions.store') }}" class="mb-4 p-3 bg-light rounded border">
                         @csrf
                         <div class="row">
-                            <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" required>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->adm_no }} - {{ $st->user->name ?? '' }}</option>@endforeach</select></div>
+                            <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}" required><option value="">{{ __('Search student...') }}</option></select></div>
                             <div class="col-md-3 form-group"><label>{{ __('Scholarship / Title') }} *</label><input type="text" name="title" class="form-control" required placeholder="Merit / Sibling Discount"></div>
                             <div class="col-md-2 form-group"><label>{{ __('Type') }}</label><select name="concession_type" class="form-control"><option value="fixed">Fixed NPR</option><option value="percentage">Percentage %</option></select></div>
                             <div class="col-md-3 form-group"><label>{{ __('Amount / %') }} *</label><input type="number" step="0.01" name="amount_or_percent" class="form-control" required></div>

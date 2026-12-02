@@ -99,7 +99,7 @@
                             </div>
                             <div class="col-md-4 form-group">
                                 <label for="lv_student">{{ __('Student (for Student Leave)') }}</label>
-                                <select id="lv_student" name="student_record_id" class="form-control">
+                                <select id="lv_student" name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}">
                                     <option value="">{{ __('Select Student (if applicable)') }}</option>
                                     @foreach($students as $st)
                                         <option value="{{ $st->id }}">{{ $st->user->name ?? '' }} ({{ $st->my_class->name ?? '' }})</option>

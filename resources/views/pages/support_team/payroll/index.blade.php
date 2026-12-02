@@ -61,7 +61,7 @@
                         <form method="POST" action="{{ route('payroll.store') }}">
                             @csrf
                             <div class="row">
-                                <div class="col-md-4 form-group"><label>{{ __('Staff Member') }} *</label><select name="user_id" class="form-control" required>@foreach($staffList as $st)<option value="{{ $st->id }}">{{ $st->name }} ({{ ucfirst($st->user_type) }})</option>@endforeach</select></div>
+                                <div class="col-md-4 form-group"><label>{{ __('Staff Member') }} *</label><select name="user_id" class="form-control" data-smart-search="staff" data-placeholder="{{ __('Search staff by name or role...') }}" required><option value="">{{ __('Search staff...') }}</option></select></div>
                                 <div class="col-md-4 form-group"><label>{{ __('Salary Month (BS YYYY-MM)') }} *</label><input type="text" name="salary_month_bs" class="form-control" value="{{ $currentMonthBs }}" required></div>
                                 <div class="col-md-4 form-group"><label>{{ __('Payment Method') }}</label><select name="payment_method" class="form-control"><option value="bank_transfer">Bank Transfer</option><option value="cash">Cash</option><option value="cheque">Cheque</option></select></div>
                                 <div class="col-md-3 form-group"><label>{{ __('Basic Salary') }} *</label><input type="number" step="0.01" name="basic_salary" class="form-control" required></div>

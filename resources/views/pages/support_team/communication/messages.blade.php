@@ -18,7 +18,7 @@
                         @csrf
                         <div class="form-group">
                             <label for="msg_recipient">{{ __('Recipient') }} *</label>
-                            <select id="msg_recipient" name="recipient_id" class="form-control" required>
+                            <select id="msg_recipient" name="recipient_id" class="form-control" data-smart-search="recipient" data-placeholder="{{ __('Search recipient by name or role...') }}" required>
                                 @foreach($recipients as $r)
                                     <option value="{{ $r->id }}">{{ $r->name }} ({{ ucwords(str_replace('_', ' ', $r->user_type)) }})</option>
                                 @endforeach

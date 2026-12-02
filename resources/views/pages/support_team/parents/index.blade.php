@@ -437,7 +437,7 @@
 
                                             <div class="col-md-8 form-group">
                                                 <label class="font-weight-semibold">{{ __('Link Enrolled Student') }}:</label>
-                                                <select name="student_id" id="inline_student_id" class="form-control select">
+                                                <select name="student_id" id="inline_student_id" class="form-control" data-smart-search="student" data-placeholder="{{ __('Search student by name or ADM no...') }}">
                                                     <option value="">{{ __('None (Create Parent Account Only)') }}</option>
                                                     @foreach($unlinked_students as $st)
                                                         <option value="{{ $st->id }}">{{ $st->user->name }} ({{ $st->my_class->name ?? '' }} - {{ $st->adm_no }})</option>
@@ -510,7 +510,7 @@
                                 <h6 class="font-weight-bold text-dark mb-2">{{ __('Optionally Link Student Immediately') }}</h6>
                                 <div class="form-group">
                                     <label class="font-size-sm">{{ __('Select Student') }}:</label>
-                                    <select name="student_id" id="modal_student_id" class="form-control select">
+                                    <select name="student_id" id="modal_student_id" class="form-control" data-smart-search="student" data-placeholder="{{ __('Search student by name or ADM no...') }}">
                                         <option value="">{{ __('None (Link Later)') }}</option>
                                         @foreach($unlinked_students as $st)
                                             <option value="{{ $st->id }}">{{ $st->user->name }} ({{ $st->my_class->name ?? '' }} - {{ $st->adm_no }})</option>

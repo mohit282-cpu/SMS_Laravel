@@ -80,7 +80,7 @@
                                         @if(Qs::userIsTeamSA())
                                             <form method="POST" action="{{ route('wellness.groups.add_member', $grp->id) }}" class="form-inline mb-2" style="gap: 0.35rem;">
                                                 @csrf
-                                                <select name="student_record_id" class="form-control form-control-sm" required>
+                                                <select name="student_record_id" class="form-control form-control-sm" data-smart-search="student_record" data-placeholder="{{ __('Search student...') }}" required>
                                                     @foreach($students as $st)<option value="{{ $st->id }}">{{ $st->user->name ?? '' }}</option>@endforeach
                                                 </select>
                                                 <input type="text" name="role_in_group" class="form-control form-control-sm" placeholder="{{ __('Role') }}" style="width: 90px;">
@@ -106,7 +106,7 @@
                         <form method="POST" action="{{ route('wellness.logs.store') }}">
                             @csrf
                             <div class="row">
-                                <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" required>@foreach($students as $st)<option value="{{ $st->id }}">{{ $st->user->name ?? '' }} ({{ $st->my_class->name ?? '' }})</option>@endforeach</select></div>
+                                <div class="col-md-4 form-group"><label>{{ __('Student') }} *</label><select name="student_record_id" class="form-control" data-smart-search="student_record" data-placeholder="{{ __('Search student by name or ADM no...') }}" required><option value="">{{ __('Search student...') }}</option></select></div>
                                 <div class="col-md-4 form-group">
                                     <label>{{ __('Category') }} *</label>
                                     <select name="category" class="form-control" required>

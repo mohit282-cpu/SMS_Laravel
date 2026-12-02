@@ -314,7 +314,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="my_parent_id" class="font-weight-semibold">{{ __('Link Existing Registered Parent (Optional)') }}</label>
-                                    <select data-placeholder="{{ __('Choose Existing Parent...') }}" name="my_parent_id" id="my_parent_id" class="select-search form-control">
+                                    <select data-placeholder="{{ __('Search Existing Parent...') }}" name="my_parent_id" id="my_parent_id" class="form-control" data-smart-search="parent">
                                         <option value=""></option>
                                         @foreach($parents as $p)
                                             <option {{ (old('my_parent_id') == Qs::hash($p->id)) ? 'selected' : '' }} value="{{ Qs::hash($p->id) }}">

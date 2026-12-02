@@ -372,13 +372,8 @@
 
                                 <div class="col-md-6 mb-3">
                                     <label class="font-weight-semibold text-dark">{{ __('Select Borrower') }} <span class="text-danger">*</span></label>
-                                    <select class="form-control select" name="user_id" required>
+                                    <select class="form-control" name="user_id" data-smart-search="member" data-placeholder="{{ __('Search student or staff by name, admission no, or email...') }}" required>
                                         <option value="">{{ __('Choose Student or Staff...') }}</option>
-                                        @foreach($borrowers as $borrower)
-                                            <option value="{{ $borrower->id }}">
-                                                {{ $borrower->name }} [{{ strtoupper($borrower->user_type) }}] ({{ $borrower->email }})
-                                            </option>
-                                        @endforeach
                                     </select>
                                 </div>
                             </div>

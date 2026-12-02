@@ -87,13 +87,13 @@
                                 {{ __('Select Students') }} <span class="text-danger">*</span>
                             </label>
                             <div class="col-lg-9">
-                                <select class="form-control select-search" name="target_student_ids[]" id="target_student_ids" multiple="multiple" data-placeholder="{{ __('Choose specific students...') }}">
+                                <select class="form-control" name="target_student_ids[]" id="target_student_ids" multiple="multiple" data-smart-search="student" data-class-filter="#my_class_id" data-placeholder="{{ __('Search students by name or admission no...') }}">
                                     @foreach($students ?? [] as $sr)
-                                        <option value="{{ $sr->user_id }}"
-                                                data-class-id="{{ $sr->my_class_id }}"
-                                                {{ in_array($sr->user_id, (array) old('target_student_ids', [])) ? 'selected' : '' }}>
-                                            {{ optional($sr->user)->name }} ({{ $sr->adm_no }} &bull; {{ optional($sr->my_class)->name }} {{ optional($sr->section)->name }})
-                                        </option>
+                                        @if(in_array($sr->user_id, (array) old('target_student_ids', [])))
+                                            <option value="{{ $sr->user_id }}" selected>
+                                                {{ optional($sr->user)->name }} ({{ $sr->adm_no }} &bull; {{ optional($sr->my_class)->name }} {{ optional($sr->section)->name }})
+                                            </option>
+                                        @endif
                                     @endforeach
                                 </select>
                                 <small class="form-text text-muted">

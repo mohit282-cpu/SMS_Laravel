@@ -150,7 +150,7 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="my_parent_id">Parent: </label>
-                                <select data-placeholder="Choose..."  name="my_parent_id" id="my_parent_id" class="select-search form-control">
+                                <select data-placeholder="{{ __('Search Parent...') }}" name="my_parent_id" id="my_parent_id" class="form-control" data-smart-search="parent">
                                     <option  value=""></option>
                                     @foreach($parents as $p)
                                         <option {{ ($sr->my_parent_id && Qs::hash($sr->my_parent_id) == Qs::hash($p->id)) ? 'selected' : '' }} value="{{ Qs::hash($p->id) }}">{{ $p->name }}</option>
