@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '401')
+@section('title', __('Please Sign In First'))
+@section('message', __('You need to be signed in with an authorized school account to view this page.'))
+@section('help', __('Click Sign In below to log in with your email/username and password.'))

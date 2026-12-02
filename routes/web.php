@@ -18,6 +18,15 @@ Route::get('/manifest.json', 'PwaController@manifest')->name('pwa.manifest');
 Route::get('/offline', 'PwaController@offline')->name('pwa.offline');
 Route::get('/sw.js', 'PwaController@serviceWorker')->name('pwa.sw');
 
+/* Custom Error Page URLs */
+Route::get('/errors/{code}', function ($code) {
+    $data = [];
+    if ($code === '503' && request()->filled('reason')) {
+        $data['reason'] = (string) request('reason');
+    }
+    return response()->view("errors.{$code}", $data, (int) $code);
+})->where('code', '400|401|403|404|405|419|422|429|500|502|503|504')->name('errors.show');
+
 /* Public Institutional School Website & Admissions Desk */
 Route::get('/', 'LandingController@index')->name('landing.home');
 Route::get('/about', 'LandingController@about')->name('landing.about');

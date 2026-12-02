@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '500')
-@section('title', __('Server Error'))
-@section('message', __('Something went wrong on our end while processing your request. Please try again shortly.'))
-
+@section('title', __('Something Went Wrong'))
+@section('message', __('Our system ran into an unexpected problem while loading this page. Your data is safe, and our technical team can review the server logs.'))
+@section('help', __('Wait a moment and click Try Again. If the problem keeps happening, please tell your school administrator what you were doing when it occurred.'))

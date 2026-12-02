@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '419')
-@section('title', __('Session Expired'))
-@section('message', __('Your session has expired due to inactivity. Please refresh the page or sign in again to continue.'))
-
+@section('title', __('Page Session Timed Out'))
+@section('message', __('For your security, this page expired because it stayed open for too long without activity.'))
+@section('help', __('Click Try Again to refresh the page, then submit your form or sign in again.'))

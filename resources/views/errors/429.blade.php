@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '429')
-@section('title', __('Too Many Requests'))
-@section('message', __('You have made too many requests in a short period. Please wait a moment before trying again.'))
-
+@section('title', __('Too Many Attempts'))
+@section('message', __('You have sent too many requests in a short time. To keep the portal fast and secure, please pause briefly.'))
+@section('help', __('Wait about 30–60 seconds and then click Try Again.'))

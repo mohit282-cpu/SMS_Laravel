@@ -9,24 +9,51 @@
     <link href="{{ asset('assets/css/sms-design-system.css') }}" rel="stylesheet">
 </head>
 <body>
+@php
+    $isLoggedIn = false;
+    try {
+        $isLoggedIn = auth()->check();
+    } catch (\Throwable $e) {
+        $isLoggedIn = false;
+    }
+@endphp
 <main class="sms-error-page">
     <div class="sms-error-card">
-        <div class="sms-error-code">@yield('code')</div>
+        <img src="{{ asset('landing_assets/images/logo.png') }}" alt="{{ config('app.name', 'SMS Academy') }}" class="sms-error-logo">
+        <div>
+            <span class="sms-error-code">{{ __('Error') }} @yield('code')</span>
+        </div>
         <h1 class="h4 font-weight-bold text-dark mb-2">@yield('title')</h1>
-        <p class="text-muted mb-4" style="font-size: 0.9rem;">@yield('message')</p>
+        <p class="text-muted mb-3" style="font-size: 0.94rem; line-height: 1.55;">@yield('message')</p>
+
+        @hasSection('reason')
+            <div class="sms-error-reason" role="status">
+                <div class="sms-error-reason-label">{{ __('Why this happened') }}</div>
+                <p class="sms-error-reason-text">@yield('reason')</p>
+            </div>
+        @endif
+
+        @hasSection('help')
+            <div class="sms-error-help">
+                <strong class="d-block text-dark mb-1">{{ __('What you can do:') }}</strong>
+                @yield('help')
+            </div>
+        @endif
+
         <div class="d-flex flex-wrap justify-content-center" style="gap: 0.65rem;">
-            @if(auth()->check())
+            <button type="button" onclick="window.location.reload()" class="btn btn-outline-primary">{{ __('Try Again') }}</button>
+            <button type="button" onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href='{{ url('/') }}'; }" class="btn btn-light">{{ __('Go Back') }}</button>
+            @if($isLoggedIn)
                 <a href="{{ url('/dashboard') }}" class="btn btn-primary">{{ __('Return to Dashboard') }}</a>
             @else
                 <a href="{{ url('/') }}" class="btn btn-primary">{{ __('Return to Homepage') }}</a>
-                <a href="{{ url('/login') }}" class="btn btn-light">{{ __('Sign In') }}</a>
+                <a href="{{ url('/login') }}" class="btn btn-outline-secondary">{{ __('Sign In') }}</a>
             @endif
         </div>
         <div class="mt-4 pt-3 border-top text-muted" style="font-size: 0.76rem;">
-            SMS Academy &bull; Powered by <strong>Sovryx Tech Pvt. Ltd.</strong>
+            {{ config('app.name', 'SMS Academy') }} &bull; {{ __('School Management Portal') }}
         </div>
     </div>
 </main>
 </body>
 </html>
-
