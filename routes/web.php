@@ -124,20 +124,40 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
 
         });
 
-        /*************** Payments *****************/
+        /*************** Pre-Billing Fee Setup & Reports *****************/
         Route::group(['prefix' => 'payments'], function(){
-
             Route::get('monthly_billing', 'PaymentController@monthly_billing')->name('payments.monthly_billing');
             Route::post('generate_monthly_invoices', 'PaymentController@generate_monthly_invoices')->name('payments.generate_monthly_invoices');
             Route::get('reports', 'PaymentController@reports')->name('payments.reports');
-            Route::get('manage/{class_id?}', 'PaymentController@manage')->name('payments.manage');
-            Route::get('invoice/{id}/{year?}', 'PaymentController@invoice')->name('payments.invoice')->where('year', '.*');
-            Route::get('receipts/{id}', 'PaymentController@receipts')->name('payments.receipts');
-            Route::get('pdf_receipts/{id}', 'PaymentController@pdf_receipts')->name('payments.pdf_receipts');
             Route::post('select_year', 'PaymentController@select_year')->name('payments.select_year');
-            Route::post('select_class', 'PaymentController@select_class')->name('payments.select_class');
-            Route::delete('reset_record/{id}', 'PaymentController@reset_record')->name('payments.reset_record');
-            Route::post('pay_now/{id}', 'PaymentController@pay_now')->name('payments.pay_now');
+
+            // Post-setup billing routes (rebuilt in Billing domain)
+            Route::get('manage/{class_id?}', '\App\Http\Controllers\Billing\AccountantBillingController@manage')->name('payments.manage');
+            Route::post('select_class', '\App\Http\Controllers\Billing\AccountantBillingController@selectClass')->name('payments.select_class');
+            Route::get('invoice/{id}/{year?}', '\App\Http\Controllers\Billing\AccountantBillingController@ledger')->name('payments.invoice')->where('year', '.*');
+            Route::get('receipts/{id}', '\App\Http\Controllers\Billing\AccountantBillingController@legacyReceipts')->name('payments.receipts');
+            Route::get('pdf_receipts/{id}', '\App\Http\Controllers\Billing\AccountantBillingController@legacyPdfReceipts')->name('payments.pdf_receipts');
+            Route::delete('reset_record/{id}', '\App\Http\Controllers\Billing\AccountantBillingController@reverseEntry')->name('payments.reset_record');
+            Route::post('pay_now/{id}', '\App\Http\Controllers\Billing\AccountantBillingController@recordPayment')->name('payments.pay_now');
+        });
+
+        /*************** Two-Sided Real-Time Billing Domain *****************/
+        Route::group(['prefix' => 'billing', 'as' => 'billing.'], function () {
+            Route::get('my-fees/{year?}', '\App\Http\Controllers\Billing\PortalBillingController@studentPortal')->name('student.portal')->where('year', '.*');
+            Route::get('children-fees', '\App\Http\Controllers\Billing\PortalBillingController@parentPortal')->name('parent.portal');
+
+            Route::get('ledger/{student}/snapshot/{year?}', '\App\Http\Controllers\Billing\AccountantBillingController@snapshot')->name('ledger.snapshot')->where('year', '.*');
+            Route::get('ledger/{student}/{year?}', '\App\Http\Controllers\Billing\AccountantBillingController@ledger')->name('ledger')->where('year', '.*');
+
+            Route::get('receipts/{receipt}/pdf', '\App\Http\Controllers\Billing\AccountantBillingController@pdfReceipt')->name('receipt.pdf');
+            Route::get('receipts/{receipt}', '\App\Http\Controllers\Billing\AccountantBillingController@receipt')->name('receipt.show');
+
+            Route::group(['prefix' => 'accountant', 'as' => 'accountant.', 'middleware' => 'teamAccount'], function () {
+                Route::post('students/{student}/assign', '\App\Http\Controllers\Billing\AccountantBillingController@assignFee')->name('assign_fee');
+                Route::patch('entries/{record}', '\App\Http\Controllers\Billing\AccountantBillingController@updateEntry')->name('update_entry');
+                Route::post('entries/{record}/pay', '\App\Http\Controllers\Billing\AccountantBillingController@recordPayment')->name('record_payment');
+                Route::post('entries/{record}/reverse', '\App\Http\Controllers\Billing\AccountantBillingController@reverseEntry')->name('reverse_entry');
+            });
         });
 
         /*************** Pins *****************/
@@ -401,7 +421,7 @@ Route::group(['namespace' => 'SupportTeam', 'middleware' => ['auth', 'super_admi
 Route::group(['namespace' => 'MyParent','middleware' => 'my_parent',], function(){
 
     Route::get('/my_children', 'MyController@children')->name('my_children');
-    Route::get('/my_children/fees', 'MyController@fees')->name('my_children.fees');
+    Route::get('/my_children/fees', '\App\Http\Controllers\Billing\PortalBillingController@parentPortal')->name('my_children.fees');
 
 });
 

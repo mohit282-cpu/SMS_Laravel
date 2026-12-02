@@ -82,7 +82,7 @@ class PaymentNepalYearTest extends TestCase
         $hashedId = \App\Helpers\Qs::hash($student->user_id);
         $response = $this->actingAs($this->admin)->get('/payments/invoice/' . $hashedId);
         $response->assertStatus(200);
-        $response->assertViewIs('pages.support_team.payments.invoice');
+        $response->assertViewIs('billing.accountant.ledger');
         $response->assertSee(e($student->user->name));
     }
 
@@ -94,7 +94,7 @@ class PaymentNepalYearTest extends TestCase
         $hashedId = \App\Helpers\Qs::hash($student->user_id);
         $response = $this->actingAs($this->admin)->get('/payments/invoice/' . $hashedId . '/2083/84%20BS');
         $response->assertStatus(200);
-        $response->assertViewIs('pages.support_team.payments.invoice');
+        $response->assertViewIs('billing.accountant.ledger');
         $response->assertSee(e($student->user->name));
     }
 }

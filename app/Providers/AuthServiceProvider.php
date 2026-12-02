@@ -14,6 +14,8 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         'App\Model' => 'App\Policies\ModelPolicy',
+        \App\Models\PaymentRecord::class => \App\Policies\BillingPolicy::class,
+        \App\Models\Receipt::class => \App\Policies\BillingPolicy::class,
     ];
 
     /**
@@ -25,6 +27,9 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        Gate::define('billing.manage', [\App\Policies\BillingPolicy::class, 'manageBilling']);
+        Gate::define('billing.view-ledger', [\App\Policies\BillingPolicy::class, 'viewStudentLedger']);
+        Gate::define('billing.view-receipt', [\App\Policies\BillingPolicy::class, 'viewReceipt']);
+        Gate::define('billing.view-record-receipts', [\App\Policies\BillingPolicy::class, 'viewPaymentRecordReceipts']);
     }
 }
