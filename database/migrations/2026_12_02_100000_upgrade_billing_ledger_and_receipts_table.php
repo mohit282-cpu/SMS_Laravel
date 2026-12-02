@@ -29,7 +29,10 @@ return new class extends Migration {
         if (Schema::hasTable('receipts')) {
             Schema::table('receipts', function (Blueprint $table) {
                 if (!Schema::hasColumn('receipts', 'paid_at')) {
-                    $table->timestamp('paid_at')->nullable()->after('sent_at');
+                    $col = $table->timestamp('paid_at')->nullable();
+                    if (Schema::hasColumn('receipts', 'year')) {
+                        $col->after('year');
+                    }
                 }
             });
         }
