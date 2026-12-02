@@ -192,6 +192,9 @@
                         $('#' + form_id).fadeOut(90, function() { $(this).remove(); });
                     }
                     flash({msg: resp.msg, type: 'success'});
+                    if (!form.data('no-reload') && form.data('reload') !== 'none') {
+                        setTimeout(function () { window.location.reload(); }, 600);
+                    }
                 } else {
                     flash({msg: (resp && resp.msg) ? resp.msg : 'Payment failed.', type: 'danger'});
                 }
@@ -252,10 +255,18 @@
             if (resp.ok) {
                 formType == 'store' ? clearForm(form) : '';
                 var div = form.data('reload');
-                if (div) {
+                if (div === 'none' || form.data('no-reload')) {
+                    scrollTo('body');
+                    return resp;
+                }
+                if (div && div !== 'page' && div !== '#page-header' && div !== '#ajax-title') {
                     reloadDiv(div);
                     return resp;
                 }
+                setTimeout(function () {
+                    window.location.reload();
+                }, div === 'page' ? 0 : 600);
+                return resp;
             }
             scrollTo('body');
             return resp;

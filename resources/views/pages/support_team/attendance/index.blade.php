@@ -376,6 +376,7 @@
             attForm.addEventListener('submit', function (e) {
                 if (!navigator.onLine) {
                     e.preventDefault();
+                    e.stopPropagation();
 
                     var form = this;
                     var classId = form.querySelector('input[name="my_class_id"]').value;
@@ -424,9 +425,8 @@
                             swal({
                                 title: '{{ __("Offline Draft Stored Locally!") }}',
                                 text: '{{ __("Attendance has NOT yet been confirmed by the server. Please reconnect to the internet and click \"Sync All to Server\" to commit it to the school database.") }}',
-                                type: 'warning',
-                                confirmButtonClass: 'btn btn-primary',
-                                confirmButtonText: '{{ __("Acknowledge") }}'
+                                icon: 'warning',
+                                button: '{{ __("Acknowledge") }}'
                             });
                         } else {
                             alert('{{ __("Offline Draft Stored Locally! Attendance is NOT yet saved to the server. Please click Sync when back online.") }}');
