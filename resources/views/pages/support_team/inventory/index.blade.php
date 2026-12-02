@@ -56,7 +56,7 @@
                     <form method="POST" action="{{ route('inventory.transactions.store') }}" class="mb-4 p-3 bg-light rounded border">
                         @csrf
                         <div class="row">
-                            <div class="col-md-4 form-group"><label>{{ __('Item') }} *</label><select name="inventory_item_id" class="form-control" required>@foreach($items as $it)<option value="{{ $it->id }}">{{ $it->name }} ({{ $it->current_stock }} {{ $it->unit }})</option>@endforeach</select></div>
+                            <div class="col-md-4 form-group"><label>{{ __('Item') }} *</label><select name="inventory_item_id" class="form-control" data-smart-search="inventory_item" data-placeholder="{{ __('Search item by name or code...') }}" required><option value="">{{ __('Search item...') }}</option></select></div>
                             <div class="col-md-2 form-group"><label>{{ __('Type') }}</label><select name="transaction_type" class="form-control"><option value="purchase">Purchase (+)</option><option value="issue">Issue (-)</option><option value="return">Return (+)</option><option value="adjustment">Adjustment (+)</option></select></div>
                             <div class="col-md-2 form-group"><label>{{ __('Quantity') }} *</label><input type="number" min="1" name="quantity" class="form-control" required></div>
                             <div class="col-md-4 form-group"><label>{{ __('Vendor / Issued To') }}</label><input type="text" name="vendor_or_recipient" class="form-control"></div>

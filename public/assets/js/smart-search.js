@@ -8,8 +8,9 @@
 
         var searchUrl = window.SMS_SEARCH_PEOPLE_URL || '/ajax/search-people';
         var searchType = $el.data('smart-search') || 'student';
-        var placeholder = $el.data('placeholder') || 'Type name, admission no, or email to search...';
+        var placeholder = $el.data('placeholder') || 'Type to search...';
         var classFilterSelector = $el.data('class-filter') || '';
+        var staticClassId = $el.data('class-id') || '';
         var $modalParent = $el.closest('.modal');
 
         if ($el.hasClass('select2-hidden-accessible')) {
@@ -37,6 +38,8 @@
                         if (classVal) {
                             payload.class_id = classVal;
                         }
+                    } else if (staticClassId) {
+                        payload.class_id = staticClassId;
                     }
                     return payload;
                 },

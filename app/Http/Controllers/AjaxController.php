@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Qs;
+use App\Models\Book;
+use App\Models\InventoryItem;
+use App\Models\Payment;
 use App\Models\StudentRecord;
 use App\Repositories\LocationRepo;
 use App\Repositories\MyClassRepo;
@@ -65,12 +68,23 @@ class AjaxController extends Controller
     public function searchPeople(Request $req)
     {
         $type = (string) $req->input('type', 'student');
-        $allowedTypes = ['student', 'student_record', 'staff', 'teacher', 'parent', 'member', 'recipient'];
+        $allowedTypes = [
+            'student',
+            'student_record',
+            'staff',
+            'teacher',
+            'parent',
+            'member',
+            'recipient',
+            'book',
+            'inventory_item',
+            'fee_structure',
+        ];
         if (!in_array($type, $allowedTypes, true)) {
             return response()->json(['results' => [], 'pagination' => ['more' => false]], 422);
         }
 
-        // Only staff/team roles may query student/staff directories
+        // Only staff/team roles may query student/staff/internal directories
         if ($type !== 'recipient' && (Qs::userIsStudent() || Qs::userIsParent())) {
             abort(403);
         }
@@ -80,6 +94,81 @@ class AjaxController extends Controller
         $page = max(1, (int) $req->input('page', 1));
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
+
+        if ($type === 'book') {
+            $query = Book::query();
+            if ($q !== '') {
+                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+                $query->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('author', 'like', $like)
+                        ->orWhere('isbn', 'like', $like)
+                        ->orWhere('location', 'like', $like);
+                });
+            }
+
+            $rows = $query->orderBy('name')->offset($offset)->limit($perPage + 1)->get();
+            $hasMore = $rows->count() > $perPage;
+            $results = $rows->take($perPage)->map(function (Book $book) {
+                $author = $book->author ? " - {$book->author}" : '';
+                return [
+                    'id' => (int) $book->id,
+                    'text' => "{$book->name}{$author} (" . __('Available') . ": {$book->available_copies})",
+                ];
+            })->values();
+
+            return response()->json(['results' => $results, 'pagination' => ['more' => $hasMore]]);
+        }
+
+        if ($type === 'inventory_item') {
+            $query = InventoryItem::query();
+            if ($q !== '') {
+                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+                $query->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('item_code', 'like', $like)
+                        ->orWhere('location', 'like', $like);
+                });
+            }
+
+            $rows = $query->orderBy('name')->offset($offset)->limit($perPage + 1)->get();
+            $hasMore = $rows->count() > $perPage;
+            $results = $rows->take($perPage)->map(function (InventoryItem $item) {
+                return [
+                    'id' => (int) $item->id,
+                    'text' => "{$item->name} ({$item->current_stock} {$item->unit})",
+                ];
+            })->values();
+
+            return response()->json(['results' => $results, 'pagination' => ['more' => $hasMore]]);
+        }
+
+        if ($type === 'fee_structure') {
+            $query = Payment::query()->where('year', Qs::getCurrentSession());
+            if (!empty($classId)) {
+                $query->where(function ($sub) use ($classId) {
+                    $sub->where('my_class_id', (int) $classId)->orWhereNull('my_class_id');
+                });
+            }
+            if ($q !== '') {
+                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+                $query->where(function ($sub) use ($like) {
+                    $sub->where('title', 'like', $like)
+                        ->orWhere('ref_no', 'like', $like);
+                });
+            }
+
+            $rows = $query->orderBy('title')->offset($offset)->limit($perPage + 1)->get();
+            $hasMore = $rows->count() > $perPage;
+            $results = $rows->take($perPage)->map(function (Payment $fee) {
+                return [
+                    'id' => (int) $fee->id,
+                    'text' => "{$fee->title} (NPR " . number_format((float) $fee->amount, 2) . ")",
+                ];
+            })->values();
+
+            return response()->json(['results' => $results, 'pagination' => ['more' => $hasMore]]);
+        }
 
         if ($type === 'student' || $type === 'student_record') {
             $query = StudentRecord::query()

@@ -32,6 +32,20 @@
             </h5>
         </div>
         <div class="card-body">
+            <div class="row align-items-end mb-3 pb-3 border-bottom">
+                <div class="col-md-9 mb-2 mb-md-0">
+                    <label for="quick-student-jump" class="font-weight-semibold small text-muted">{{ __('Quick Student Search (Any Class)') }}</label>
+                    <select id="quick-student-jump" class="form-control" data-smart-search="student" data-placeholder="{{ __('Search student by name or ADM no to open ledger directly...') }}">
+                        <option value="">{{ __('Type student name or ADM no...') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" id="quick-student-go" class="btn btn-success btn-block font-weight-semibold" disabled>
+                        <i class="icon-cash3 mr-1" aria-hidden="true"></i> {{ __('Open Ledger') }}
+                    </button>
+                </div>
+            </div>
+
             <form method="post" action="{{ route('payments.select_class') }}" class="row align-items-end">
                 @csrf
                 <div class="col-md-6 mb-2 mb-md-0">
@@ -104,4 +118,22 @@
         </div>
     @endif
 
+@endsection
+
+@section('scripts')
+<script>
+(function () {
+    var ledgerUrlTemplate = @json(route('billing.ledger', '__ID__'));
+    $('#quick-student-jump').on('change', function () {
+        var val = $(this).val();
+        $('#quick-student-go').prop('disabled', !val);
+    });
+    $('#quick-student-go').on('click', function () {
+        var val = $('#quick-student-jump').val();
+        if (val) {
+            window.location.href = ledgerUrlTemplate.replace('__ID__', val);
+        }
+    });
+})();
+</script>
 @endsection

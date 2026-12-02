@@ -360,12 +360,14 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="font-weight-semibold text-dark">{{ __('Select Book') }} <span class="text-danger">*</span></label>
-                                    <select class="form-control select" name="book_id" required>
+                                    <select class="form-control" name="book_id" data-smart-search="book" data-placeholder="{{ __('Search book by title, author, ISBN, or rack...') }}" required>
                                         <option value="">{{ __('Choose a Book...') }}</option>
                                         @foreach($books as $b)
-                                            <option value="{{ $b->id }}" {{ (request('book_id') == $b->id) ? 'selected' : '' }}>
-                                                {{ $b->name }} ({{ __('Available') }}: {{ $b->available_copies }})
-                                            </option>
+                                            @if(request('book_id') == $b->id)
+                                                <option value="{{ $b->id }}" selected>
+                                                    {{ $b->name }} ({{ __('Available') }}: {{ $b->available_copies }})
+                                                </option>
+                                            @endif
                                         @endforeach
                                     </select>
                                 </div>

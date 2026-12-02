@@ -72,6 +72,36 @@ class SmartPeopleSearchTest extends TestCase
             ->assertStatus(200);
         $this->assertCount(1, $srRes->json('results'));
         $this->assertEquals($sr->id, $srRes->json('results.0.id'));
+
+        // Search books by title or ISBN
+        $bookIsbn = '978-9937-' . rand(1000, 9999);
+        $book = \App\Models\Book::create([
+            'name' => 'Smart Search Physics ' . uniqid(),
+            'author' => 'Dr. Sharma',
+            'isbn' => $bookIsbn,
+            'total_copies' => 5,
+            'issued_copies' => 1,
+        ]);
+        $bookRes = $this->actingAs($librarian)
+            ->getJson(route('ajax.search_people', ['type' => 'book', 'q' => $bookIsbn]))
+            ->assertStatus(200);
+        $this->assertCount(1, $bookRes->json('results'));
+        $this->assertEquals($book->id, $bookRes->json('results.0.id'));
+        $this->assertStringContainsString('Available: 4', $bookRes->json('results.0.text'));
+
+        // Search fee_structure
+        $fee = \App\Models\Payment::create([
+            'title' => 'Smart Exam Fee ' . uniqid(),
+            'amount' => 750,
+            'my_class_id' => $myClass->id,
+            'year' => Qs::getCurrentSession(),
+            'ref_no' => 'FEE-' . uniqid(),
+        ]);
+        $feeRes = $this->actingAs($librarian)
+            ->getJson(route('ajax.search_people', ['type' => 'fee_structure', 'q' => $fee->ref_no, 'class_id' => $myClass->id]))
+            ->assertStatus(200);
+        $this->assertCount(1, $feeRes->json('results'));
+        $this->assertEquals($fee->id, $feeRes->json('results.0.id'));
     }
 
     public function test_students_and_parents_cannot_enumerate_directory_via_smart_search()

@@ -271,11 +271,8 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label class="font-weight-semibold">{{ __('Fee Structure') }}</label>
-                        <select name="payment_id" class="form-control" required>
+                        <select name="payment_id" class="form-control" data-smart-search="fee_structure" data-class-id="{{ $sr->my_class_id }}" data-placeholder="{{ __('Search fee structure by title or code...') }}" required>
                             <option value="">{{ __('Select Fee Item') }}</option>
-                            @foreach($available_fee_structures as $fee)
-                                <option value="{{ $fee->id }}">{{ $fee->title }} ({{ \App\Helpers\NepaliHelper::formatNpr((float) $fee->amount) }})</option>
-                            @endforeach
                         </select>
                     </div>
                     <div class="row">

@@ -60,7 +60,7 @@
                                 </div>
                                 <div class="col-md-3 form-group mb-md-0">
                                     <label>{{ __('In-charge') }}</label>
-                                    <select name="incharge_user_id" class="form-control"><option value="">{{ __('Optional') }}</option>@foreach($staffUsers as $su)<option value="{{ $su->id }}">{{ $su->name }}</option>@endforeach</select>
+                                    <select name="incharge_user_id" class="form-control" data-smart-search="staff" data-placeholder="{{ __('Search staff incharge (optional)...') }}"><option value="">{{ __('Optional') }}</option></select>
                                 </div>
                                 <div class="col-md-2"><button type="submit" class="btn btn-primary btn-block">{{ __('Create Group') }}</button></div>
                             </div>
