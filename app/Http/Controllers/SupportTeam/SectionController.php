@@ -40,7 +40,8 @@ class SectionController extends Controller
 
     public function store(SectionCreate $req)
     {
-        $data = $req->all();
+        $data = $req->validated();
+        $data['teacher_id'] = !empty($data['teacher_id']) ? (int) $data['teacher_id'] : null;
         $this->my_class->createSection($data);
 
         return Qs::jsonStoreOk();
@@ -56,7 +57,10 @@ class SectionController extends Controller
 
     public function update(SectionUpdate $req, $id)
     {
-        $data = $req->only(['name', 'teacher_id']);
+        $data = [
+            'name' => $req->validated()['name'],
+            'teacher_id' => !empty($req->validated()['teacher_id']) ? (int) $req->validated()['teacher_id'] : null,
+        ];
         $this->my_class->updateSection($id, $data);
 
         return Qs::jsonUpdateOk();

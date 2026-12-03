@@ -397,9 +397,9 @@
                                         </div>
 
                                         <div class="form-group mb-4">
-                                            <label for="teacher_id" class="font-weight-semibold">{{ __('Class Teacher (Optional)') }}:</label>
-                                            <select data-placeholder="{{ __('Search Class Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id">
-                                                <option value="">{{ __('None (Assign Later)') }}</option>
+                                            <label for="teacher_id" class="font-weight-semibold">{{ __('Class Teacher') }}: <span class="text-danger">*</span></label>
+                                            <select required data-placeholder="{{ __('Search Class Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id">
+                                                <option value="">{{ __('Select Class Teacher...') }}</option>
                                                 @foreach($teachers as $t)
                                                     <option {{ old('teacher_id') == Qs::hash($t->id) ? 'selected' : '' }} value="{{ Qs::hash($t->id) }}">{{ $t->name }}</option>
                                                 @endforeach

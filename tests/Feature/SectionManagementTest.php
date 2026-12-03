@@ -82,6 +82,18 @@ class SectionManagementTest extends TestCase
         $this->assertEquals($this->teacher->id, $created->teacher_id);
     }
 
+    public function test_section_creation_requires_class_teacher()
+    {
+        $response = $this->actingAs($this->admin)->postJson(route('sections.store'), [
+            'name' => 'Section No Teacher ' . mt_rand(100, 999),
+            'my_class_id' => $this->myClass->id,
+            'teacher_id' => '',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['teacher_id']);
+    }
+
     public function test_admin_can_access_section_edit_page()
     {
         $response = $this->actingAs($this->admin)->withSession(['locale' => 'en'])->get(route('sections.edit', $this->defaultSection->id));

@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Section;
 
 use App\Helpers\Qs;
+use App\Models\Section;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SectionUpdate extends FormRequest
 {
@@ -20,9 +22,30 @@ class SectionUpdate extends FormRequest
      */
     public function rules()
     {
+        $sectionId = $this->route('section');
+        $section = $sectionId ? Section::find($sectionId) : null;
+
         return [
-            'name' => 'required|string',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('sections', 'name')
+                    ->ignore($sectionId)
+                    ->where(function ($query) use ($section) {
+                        if ($section) {
+                            $query->where('my_class_id', $section->my_class_id);
+                        }
+                    }),
+            ],
             'teacher_id' => 'sometimes|nullable|exists:users,id',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'name.unique' => __('This section name already exists for this class.'),
         ];
     }
 
@@ -33,14 +56,22 @@ class SectionUpdate extends FormRequest
         ];
     }
 
-    protected function getValidatorInstance()
+    protected function prepareForValidation()
     {
-        $input = $this->all();
+        $raw = $this->input('teacher_id');
+        $teacherId = null;
 
-        $input['teacher_id'] = $input['teacher_id'] ? Qs::decodeHash($input['teacher_id']) : NULL;
+        if ($raw !== null && $raw !== '') {
+            if (ctype_digit((string) $raw)) {
+                $teacherId = (int) $raw;
+            } else {
+                $decoded = Qs::decodeHash($raw);
+                if ($decoded !== '' && ctype_digit((string) $decoded)) {
+                    $teacherId = (int) $decoded;
+                }
+            }
+        }
 
-        $this->getInputSource()->replace($input);
-
-        return parent::getValidatorInstance();
+        $this->merge(['teacher_id' => $teacherId]);
     }
 }

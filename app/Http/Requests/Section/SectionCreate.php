@@ -4,6 +4,7 @@ namespace App\Http\Requests\Section;
 
 use App\Helpers\Qs;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SectionCreate extends FormRequest
 {
@@ -21,9 +22,24 @@ class SectionCreate extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|string',
-            'my_class_id' => 'required',
-            'teacher_id' => 'sometimes|nullable|exists:users,id',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('sections', 'name')->where(function ($query) {
+                    return $query->where('my_class_id', $this->input('my_class_id'));
+                }),
+            ],
+            'my_class_id' => 'required|exists:my_classes,id',
+            'teacher_id' => 'required|exists:users,id',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'name.unique' => __('This section name already exists for the selected class.'),
+            'teacher_id.required' => __('Please select a class teacher.'),
         ];
     }
 
@@ -35,15 +51,23 @@ class SectionCreate extends FormRequest
         ];
     }
 
-    protected function getValidatorInstance()
+    protected function prepareForValidation()
     {
-        $input = $this->all();
+        $raw = $this->input('teacher_id');
+        $teacherId = null;
 
-        $input['teacher_id'] = $input['teacher_id'] ? Qs::decodeHash($input['teacher_id']) : NULL;
+        if ($raw !== null && $raw !== '') {
+            if (ctype_digit((string) $raw)) {
+                $teacherId = (int) $raw;
+            } else {
+                $decoded = Qs::decodeHash($raw);
+                if ($decoded !== '' && ctype_digit((string) $decoded)) {
+                    $teacherId = (int) $decoded;
+                }
+            }
+        }
 
-        $this->getInputSource()->replace($input);
-
-        return parent::getValidatorInstance();
+        $this->merge(['teacher_id' => $teacherId]);
     }
 
 }
