@@ -16,7 +16,8 @@
         "laravel/framework": "^8.40",
         "laravel/tinker": "^2.5",
         "laravel/ui": "^3.0",
-        "minishlink/web-push": "^11.0"
+        "minishlink/web-push": "^11.0",
+        "predis/predis": "^3.8"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^2.8",
