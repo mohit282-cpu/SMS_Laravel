@@ -235,7 +235,8 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         /*************** Notices & Study Materials *****************/
         Route::resource('notices', 'NoticeController');
         Route::resource('study_materials', 'StudyMaterialController', ['except' => ['show', 'edit', 'update', 'create']]);
-        Route::get('study_materials/download/{id}', 'StudyMaterialController@download')->name('study_materials.download');
+        Route::get('study_materials/download/{id}/{file_id?}', 'StudyMaterialController@download')->name('study_materials.download');
+        Route::get('study_materials/preview/{id}/{file_id?}', 'StudyMaterialController@preview')->name('study_materials.preview');
 
         /*************** Academic Years & Holidays (Nepal BS) *****************/
         Route::resource('academic_years', 'AcademicYearController', ['except' => ['create', 'show']]);

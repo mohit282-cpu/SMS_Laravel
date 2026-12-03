@@ -108,4 +108,53 @@ class StudyMaterialUiTest extends TestCase
         $response->assertSee('Test UI Material Chemistry Lab');
         $response->assertDontSee('Test UI Material History Essay');
     }
+
+    public function test_study_materials_index_renders_multi_file_and_photo_upload_controls()
+    {
+        $admin = $this->getSuperAdmin();
+        $class = MyClass::first();
+
+        $material = StudyMaterial::create([
+            'title' => 'Test UI Material Multi Photo Pack',
+            'description' => 'Contains a PDF and a board photo.',
+            'file_name' => 'notes.pdf',
+            'file_path' => 'study_materials/notes.pdf',
+            'file_type' => 'pdf',
+            'file_size' => 204800,
+            'my_class_id' => $class->id,
+            'teacher_id' => $admin->id,
+        ]);
+
+        $material->files()->createMany([
+            [
+                'file_path' => 'study_materials/notes.pdf',
+                'file_name' => 'notes.pdf',
+                'file_size' => 102400,
+                'file_type' => 'pdf',
+                'mime_type' => 'application/pdf',
+                'is_image' => false,
+                'sort_order' => 0,
+            ],
+            [
+                'file_path' => 'study_materials/board.jpg',
+                'file_name' => 'board.jpg',
+                'file_size' => 102400,
+                'file_type' => 'jpg',
+                'mime_type' => 'image/jpeg',
+                'is_image' => true,
+                'sort_order' => 1,
+            ],
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('study_materials.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('name="material_files[]"', false);
+        $response->assertSee('name="photos[]"', false);
+        $response->assertSee('multiple', false);
+        $response->assertSee('Test UI Material Multi Photo Pack');
+        $response->assertSee('board.jpg');
+        $response->assertSee('Files (2)', false);
+        $response->assertSee(route('study_materials.preview', [$material->id, $material->files[1]->id]), false);
+    }
 }

@@ -43,6 +43,51 @@ class StudyMaterial extends Model
         return $this->belongsTo(Subject::class, 'subject_id');
     }
 
+    public function files()
+    {
+        return $this->hasMany(StudyMaterialFile::class, 'study_material_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    /**
+     * Return all attached files, falling back to the primary columns for legacy single-file records.
+     */
+    public function attachmentList()
+    {
+        $files = $this->relationLoaded('files') ? $this->files : $this->files()->get();
+        if ($files->isNotEmpty()) {
+            return $files;
+        }
+
+        if (empty($this->file_path)) {
+            return collect();
+        }
+
+        $fallback = new StudyMaterialFile([
+            'study_material_id' => $this->id,
+            'file_path' => $this->file_path,
+            'file_name' => $this->file_name,
+            'file_size' => (int) $this->file_size,
+            'file_type' => strtolower((string) $this->file_type),
+            'mime_type' => null,
+            'is_image' => StudyMaterialFile::isImageExtension($this->file_type),
+            'sort_order' => 0,
+        ]);
+
+        return collect([$fallback]);
+    }
+
+    public function totalSizeBytes(): int
+    {
+        $attachments = $this->attachmentList();
+        if ($attachments->isNotEmpty()) {
+            return (int) $attachments->sum('file_size');
+        }
+
+        return (int) $this->file_size;
+    }
+
     public function scopeVisibleTo($query, $user)
     {
         if (!$user) {

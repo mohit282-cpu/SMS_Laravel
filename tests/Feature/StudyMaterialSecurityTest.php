@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\MyClass;
 use App\Models\Section;
 use App\Models\StudyMaterial;
+use App\Models\StudyMaterialFile;
 use App\Models\StudentRecord;
 use App\Models\Subject;
 use App\User;
@@ -300,5 +301,126 @@ class StudyMaterialSecurityTest extends TestCase
         // Student A should be able to download class-wide material
         $responseStudent = $this->actingAs($studentA)->get(route('study_materials.download', $classWideMaterial->id));
         $responseStudent->assertStatus(200);
+    }
+
+    public function test_admin_can_upload_multiple_files_and_photos_together_and_delete_cleans_all_files()
+    {
+        Storage::fake('local');
+        $admin = $this->getAdmin();
+        $myClass = MyClass::first() ?: MyClass::factory()->create();
+
+        $doc1 = UploadedFile::fake()->create('lecture1.pdf', 150, 'application/pdf');
+        $doc2 = UploadedFile::fake()->create('worksheet.docx', 90, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $photo1 = $this->createFakePng('whiteboard1.png');
+        $photo2 = $this->createFakePng('diagram.png');
+
+        $response = $this->actingAs($admin)->postJson(route('study_materials.store'), [
+            'title' => 'Multi-Attachment Physics Pack',
+            'description' => 'Notes plus board photos.',
+            'my_class_id' => $myClass->id,
+            'material_files' => [$doc1, $doc2],
+            'photos' => [$photo1, $photo2],
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'ok' => true,
+            'attachments_count' => 4,
+        ]);
+
+        $material = StudyMaterial::with('files')->where('title', 'Multi-Attachment Physics Pack')->firstOrFail();
+        $this->assertCount(4, $material->files);
+        $this->assertEquals('lecture1.pdf', $material->file_name);
+
+        foreach ($material->files as $file) {
+            Storage::disk('local')->assertExists($file->file_path);
+        }
+
+        // Authorized download & inline preview of specific attachment
+        $imageAttachment = $material->files->firstWhere('is_image', true);
+        $this->assertNotNull($imageAttachment);
+
+        $previewRes = $this->actingAs($admin)->get(route('study_materials.preview', [$material->id, $imageAttachment->id]));
+        $previewRes->assertStatus(200);
+        $this->assertStringContainsString('image/', (string) $previewRes->headers->get('Content-Type'));
+
+        $secondDoc = $material->files->where('file_name', 'worksheet.docx')->first();
+        $this->actingAs($admin)
+            ->get(route('study_materials.download', [$material->id, $secondDoc->id]))
+            ->assertStatus(200);
+
+        // Non-image attachment cannot be served via preview endpoint
+        $this->actingAs($admin)
+            ->get(route('study_materials.preview', [$material->id, $secondDoc->id]))
+            ->assertStatus(404);
+
+        // Delete cleans up all stored files and child rows
+        $storedPaths = $material->files->pluck('file_path')->all();
+        $this->actingAs($admin)
+            ->deleteJson(route('study_materials.destroy', $material->id))
+            ->assertStatus(200);
+
+        $this->assertDatabaseMissing('study_materials', ['id' => $material->id]);
+        $this->assertEquals(0, StudyMaterialFile::where('study_material_id', $material->id)->count());
+        foreach ($storedPaths as $path) {
+            Storage::disk('local')->assertMissing($path);
+        }
+    }
+
+    public function test_photo_only_upload_and_unauthorized_preview_is_blocked()
+    {
+        Storage::fake('local');
+        $admin = $this->getAdmin();
+        [$student, $sr] = $this->getStudentWithRecord();
+        $otherClass = MyClass::where('id', '!=', $sr->my_class_id)->first();
+        if (!$otherClass) {
+            $otherClass = MyClass::factory()->create();
+        }
+
+        $photo = $this->createFakePng('board_snapshot.png');
+
+        $response = $this->actingAs($admin)->postJson(route('study_materials.store'), [
+            'title' => 'Photo Only Lab Snapshot',
+            'my_class_id' => $otherClass->id,
+            'photos' => [$photo],
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson(['ok' => true, 'attachments_count' => 1]);
+
+        $material = StudyMaterial::with('files')->where('title', 'Photo Only Lab Snapshot')->firstOrFail();
+        $photoFile = $material->files->first();
+        $this->assertTrue((bool) $photoFile->is_image);
+
+        // Student from a different class must be blocked from previewing the photo
+        $this->actingAs($student)
+            ->get(route('study_materials.preview', [$material->id, $photoFile->id]))
+            ->assertStatus(403);
+    }
+
+    public function test_dangerous_extension_inside_multi_file_upload_is_rejected_without_orphans()
+    {
+        Storage::fake('local');
+        $admin = $this->getAdmin();
+        $myClass = MyClass::first() ?: MyClass::factory()->create();
+
+        $goodDoc = UploadedFile::fake()->create('clean.pdf', 100, 'application/pdf');
+        $badFile = UploadedFile::fake()->create('payload.php', 50, 'application/x-php');
+
+        $response = $this->actingAs($admin)->postJson(route('study_materials.store'), [
+            'title' => 'Mixed Malicious Pack',
+            'my_class_id' => $myClass->id,
+            'material_files' => [$goodDoc, $badFile],
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseMissing('study_materials', ['title' => 'Mixed Malicious Pack']);
+        $this->assertEmpty(Storage::disk('local')->allFiles('study_materials'));
+    }
+
+    private function createFakePng(string $filename): UploadedFile
+    {
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        return UploadedFile::fake()->createWithContent($filename, $pngBytes);
     }
 }
