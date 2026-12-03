@@ -297,28 +297,28 @@
                                     <form method="post" action="{{ route('academic_years.store') }}">
                                         @csrf
                                         <div class="form-group mb-3">
-                                            <label class="font-weight-semibold">{{ __('Session Name') }}: <span class="text-danger">*</span></label>
-                                            <input name="name" value="{{ old('name', '2083 BS') }}" required type="text" class="form-control" placeholder="{{ __('e.g. 2083 BS or 2083/84 BS') }}">
-                                            <span class="form-text text-muted font-size-xs">{{ __('The institutional identifier used across admissions, fee invoices, and marks reports.') }}</span>
+                                            <label class="font-weight-semibold">{{ __('Session / Batch Name') }}: <span class="text-danger">*</span></label>
+                                            <input id="ay_name_input" name="name" value="{{ old('name', '2083') }}" required type="text" class="form-control" placeholder="{{ __('e.g. 2082 or 2083') }}">
+                                            <span class="form-text text-muted font-size-xs">{{ __('Single Bikram Sambat batch year (e.g. 2082, 2083) used across admissions, fee invoices, and marks reports.') }}</span>
                                         </div>
 
                                         <div class="form-group mb-3">
                                             <label class="font-weight-semibold">{{ __('Academic Year (BS)') }}: <span class="text-danger">*</span></label>
-                                            <input name="year_bs" value="{{ old('year_bs', 2083) }}" required type="number" min="2000" max="2090" class="form-control" placeholder="2083">
+                                            <input id="ay_year_bs_input" name="year_bs" value="{{ old('year_bs', 2083) }}" required type="number" min="2000" max="2090" class="form-control" placeholder="2083">
                                             <span class="form-text text-muted font-size-xs">{{ __('Four-digit Bikram Sambat year (e.g. 2083).') }}</span>
                                         </div>
 
                                         <div class="row">
                                             <div class="col-md-6 form-group mb-3">
                                                 <label class="font-weight-semibold">{{ __('Start Date (BS)') }}: <span class="text-danger">*</span></label>
-                                                <input name="start_date_bs" value="{{ old('start_date_bs', '2083-01-01') }}" required type="text" class="form-control nepali-date" placeholder="YYYY-MM-DD (BS)">
-                                                <span class="form-text text-muted font-size-xs">{{ __('Typically Baishakh 1 (e.g. 2083-01-01).') }}</span>
+                                                <input id="ay_start_bs_input" name="start_date_bs" value="{{ old('start_date_bs', '2083-01-01') }}" required type="text" class="form-control nepali-date" placeholder="YYYY-MM-DD (BS)">
+                                                <span class="form-text text-muted font-size-xs">{{ __('Baishakh 1 (e.g. 2083-01-01).') }}</span>
                                             </div>
 
                                             <div class="col-md-6 form-group mb-3">
                                                 <label class="font-weight-semibold">{{ __('End Date (BS)') }}: <span class="text-danger">*</span></label>
-                                                <input name="end_date_bs" value="{{ old('end_date_bs', '2083-12-30') }}" required type="text" class="form-control nepali-date" placeholder="YYYY-MM-DD (BS)">
-                                                <span class="form-text text-muted font-size-xs">{{ __('Typically Chaitra end (e.g. 2083-12-30).') }}</span>
+                                                <input id="ay_end_bs_input" name="end_date_bs" value="{{ old('end_date_bs', '2083-12-30') }}" required type="text" class="form-control nepali-date" placeholder="YYYY-MM-DD (BS)">
+                                                <span class="form-text text-muted font-size-xs">{{ __('Chaitra 30 (e.g. 2083-12-30).') }}</span>
                                             </div>
                                         </div>
 
@@ -351,4 +351,28 @@
         </div>
     </div>
 
+@endsection
+
+@section('scripts')
+<script>
+    $(function() {
+        $('#ay_year_bs_input').on('input change', function() {
+            var y = ($(this).val() || '').trim();
+            if (/^\d{4}$/.test(y)) {
+                var $name = $('#ay_name_input');
+                var $start = $('#ay_start_bs_input');
+                var $end = $('#ay_end_bs_input');
+                if (/^\d{4}$/.test(($name.val() || '').trim())) {
+                    $name.val(y);
+                }
+                if (/^\d{4}-01-01$/.test(($start.val() || '').trim()) || !$start.val()) {
+                    $start.val(y + '-01-01');
+                }
+                if (/^\d{4}-12-\d{2}$/.test(($end.val() || '').trim()) || !$end.val()) {
+                    $end.val(y + '-12-30');
+                }
+            }
+        });
+    });
+</script>
 @endsection

@@ -137,6 +137,7 @@
                             <tr>
                                 <th style="width: 50px;">#</th>
                                 <th>{{ __('Class Name') }}</th>
+                                <th style="width: 120px;">{{ __('Class Code') }}</th>
                                 <th>{{ __('Class Level') }}</th>
                                 <th>{{ __('Sections') }}</th>
                                 <th>{{ __('Enrolled Students') }}</th>
@@ -154,6 +155,11 @@
                                             </div>
                                             <span class="font-weight-bold text-dark font-size-sm">{{ $c->name }}</span>
                                         </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-light border text-primary font-weight-bold py-1 px-2" style="border-radius: 6px; font-family: monospace;">
+                                            {{ $c->code ?: '—' }}
+                                        </span>
                                     </td>
                                     <td>
                                         <span class="badge badge-light border text-dark font-weight-semibold py-1 px-2" style="border-radius: 6px;">
@@ -218,7 +224,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
+                                    <td colspan="7" class="text-center py-5 text-muted">
                                         <div class="d-flex flex-column align-items-center">
                                             <i class="icon-windows2 icon-3x text-muted mb-2"></i>
                                             <h6 class="font-weight-bold text-dark">{{ __('No Classes Found') }}</h6>
@@ -267,6 +273,12 @@
                                             <label class="font-weight-semibold">{{ __('Class Name') }}: <span class="text-danger">*</span></label>
                                             <input name="name" value="{{ old('name') }}" required type="text" class="form-control" placeholder="{{ __('e.g. Class 1, Grade 10, Nursery') }}">
                                             <span class="form-text text-muted font-size-xs">{{ __('The official academic label displayed across marksheets, report cards, and fee receipts.') }}</span>
+                                        </div>
+
+                                        <div class="form-group mb-3">
+                                            <label class="font-weight-semibold">{{ __('Class / Department Code') }}:</label>
+                                            <input name="code" value="{{ old('code') }}" maxlength="20" type="text" class="form-control" placeholder="{{ __('e.g. 700 (auto-assigned if left blank)') }}">
+                                            <span class="form-text text-muted font-size-xs">{{ __('Used in auto-generated Student IDs (e.g. 8170028 = Year 81 + Code 700 + Roll 28).') }}</span>
                                         </div>
 
                                         <div class="form-group mb-4">

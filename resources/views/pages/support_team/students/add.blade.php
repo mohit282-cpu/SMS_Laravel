@@ -20,6 +20,41 @@
         </div>
     </div>
 
+    {{-- Generated Credentials Banner After Admission --}}
+    @if(session('student_username') || session('parent_username') || session('parent_linked_msg'))
+        <div class="alert alert-success border-0 shadow-sm mb-4" style="border-radius: 12px;">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between" style="gap: 1rem;">
+                <div>
+                    <h6 class="font-weight-bold mb-1 text-dark">
+                        <i class="icon-checkmark-circle mr-1 text-success"></i>{{ __('Admission Credentials Generated') }}
+                    </h6>
+                    @if(session('student_username'))
+                        <div class="font-size-sm text-dark mb-1">
+                            <strong>{{ __('Student') }}:</strong> {{ session('student_name') }}
+                            &bull; <strong>{{ __('Student ID / Username') }}:</strong> <code>{{ session('student_username') }}</code>
+                            @if(session('student_roll_no'))
+                                &bull; <strong>{{ __('Roll No') }}:</strong> <code>{{ session('student_roll_no') }}</code>
+                            @endif
+                            &bull; <strong>{{ __('Password') }}:</strong> <code>{{ session('temp_password', 'Student@12') }}</code>
+                        </div>
+                    @endif
+                    @if(session('parent_username'))
+                        <div class="font-size-sm text-dark">
+                            <strong>{{ __('Parent Login') }}:</strong>
+                            {{ __('Username') }}: <code>{{ session('parent_username') }}</code>
+                            @if(session('parent_email'))
+                                &bull; {{ __('Email') }}: <code>{{ session('parent_email') }}</code>
+                            @endif
+                            &bull; {{ __('Password') }}: <code>{{ session('parent_password', 'Parent@12') }}</code>
+                        </div>
+                    @elseif(session('parent_linked_msg'))
+                        <div class="font-size-sm text-dark">{{ session('parent_linked_msg') }}</div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Main Admission Card --}}
     <div class="card sms-card shadow-sm border-0">
         <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between">
@@ -61,7 +96,7 @@
                 </li>
             </ul>
 
-            <form id="ajax-reg" method="post" enctype="multipart/form-data" class="ajax-store" action="{{ route('students.store') }}">
+            <form id="ajax-reg" method="post" enctype="multipart/form-data" novalidate action="{{ route('students.store') }}">
                 @csrf
 
                 <div class="tab-content" id="admission-steps-content">
@@ -212,13 +247,25 @@
 
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="year_admitted" class="font-weight-semibold">{{ __('Year Admitted') }} <span class="text-danger">*</span></label>
-                                    <select data-placeholder="{{ __('Select Year...') }}" required name="year_admitted" id="year_admitted" class="select-search form-control">
+                                    <label for="year_admitted" class="font-weight-semibold">{{ __('Batch / Session Year (BS)') }} <span class="text-danger">*</span></label>
+                                    @php
+                                        $activeAy = \App\Models\AcademicYear::current();
+                                        $defaultBsYear = $activeAy ? (int) $activeAy->year_bs : 2083;
+                                        if (preg_match('/^(\d{4})/', (string) Qs::getCurrentSession(), $m)) {
+                                            $defaultBsYear = (int) $m[1];
+                                        }
+                                        $configuredBsYears = \App\Models\AcademicYear::orderBy('year_bs', 'desc')
+                                            ->pluck('year_bs')
+                                            ->map(fn ($yr) => (int) $yr)
+                                            ->toArray();
+                                        $batchYears = array_unique(array_merge($configuredBsYears, range($defaultBsYear + 1, $defaultBsYear - 10)));
+                                        rsort($batchYears);
+                                    @endphp
+                                    <select data-placeholder="{{ __('Select Batch Year...') }}" required name="year_admitted" id="year_admitted" class="select-search form-control">
                                         <option value=""></option>
-                                        @php $currentYear = (int)date('Y'); @endphp
-                                        @for($y = $currentYear - 10; $y <= $currentYear + 1; $y++)
-                                            <option {{ (old('year_admitted', $currentYear) == $y) ? 'selected' : '' }} value="{{ $y }}">{{ $y }}</option>
-                                        @endfor
+                                        @foreach($batchYears as $y)
+                                            <option {{ ((string) old('year_admitted', $defaultBsYear) === (string) $y) ? 'selected' : '' }} value="{{ $y }}">{{ $y }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                             </div>
@@ -228,8 +275,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="adm_no" class="font-weight-semibold">{{ __('Custom Admission Number') }}</label>
-                                    <input id="adm_no" type="text" name="adm_no" placeholder="{{ __('e.g. ADM-2026-001') }}" class="form-control" value="{{ old('adm_no') }}">
-                                    <span class="form-text text-muted small">{{ __('Optional. Leave blank to auto-generate official student ID.') }}</span>
+                                    <input id="adm_no" type="text" name="adm_no" placeholder="{{ __('Auto-generated if blank (e.g. 8170028)') }}" class="form-control" value="{{ old('adm_no') }}">
+                                    <span class="form-text text-muted small">{{ __('Optional. Leave blank for auto ID ({BatchYY}{ClassCode}{RollNo}); default password: Student@12.') }}</span>
                                 </div>
                             </div>
 
@@ -364,6 +411,7 @@
                                     <div class="form-group">
                                         <label for="parent_email" class="font-weight-semibold">{{ __('Parent Email Address') }}</label>
                                         <input id="parent_email" type="email" name="parent_email" class="form-control" placeholder="parent@example.com" value="{{ old('parent_email') }}">
+                                        <span class="form-text text-muted small">{{ __('Optional. Auto-generated if omitted (firstname + 2 random letters). Default password: Parent@12') }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -378,7 +426,7 @@
                             <button type="button" class="btn btn-secondary px-3 btn-prev-step" data-target="#tab-address">
                                 <i class="icon-arrow-left13 mr-2" aria-hidden="true"></i> {{ __('Previous') }}
                             </button>
-                            <button id="ajax-btn" type="submit" class="btn text-white px-5 py-2 font-weight-bold" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px; font-size: 1.05rem;">
+                            <button id="ajax-btn" type="submit" data-text="{{ __('Complete Student Admission') }}" class="btn text-white px-5 py-2 font-weight-bold" style="background: #1A3D63; border-color: #1A3D63; border-radius: 8px; font-size: 1.05rem;">
                                 <i class="icon-check mr-2" aria-hidden="true"></i> {{ __('Complete Student Admission') }}
                             </button>
                         </div>
@@ -416,6 +464,63 @@
             if (cid) {
                 getClassSections(cid);
             }
+        });
+
+        // Validate across all wizard tabs so hidden tab fields never silently block submission
+        $('#ajax-reg').off('submit').on('submit', function(e) {
+            e.preventDefault();
+            var form = $(this);
+            var firstInvalid = null;
+
+            form.find('input, select, textarea').each(function() {
+                if (this.disabled) {
+                    return;
+                }
+                if (typeof this.checkValidity === 'function' && !this.checkValidity()) {
+                    firstInvalid = this;
+                    return false;
+                }
+            });
+
+            if (firstInvalid) {
+                var $invalid = $(firstInvalid);
+                var $pane = $invalid.closest('.tab-pane');
+                var stepTitle = '';
+                if ($pane.length && $pane.attr('id')) {
+                    var $tabLink = $('#admission-steps a[href="#' + $pane.attr('id') + '"]');
+                    if ($tabLink.length) {
+                        $tabLink.tab('show');
+                        stepTitle = $.trim($tabLink.text().replace(/\s+/g, ' '));
+                    }
+                }
+
+                var labelText = $.trim($('label[for="' + ($invalid.attr('id') || '') + '"]').text().replace(/\*/g, ''))
+                    || $invalid.attr('name')
+                    || '{{ __('Required field') }}';
+                var validationMsg = firstInvalid.validationMessage || '{{ __('Please complete this required field.') }}';
+                var fullMsg = (stepTitle ? '[' + stepTitle + '] ' : '') + labelText + ': ' + validationMsg;
+
+                if (typeof displayAjaxErr === 'function') {
+                    displayAjaxErr([fullMsg]);
+                } else if (typeof flash === 'function') {
+                    flash({ msg: fullMsg, type: 'warning' });
+                }
+
+                setTimeout(function() {
+                    if ($invalid.hasClass('select2-hidden-accessible') && $invalid.next('.select2-container').length) {
+                        $invalid.next('.select2-container').find('.select2-selection').trigger('focus');
+                    } else {
+                        $invalid.trigger('focus');
+                    }
+                }, 180);
+
+                return false;
+            }
+
+            if (typeof hideAjaxAlert === 'function') {
+                hideAjaxAlert();
+            }
+            submitForm(form, 'store');
         });
     });
 </script>

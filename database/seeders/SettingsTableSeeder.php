@@ -14,7 +14,7 @@ class SettingsTableSeeder extends Seeder
     public function run()
     {
         $data = [
-            ['type' => 'current_session', 'description' => '2083/84 BS'],
+            ['type' => 'current_session', 'description' => '2083'],
             ['type' => 'system_title', 'description' => 'SMS Academy'],
             ['type' => 'system_name', 'description' => 'School Management System Academy'],
             ['type' => 'term_ends', 'description' => ''],

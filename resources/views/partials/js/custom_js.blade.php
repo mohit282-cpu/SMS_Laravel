@@ -39,6 +39,7 @@
                         text: data.name
                     }));
                 });
+                section.trigger('change');
 
             }
         })
@@ -151,7 +152,7 @@
         });
     }
 
-    $('form#ajax-reg').on('submit', function(ev){
+    $('form#ajax-reg').not('.ajax-store').on('submit', function(ev){
         ev.preventDefault();
         submitForm($(this), 'store');
     });
@@ -278,17 +279,21 @@
                 } else if (e.responseJSON && e.responseJSON.msg) {
                     displayAjaxErr([e.responseJSON.msg]);
                 }
-            }
-            if (e.status == 403){
+            } else if (e.status == 403){
                 var msg403 = (e.responseJSON && e.responseJSON.msg) ? e.responseJSON.msg : 'You are not authorized to perform this action.';
                 displayAjaxErr([msg403]);
+            } else if (e.status == 419){
+                displayAjaxErr(['Session expired (CSRF mismatch). Please refresh the page and try again.']);
+            } else if (e.status == 500){
+                displayAjaxErr([e.status + ' ' + e.statusText + ' Please Check for Duplicate entry or Contact School Administrator/IT Personnel']);
+            } else if (e.status == 404){
+                displayAjaxErr([e.status + ' ' + e.statusText + ' - Requested Resource or Record Not Found']);
+            } else {
+                var fallbackMsg = (e.responseJSON && (e.responseJSON.message || e.responseJSON.msg))
+                    ? (e.responseJSON.message || e.responseJSON.msg)
+                    : ('Request failed (' + (e.status || 'Network Error') + '). Please check your inputs and try again.');
+                displayAjaxErr([fallbackMsg]);
             }
-           if(e.status == 500){
-               displayAjaxErr([e.status + ' ' + e.statusText + ' Please Check for Duplicate entry or Contact School Administrator/IT Personnel'])
-           }
-            if(e.status == 404){
-               displayAjaxErr([e.status + ' ' + e.statusText + ' - Requested Resource or Record Not Found'])
-           }
             enableBtn(btn);
             return e.status;
         });

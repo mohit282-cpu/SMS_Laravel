@@ -136,7 +136,7 @@ class Qs
     {
         $data = [
             'my_class_id', 'section_id', 'my_parent_id', 'parent_relationship',
-            'dorm_id', 'dorm_room_no', 'year_admitted', 'house', 'age',
+            'dorm_id', 'dorm_room_no', 'year_admitted', 'roll_no', 'house', 'age',
             'province_id', 'district_id', 'local_level_id', 'municipality', 'ward_no', 'tole', 'street',
         ];
 
@@ -384,10 +384,12 @@ class Qs
                     }
 
                     $nextYearBs = $activeYear->year_bs + 1;
-                    $nextShort = ($nextYearBs + 1) % 100;
-                    if (stripos($current, 'BS') !== false || stripos($activeYear->name, 'BS') !== false) {
-                        return sprintf('%04d/%02d BS', $nextYearBs, $nextShort);
+                    if (strpos($activeYear->name, '/') !== false) {
+                        $nextShort = ($nextYearBs + 1) % 100;
+                        $suffix = stripos($activeYear->name, 'BS') !== false ? ' BS' : '';
+                        return sprintf('%04d/%02d%s', $nextYearBs, $nextShort, $suffix);
                     }
+                    return (string) $nextYearBs;
                 }
             }
         } catch (\Exception $e) {

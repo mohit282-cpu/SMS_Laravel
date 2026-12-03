@@ -117,29 +117,26 @@ class StudentRecordController extends Controller
             }
         }
 
-        $ct = $this->my_class->findTypeByClass($req->my_class_id)->code;
-
         $data['user_type'] = 'student';
         $data['name'] = ucwords($req->name);
         $data['code'] = strtoupper(Str::random(10));
-        $tempPassword = Str::random(10);
-        $data['password'] = Hash::make($tempPassword);
-        session()->flash('temp_password', $tempPassword);
+        $defaultStudentPassword = 'Student@12';
+        $data['password'] = Hash::make($defaultStudentPassword);
         $data['photo'] = Qs::getDefaultUserImage();
-        $adm_no = $req->adm_no;
-        $appCode = Qs::getAppCode();
+        $adm_no = $req->filled('adm_no') ? strtoupper(trim((string) $req->adm_no)) : null;
 
         if ($adm_no) {
-            $candidateUsername = strtoupper($appCode . '/' . $ct . '/' . $sr['year_admitted'] . '/' . $adm_no);
-            if (User::where('username', $candidateUsername)->exists() || StudentRecord::where('adm_no', $candidateUsername)->exists() || StudentRecord::where('adm_no', $adm_no)->exists()) {
+            $myClassType = $this->my_class->findTypeByClass($req->my_class_id);
+            $ct = $myClassType ? $myClassType->code : '';
+            $legacyCandidate = strtoupper(Qs::getAppCode() . '/' . $ct . '/' . $sr['year_admitted'] . '/' . $adm_no);
+            if (
+                User::where('username', $adm_no)->exists()
+                || User::where('username', $legacyCandidate)->exists()
+                || StudentRecord::where('adm_no', $adm_no)->exists()
+                || StudentRecord::where('adm_no', $legacyCandidate)->exists()
+            ) {
                 return response()->json(['msg' => __('The specified admission number or generated student ID is already in use.')], 422);
             }
-            $data['username'] = $candidateUsername;
-        } else {
-            do {
-                $candidateUsername = strtoupper($appCode . '/' . $ct . '/' . $sr['year_admitted'] . '/' . mt_rand(10000, 99999));
-            } while (User::where('username', $candidateUsername)->exists() || StudentRecord::where('adm_no', $candidateUsername)->exists());
-            $data['username'] = $candidateUsername;
         }
 
         if($req->hasFile('photo')) {
@@ -158,12 +155,13 @@ class StudentRecordController extends Controller
             }
         }
 
-        return DB::transaction(function () use ($data, $sr, $req) {
+        return DB::transaction(function () use ($data, $sr, $req, $adm_no, $defaultStudentPassword) {
             // 1. Resolve or automatically create Parent account
             $parentId = null;
             $parentAccountAction = 'none';
             $parentUser = null;
             $activationToken = null;
+            $defaultParentPassword = 'Parent@12';
 
             // Priority A: Explicitly chosen existing parent from dropdown
             if (!empty($req->my_parent_id)) {
@@ -207,9 +205,12 @@ class StudentRecordController extends Controller
                         'msg' => __('The parent email address is already registered to another non-parent account.')
                     ], 422);
                 } elseif ($parentName) {
-                    // Automatically create new Parent account
+                    // Automatically create new Parent account with default credentials & auto-email if omitted
+                    if (empty($parentEmail)) {
+                        $parentEmail = $this->generateParentDefaultEmail($parentName);
+                    }
+
                     $parentCode = strtoupper(Str::random(10));
-                    $tempParentPassword = Str::random(32); // Secure non-predictable password
                     $activationToken = Str::random(64);
                     $activationTokenHash = hash('sha256', $activationToken);
                     $tokenExpiresAt = now()->addDays(7);
@@ -228,7 +229,7 @@ class StudentRecordController extends Controller
                         'phone2' => null,
                         'user_type' => 'parent',
                         'username' => $pUsername,
-                        'password' => Hash::make($tempParentPassword),
+                        'password' => Hash::make($defaultParentPassword),
                         'code' => $parentCode,
                         'photo' => Qs::getDefaultUserImage(),
                         'address' => $req->parent_address ?: ($data['address'] ?? null),
@@ -262,11 +263,20 @@ class StudentRecordController extends Controller
                 }
             }
 
-            // 2. Create student user
+            // 2. Generate progressive roll no & structured Student ID ({BatchYY}{ClassCode}{RollNo})
+            $generated = $this->generateNextRollAndStudentId(
+                (int) $sr['my_class_id'],
+                (string) ($sr['year_admitted'] ?: Qs::getCurrentSession()),
+                $adm_no
+            );
+            $data['username'] = $generated['student_id'];
+
+            // 3. Create student user
             $user = $this->user->create($data);
 
-            // 3. Create student record
+            // 4. Create student record
             $sr['adm_no'] = $data['username'];
+            $sr['roll_no'] = $generated['roll_no'];
             $sr['user_id'] = $user->id;
             $sr['session'] = Qs::getCurrentSession();
             $sr['my_parent_id'] = $parentId;
@@ -282,21 +292,37 @@ class StudentRecordController extends Controller
                 "Student admitted: '{$user->name}' (Adm No: {$sr['adm_no']})",
                 $user,
                 [],
-                ['name' => $user->name, 'adm_no' => $sr['adm_no'], 'my_class_id' => $sr['my_class_id'], 'session' => $sr['session'], 'parent_id' => $parentId],
+                ['name' => $user->name, 'adm_no' => $sr['adm_no'], 'roll_no' => $sr['roll_no'], 'my_class_id' => $sr['my_class_id'], 'session' => $sr['session'], 'parent_id' => $parentId],
                 'success'
             );
 
-            // Flash feedback and activation information to session
+            // Flash generated student & parent credentials to session
+            session()->flash('temp_password', $defaultStudentPassword);
+            session()->flash('student_username', $sr['adm_no']);
+            session()->flash('student_name', $user->name);
+            session()->flash('student_roll_no', $sr['roll_no']);
+
             if ($parentAccountAction === 'created_new' && $parentUser) {
                 $activationUrl = route('parent.activate', $activationToken);
                 session()->flash('parent_created_msg', __('Parent account automatically created for :name.', ['name' => $parentUser->name]));
                 session()->flash('parent_activation_url', $activationUrl);
                 session()->flash('parent_username', $parentUser->username);
+                session()->flash('parent_email', $parentUser->email);
+                session()->flash('parent_password', $defaultParentPassword);
             } elseif ($parentAccountAction === 'associated_existing' && $parentUser) {
                 session()->flash('parent_linked_msg', __('Student successfully linked to existing parent account (:name).', ['name' => $parentUser->name]));
             }
 
-            return Qs::jsonStoreOk();
+            return response()->json([
+                'ok' => true,
+                'msg' => __('msg.store_ok'),
+                'student_id' => $sr['adm_no'],
+                'roll_no' => $sr['roll_no'],
+                'student_password' => $defaultStudentPassword,
+                'parent_username' => ($parentAccountAction === 'created_new' && $parentUser) ? $parentUser->username : null,
+                'parent_email' => ($parentAccountAction === 'created_new' && $parentUser) ? $parentUser->email : null,
+                'parent_password' => ($parentAccountAction === 'created_new' && $parentUser) ? $defaultParentPassword : null,
+            ]);
         });
     }
 
@@ -409,6 +435,7 @@ class StudentRecordController extends Controller
         $data['sr'] = $this->student->getRecord(['id' => $sr_id])->first();
         if(!$data['sr']){return Qs::goWithDanger();}
         $data['my_classes'] = $this->my_class->all();
+        $data['sections'] = $this->my_class->getClassSections($data['sr']->my_class_id);
         $data['parents'] = $this->user->getUserByType('parent');
         $data['dorms'] = $this->student->getAllDorms();
         $data['states'] = $this->loc->getStates();
@@ -514,9 +541,10 @@ class StudentRecordController extends Controller
 
         $studentName = $studentUser ? $studentUser->name : ($sr && $sr->user ? $sr->user->name : "Student #{$st_id}");
         $studentCode = $studentUser ? $studentUser->code : ($sr && $sr->user ? $sr->user->code : null);
+        $parentId = $sr ? $sr->my_parent_id : null;
 
         // Transactional Database Mutation
-        DB::transaction(function () use ($sr, $studentUser, $st_id, $studentName, $studentCode) {
+        DB::transaction(function () use ($sr, $studentUser, $st_id, $studentName, $studentCode, $parentId) {
             if ($sr) {
                 $sr->delete();
             }
@@ -525,12 +553,31 @@ class StudentRecordController extends Controller
                 $this->user->delete($studentUser->id);
             }
 
+            $deletedOrphanParent = null;
+            if ($parentId) {
+                $hasRemainingLinkedStudent = StudentRecord::where('my_parent_id', $parentId)->exists();
+                if (!$hasRemainingLinkedStudent) {
+                    $orphanParent = User::where('id', $parentId)->where('user_type', 'parent')->first();
+                    if ($orphanParent) {
+                        $deletedOrphanParent = [
+                            'parent_id' => $orphanParent->id,
+                            'parent_name' => $orphanParent->name,
+                            'parent_email' => $orphanParent->email,
+                        ];
+                        if (class_exists(\App\Models\PushSubscription::class)) {
+                            \App\Models\PushSubscription::where('user_id', $orphanParent->id)->delete();
+                        }
+                        $this->user->delete($orphanParent->id);
+                    }
+                }
+            }
+
             app(\App\Services\AuditLogService::class)->log(
                 'student.delete',
                 'students',
-                "Deleted student '{$studentName}' (User ID: {$st_id})",
+                "Deleted student '{$studentName}' (User ID: {$st_id})" . ($deletedOrphanParent ? " and orphan parent '{$deletedOrphanParent['parent_name']}' (ID: {$deletedOrphanParent['parent_id']})" : ''),
                 null,
-                ['user_id' => $st_id, 'name' => $studentName, 'code' => $studentCode],
+                array_merge(['user_id' => $st_id, 'name' => $studentName, 'code' => $studentCode], $deletedOrphanParent ?? []),
                 [],
                 'success'
             );
@@ -549,6 +596,99 @@ class StudentRecordController extends Controller
         }
 
         return back()->with('flash_success', __('msg.del_ok'));
+    }
+
+    /**
+     * Compute the next progressive roll number per class & batch and build {BatchYY}{ClassCode}{RollNo}.
+     *
+     * @return array{roll_no: int, student_id: string}
+     */
+    protected function generateNextRollAndStudentId(int $classId, string $yearAdmitted, ?string $customAdmNo = null): array
+    {
+        $maxRoll = (int) StudentRecord::where('my_class_id', $classId)
+            ->where('year_admitted', $yearAdmitted)
+            ->lockForUpdate()
+            ->max('roll_no');
+
+        $existingCount = (int) StudentRecord::where('my_class_id', $classId)
+            ->where('year_admitted', $yearAdmitted)
+            ->count();
+
+        $rollNo = max($maxRoll, $existingCount) + 1;
+
+        if ($customAdmNo) {
+            return [
+                'roll_no' => $rollNo,
+                'student_id' => $customAdmNo,
+            ];
+        }
+
+        $batchDigits = preg_replace('/\D/', '', $yearAdmitted);
+        $batchYy = strlen($batchDigits) >= 4
+            ? substr($batchDigits, 2, 2)
+            : str_pad(substr($batchDigits ?: date('y'), -2), 2, '0', STR_PAD_LEFT);
+
+        $myClass = \App\Models\MyClass::find($classId);
+        $rawClassCode = $myClass && !blank($myClass->code)
+            ? trim((string) $myClass->code)
+            : (string) $classId;
+        $classCode = ctype_digit($rawClassCode) && strlen($rawClassCode) < 3
+            ? str_pad($rawClassCode, 3, '0', STR_PAD_LEFT)
+            : $rawClassCode;
+
+        do {
+            $rollPadded = str_pad((string) $rollNo, 2, '0', STR_PAD_LEFT);
+            $candidateId = $batchYy . $classCode . $rollPadded;
+            $exists = User::where('username', $candidateId)->exists()
+                || StudentRecord::where('adm_no', $candidateId)->exists();
+            if ($exists) {
+                $rollNo++;
+            }
+        } while ($exists);
+
+        return [
+            'roll_no' => $rollNo,
+            'student_id' => $candidateId,
+        ];
+    }
+
+    /**
+     * Generate a unique default parent email from their first name + 2 random digits.
+     */
+    protected function generateParentDefaultEmail(string $parentName): string
+    {
+        $firstWord = strtolower((string) Str::before(trim($parentName), ' '));
+        $firstNameClean = preg_replace('/[^a-z0-9]/', '', $firstWord) ?: 'parent';
+
+        $domain = 'smsacademy.edu';
+        $systemEmail = (string) Qs::getSetting('system_email');
+        if (str_contains($systemEmail, '@')) {
+            $parsedDomain = strtolower(trim((string) Str::after($systemEmail, '@')));
+            if ($parsedDomain !== '') {
+                $domain = $parsedDomain;
+            }
+        }
+
+        for ($attempt = 0; $attempt < 150; $attempt++) {
+            $randomTwoDigits = str_pad((string) random_int(0, 99), 2, '0', STR_PAD_LEFT);
+            $candidate = $firstNameClean . $randomTwoDigits . '@' . $domain;
+            if (!User::where('email', $candidate)->exists()) {
+                return $candidate;
+            }
+        }
+
+        for ($i = 0; $i < 100; $i++) {
+            $candidate = $firstNameClean . str_pad((string) $i, 2, '0', STR_PAD_LEFT) . '@' . $domain;
+            if (!User::where('email', $candidate)->exists()) {
+                return $candidate;
+            }
+        }
+
+        do {
+            $candidate = $firstNameClean . random_int(100, 999) . '@' . $domain;
+        } while (User::where('email', $candidate)->exists());
+
+        return $candidate;
     }
 
 }

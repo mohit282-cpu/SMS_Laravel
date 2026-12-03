@@ -16,7 +16,7 @@ class AcademicYearsTableSeeder extends Seeder
     {
         $years = [
             [
-                'name' => '2083/84 BS',
+                'name' => '2083',
                 'year_bs' => 2083,
                 'start_date' => '2026-04-14',
                 'end_date' => '2027-04-13',
@@ -24,10 +24,10 @@ class AcademicYearsTableSeeder extends Seeder
                 'end_date_bs' => '2083-12-30',
                 'is_active' => true,
                 'is_closed' => false,
-                'description' => 'Current Academic Session 2083/84',
+                'description' => 'Current Academic Session 2083',
             ],
             [
-                'name' => '2082/83 BS',
+                'name' => '2082',
                 'year_bs' => 2082,
                 'start_date' => '2025-04-14',
                 'end_date' => '2026-04-13',
@@ -35,7 +35,7 @@ class AcademicYearsTableSeeder extends Seeder
                 'end_date_bs' => '2082-12-30',
                 'is_active' => false,
                 'is_closed' => true,
-                'description' => 'Previous Academic Session 2082/83 (Archived)',
+                'description' => 'Previous Academic Session 2082 (Archived)',
             ],
         ];
 

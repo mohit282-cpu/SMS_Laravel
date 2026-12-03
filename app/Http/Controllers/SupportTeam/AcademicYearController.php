@@ -32,53 +32,20 @@ class AcademicYearController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:50',
-            'year_bs' => 'required|integer|min:2000|max:2090',
-            'start_date_bs' => 'required|string|regex:/^\d{4}-\d{2}-\d{2}$/',
-            'end_date_bs' => 'required|string|regex:/^\d{4}-\d{2}-\d{2}$/',
-        ]);
-
-        if (!$this->bsService->isValidBsDate($request->start_date_bs)) {
-            return back()->withInput()->with('flash_danger', __('Invalid start Bikram Sambat (BS) date.'));
-        }
-        if (!$this->bsService->isValidBsDate($request->end_date_bs)) {
-            return back()->withInput()->with('flash_danger', __('Invalid end Bikram Sambat (BS) date.'));
-        }
-
-        $startYear = (int) substr($request->start_date_bs, 0, 4);
-        $endYear = (int) substr($request->end_date_bs, 0, 4);
-
-        if ($startYear !== (int) $request->year_bs) {
-            return back()->withInput()->with('flash_danger', __('The academic year (BS) must match the start year of the session start date.'));
-        }
-        if ($endYear < $startYear) {
-            return back()->withInput()->with('flash_danger', __('The session end date year cannot be earlier than start date year.'));
-        }
-        if ($endYear > $startYear + 1) {
-            return back()->withInput()->with('flash_danger', __('An academic session cannot span more than two calendar years.'));
-        }
-
-        try {
-            $convStart = $this->bsService->bsToAd($request->start_date_bs);
-            $convEnd = $this->bsService->bsToAd($request->end_date_bs);
-        } catch (\Exception $e) {
-            return back()->withInput()->with('flash_danger', __('Invalid BS date: ') . $e->getMessage());
-        }
-
-        if ($convEnd['ad_date'] <= $convStart['ad_date']) {
-            return back()->withInput()->with('flash_danger', __('End date must be greater than start date.'));
+        $resolved = $this->resolveAndValidateBsSession($request);
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
         }
 
         $shouldActivate = $request->has('is_active') || (AcademicYear::where('is_active', true)->where('is_closed', false)->count() === 0);
 
         $ay = AcademicYear::create([
-            'name' => trim($request->name),
-            'year_bs' => $request->year_bs,
-            'start_date' => $convStart['ad_date'],
-            'end_date' => $convEnd['ad_date'],
-            'start_date_bs' => $request->start_date_bs,
-            'end_date_bs' => $request->end_date_bs,
+            'name' => $resolved['name'],
+            'year_bs' => $resolved['year_bs'],
+            'start_date' => $resolved['start_ad'],
+            'end_date' => $resolved['end_ad'],
+            'start_date_bs' => $resolved['start_date_bs'],
+            'end_date_bs' => $resolved['end_date_bs'],
             'is_active' => false, // Will be set by activateSession if applicable
             'is_closed' => false,
             'description' => $request->description,
@@ -109,42 +76,9 @@ class AcademicYearController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:50',
-            'year_bs' => 'required|integer|min:2000|max:2090',
-            'start_date_bs' => 'required|string|regex:/^\d{4}-\d{2}-\d{2}$/',
-            'end_date_bs' => 'required|string|regex:/^\d{4}-\d{2}-\d{2}$/',
-        ]);
-
-        if (!$this->bsService->isValidBsDate($request->start_date_bs)) {
-            return back()->withInput()->with('flash_danger', __('Invalid start Bikram Sambat (BS) date.'));
-        }
-        if (!$this->bsService->isValidBsDate($request->end_date_bs)) {
-            return back()->withInput()->with('flash_danger', __('Invalid end Bikram Sambat (BS) date.'));
-        }
-
-        $startYear = (int) substr($request->start_date_bs, 0, 4);
-        $endYear = (int) substr($request->end_date_bs, 0, 4);
-
-        if ($startYear !== (int) $request->year_bs) {
-            return back()->withInput()->with('flash_danger', __('The academic year (BS) must match the start year of the session start date.'));
-        }
-        if ($endYear < $startYear) {
-            return back()->withInput()->with('flash_danger', __('The session end date year cannot be earlier than start date year.'));
-        }
-        if ($endYear > $startYear + 1) {
-            return back()->withInput()->with('flash_danger', __('An academic session cannot span more than two calendar years.'));
-        }
-
-        try {
-            $convStart = $this->bsService->bsToAd($request->start_date_bs);
-            $convEnd = $this->bsService->bsToAd($request->end_date_bs);
-        } catch (\Exception $e) {
-            return back()->withInput()->with('flash_danger', __('Invalid BS date: ') . $e->getMessage());
-        }
-
-        if ($convEnd['ad_date'] <= $convStart['ad_date']) {
-            return back()->withInput()->with('flash_danger', __('End date must be greater than start date.'));
+        $resolved = $this->resolveAndValidateBsSession($request);
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
         }
 
         $ay = AcademicYear::findOrFail($id);
@@ -156,12 +90,12 @@ class AcademicYearController extends Controller
         }
 
         $ay->update([
-            'name' => trim($request->name),
-            'year_bs' => $request->year_bs,
-            'start_date' => $convStart['ad_date'],
-            'end_date' => $convEnd['ad_date'],
-            'start_date_bs' => $request->start_date_bs,
-            'end_date_bs' => $request->end_date_bs,
+            'name' => $resolved['name'],
+            'year_bs' => $resolved['year_bs'],
+            'start_date' => $resolved['start_ad'],
+            'end_date' => $resolved['end_ad'],
+            'start_date_bs' => $resolved['start_date_bs'],
+            'end_date_bs' => $resolved['end_date_bs'],
             'description' => $request->description,
         ]);
 
@@ -262,5 +196,79 @@ class AcademicYearController extends Controller
         $ay->delete();
 
         return back()->with('flash_success', __('Academic session deleted successfully.'));
+    }
+
+    /**
+     * Validate BS session fields, defaulting batch dates to Baishakh 1 through Chaitra 30.
+     *
+     * @return array|\Illuminate\Http\RedirectResponse
+     */
+    protected function resolveAndValidateBsSession(Request $request)
+    {
+        $request->validate([
+            'name' => 'nullable|string|max:50',
+            'year_bs' => 'required|integer|min:2000|max:2090',
+            'start_date_bs' => 'nullable|string|regex:/^\d{4}-\d{2}-\d{2}$/',
+            'end_date_bs' => 'nullable|string|regex:/^\d{4}-\d{2}-\d{2}$/',
+        ]);
+
+        $yearBs = (int) $request->year_bs;
+        $name = trim((string) $request->input('name', ''));
+        if ($name === '') {
+            $name = (string) $yearBs;
+        }
+
+        $startDateBs = trim((string) $request->input('start_date_bs', ''));
+        if ($startDateBs === '') {
+            $startDateBs = sprintf('%04d-01-01', $yearBs);
+        }
+
+        $endDateBs = trim((string) $request->input('end_date_bs', ''));
+        if ($endDateBs === '') {
+            $candidateEnd = sprintf('%04d-12-30', $yearBs);
+            $endDateBs = $this->bsService->isValidBsDate($candidateEnd)
+                ? $candidateEnd
+                : sprintf('%04d-12-29', $yearBs);
+        }
+
+        if (!$this->bsService->isValidBsDate($startDateBs)) {
+            return back()->withInput()->with('flash_danger', __('Invalid start Bikram Sambat (BS) date.'));
+        }
+        if (!$this->bsService->isValidBsDate($endDateBs)) {
+            return back()->withInput()->with('flash_danger', __('Invalid end Bikram Sambat (BS) date.'));
+        }
+
+        $startYear = (int) substr($startDateBs, 0, 4);
+        $endYear = (int) substr($endDateBs, 0, 4);
+
+        if ($startYear !== $yearBs) {
+            return back()->withInput()->with('flash_danger', __('The academic year (BS) must match the start year of the session start date.'));
+        }
+        if ($endYear < $startYear) {
+            return back()->withInput()->with('flash_danger', __('The session end date year cannot be earlier than start date year.'));
+        }
+        if ($endYear > $startYear + 1) {
+            return back()->withInput()->with('flash_danger', __('An academic session cannot span more than two calendar years.'));
+        }
+
+        try {
+            $convStart = $this->bsService->bsToAd($startDateBs);
+            $convEnd = $this->bsService->bsToAd($endDateBs);
+        } catch (\Exception $e) {
+            return back()->withInput()->with('flash_danger', __('Invalid BS date: ') . $e->getMessage());
+        }
+
+        if ($convEnd['ad_date'] <= $convStart['ad_date']) {
+            return back()->withInput()->with('flash_danger', __('End date must be greater than start date.'));
+        }
+
+        return [
+            'name' => $name,
+            'year_bs' => $yearBs,
+            'start_date_bs' => $startDateBs,
+            'end_date_bs' => $endDateBs,
+            'start_ad' => $convStart['ad_date'],
+            'end_ad' => $convEnd['ad_date'],
+        ];
     }
 }

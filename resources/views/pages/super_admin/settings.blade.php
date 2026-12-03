@@ -25,11 +25,11 @@
                                 <select data-placeholder="Choose..." required name="current_session" id="current_session" class="select-search form-control">
                                     <option value=""></option>
                                     @php
-                                        $currentSessionVal = $s['current_session'] ?? '2083/84 BS';
+                                        $currentSessionVal = $s['current_session'] ?? '2083';
                                         $academicYearsList = class_exists(\App\Models\AcademicYear::class) ? \App\Models\AcademicYear::orderBy('year_bs', 'desc')->pluck('name')->toArray() : [];
                                         $presetSessions = array_unique(array_merge(
                                             $academicYearsList,
-                                            ['2083/84 BS', '2082/83 BS', '2081/82 BS', '2080/81 BS'],
+                                            ['2084', '2083', '2082', '2081', '2080'],
                                             [$currentSessionVal]
                                         ));
                                     @endphp

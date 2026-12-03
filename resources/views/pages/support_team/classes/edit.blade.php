@@ -47,6 +47,12 @@
                             <span class="form-text text-muted font-size-xs">{{ __('The official academic title for this grade.') }}</span>
                         </div>
 
+                        <div class="form-group mb-3">
+                            <label class="font-weight-semibold">{{ __('Class / Department Code') }}:</label>
+                            <input name="code" value="{{ $c->code }}" maxlength="20" type="text" class="form-control" placeholder="{{ __('e.g. 700') }}">
+                            <span class="form-text text-muted font-size-xs">{{ __('Used in Student IDs (e.g. 8170028 = Year 81 + Code 700 + Roll 28).') }}</span>
+                        </div>
+
                         <div class="form-group mb-4">
                             <label class="font-weight-semibold">{{ __('Class Level / Type') }}:</label>
                             <input class="form-control bg-light" disabled="disabled" value="{{ $c->class_type->name ?? '' }}" title="{{ __('Class Type is locked') }}" type="text">

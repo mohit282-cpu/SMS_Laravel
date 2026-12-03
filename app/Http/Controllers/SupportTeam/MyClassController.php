@@ -41,7 +41,15 @@ class MyClassController extends Controller
 
     public function store(ClassCreate $req)
     {
-        $data = $req->all();
+        $data = $req->only(['name', 'code', 'class_type_id']);
+        $rawCode = isset($data['code']) ? trim((string) $data['code']) : '';
+        if ($rawCode !== '') {
+            $data['code'] = ctype_digit($rawCode) && strlen($rawCode) < 3
+                ? str_pad($rawCode, 3, '0', STR_PAD_LEFT)
+                : strtoupper($rawCode);
+        } else {
+            $data['code'] = MyClass::generateNextCode();
+        }
         $mc = $this->my_class->create($data);
 
         // Create Default Section
@@ -65,7 +73,17 @@ class MyClassController extends Controller
 
     public function update(ClassUpdate $req, $id)
     {
-        $data = $req->only(['name']);
+        $data = $req->only(['name', 'code']);
+        if (array_key_exists('code', $data)) {
+            $trimmed = trim((string) $data['code']);
+            if ($trimmed !== '') {
+                $data['code'] = ctype_digit($trimmed) && strlen($trimmed) < 3
+                    ? str_pad($trimmed, 3, '0', STR_PAD_LEFT)
+                    : strtoupper($trimmed);
+            } else {
+                $data['code'] = MyClass::generateNextCode();
+            }
+        }
         $this->my_class->update($id, $data);
 
         return Qs::jsonUpdateOk();
