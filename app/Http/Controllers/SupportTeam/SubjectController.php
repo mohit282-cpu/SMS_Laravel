@@ -38,9 +38,14 @@ class SubjectController extends Controller
     public function store(SubjectCreate $req)
     {
         $data = $req->only(['name', 'slug', 'teacher_id']);
-        if (empty($data['slug'])) {
+        $data['name'] = trim((string) $data['name']);
+        $data['slug'] = trim((string) ($data['slug'] ?? ''));
+        if ($data['slug'] === '') {
             $clean = preg_replace('/[^A-Za-z0-9]/', '', $data['name']);
             $data['slug'] = strtoupper(substr($clean, 0, 5) ?: 'SUB');
+        }
+        if (empty($data['teacher_id'])) {
+            $data['teacher_id'] = null;
         }
 
         $classIds = $req->input('my_class_ids');
@@ -49,14 +54,28 @@ class SubjectController extends Controller
         }
 
         $created = 0;
-        foreach (array_unique(array_filter($classIds)) as $classId) {
-            $exists = \App\Models\Subject::where('my_class_id', $classId)
-                ->whereRaw('LOWER(name) = ?', [strtolower(trim($data['name']))])
-                ->exists();
-            if (!$exists) {
-                $this->my_class->createSubject(array_merge($data, ['my_class_id' => $classId]));
-                $created++;
+        try {
+            foreach (array_unique(array_filter($classIds)) as $classId) {
+                $exists = \App\Models\Subject::where('my_class_id', $classId)
+                    ->whereRaw('LOWER(name) = ?', [strtolower($data['name'])])
+                    ->exists();
+                if (!$exists) {
+                    $this->my_class->createSubject(array_merge($data, ['my_class_id' => $classId]));
+                    $created++;
+                }
             }
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Illuminate\Support\Facades\Log::warning('Subject store query failure prevented 500: ' . $e->getMessage());
+            if ((string) $e->getCode() === '23000' && str_contains($e->getMessage(), 'teacher_id')) {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => __('Please select a Subject Teacher or run database migrations on the server so optional teacher assignment is supported.')
+                ], 422);
+            }
+            if ((string) $e->getCode() === '23000' || str_contains($e->getMessage(), 'Duplicate entry')) {
+                return response()->json(['ok' => false, 'msg' => __('Subject already exists for the selected class(es).')], 422);
+            }
+            throw $e;
         }
 
         if ($created === 0) {
@@ -77,8 +96,25 @@ class SubjectController extends Controller
 
     public function update(SubjectUpdate $req, $id)
     {
-        $data = $req->all();
-        $this->my_class->updateSubject($id, $data);
+        $data = $req->only(['name', 'slug', 'my_class_id', 'teacher_id']);
+        $data['name'] = trim((string) $data['name']);
+        $data['slug'] = trim((string) ($data['slug'] ?? ''));
+        if ($data['slug'] === '') {
+            $clean = preg_replace('/[^A-Za-z0-9]/', '', $data['name']);
+            $data['slug'] = strtoupper(substr($clean, 0, 5) ?: 'SUB');
+        }
+        if (empty($data['teacher_id'])) {
+            $data['teacher_id'] = null;
+        }
+
+        try {
+            $this->my_class->updateSubject($id, $data);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ((string) $e->getCode() === '23000' || str_contains($e->getMessage(), 'Duplicate entry')) {
+                return response()->json(['ok' => false, 'msg' => __('Subject with this name already exists in the selected class.')], 422);
+            }
+            throw $e;
+        }
 
         return Qs::jsonUpdateOk();
     }

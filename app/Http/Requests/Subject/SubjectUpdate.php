@@ -41,7 +41,14 @@ class SubjectUpdate extends FormRequest
     {
         $input = $this->all();
 
-        $input['teacher_id'] = $input['teacher_id'] ? Qs::decodeHash($input['teacher_id']) : NULL;
+        if (!empty($input['teacher_id'])) {
+            $decoded = Qs::decodeHash($input['teacher_id']);
+            $input['teacher_id'] = $decoded !== ''
+                ? (int) $decoded
+                : (is_numeric($input['teacher_id']) ? (int) $input['teacher_id'] : null);
+        } else {
+            $input['teacher_id'] = null;
+        }
 
         $this->getInputSource()->replace($input);
 
