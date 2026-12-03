@@ -24,7 +24,21 @@ class SubjectUpdate extends FormRequest
             'name' => 'required|string|min:3',
             'my_class_id' => 'required',
             'teacher_id' => 'sometimes|nullable|exists:users,id',
-            'slug' => 'nullable|string|min:3',
+            'slug' => 'nullable|string|min:2|max:20',
+            'has_practical' => 'sometimes|boolean',
+            'credit_hour' => 'nullable|numeric|min:0.5|max:20',
+            'theory_internal_max' => 'nullable|numeric|min:0|max:500',
+            'theory_internal_pass' => 'nullable|numeric|min:0|max:500',
+            'theory_final_max' => 'nullable|numeric|min:0|max:500',
+            'theory_final_pass' => 'nullable|numeric|min:0|max:500',
+            'practical_internal_max' => 'nullable|numeric|min:0|max:500',
+            'practical_internal_pass' => 'nullable|numeric|min:0|max:500',
+            'practical_final_max' => 'nullable|numeric|min:0|max:500',
+            'practical_final_pass' => 'nullable|numeric|min:0|max:500',
+            'theory_max' => 'nullable|numeric|min:0|max:1000',
+            'theory_pass' => 'nullable|numeric|min:0|max:1000',
+            'practical_max' => 'nullable|numeric|min:0|max:1000',
+            'practical_pass' => 'nullable|numeric|min:0|max:1000',
         ];
     }
 
@@ -49,6 +63,8 @@ class SubjectUpdate extends FormRequest
         } else {
             $input['teacher_id'] = null;
         }
+
+        $input['has_practical'] = filter_var($input['has_practical'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         $this->getInputSource()->replace($input);
 

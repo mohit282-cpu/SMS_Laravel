@@ -31,7 +31,7 @@
     </div>
 
     <div class="row justify-content-center">
-        <div class="col-lg-7">
+        <div class="col-lg-8">
             <div class="card sms-card border-0 shadow-sm" style="border-radius: 14px;">
                 <div class="card-header bg-white py-3 border-bottom" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
                     <h5 class="font-weight-bold mb-0 text-dark">
@@ -68,7 +68,7 @@
 
                         <div class="form-group mb-4">
                             <label for="teacher_id" class="font-weight-semibold">{{ __('Subject Teacher') }}:</label>
-                            <select data-placeholder="{{ __('Search Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id">
+                            <select data-placeholder="{{ __('Search Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id" style="min-height: 44px;">
                                 <option value="">{{ __('None (Unassigned)') }}</option>
                                 @foreach($teachers as $t)
                                     <option {{ $s->teacher_id == $t->id ? 'selected' : '' }} value="{{ Qs::hash($t->id) }}">{{ $t->name }}</option>
@@ -77,11 +77,13 @@
                             <span class="form-text text-muted font-size-xs">{{ __('Designated faculty instructor for this course.') }}</span>
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center pt-2">
-                            <a href="{{ route('subjects.index') }}" class="btn btn-light font-weight-semibold shadow-sm" style="border-radius: 8px;">
+                        @include('pages.support_team.subjects.partials._marking_scheme_fields', ['s' => $s, 'prefix' => 'edit_subj'])
+
+                        <div class="d-flex flex-column-reverse flex-sm-row justify-content-between align-items-stretch align-items-sm-center pt-2" style="gap: 0.75rem;">
+                            <a href="{{ route('subjects.index') }}" class="btn btn-light font-weight-semibold shadow-sm d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; min-height: 44px;">
                                 <i class="icon-arrow-left7 mr-1"></i>{{ __('Cancel') }}
                             </a>
-                            <button type="submit" class="btn btn-primary font-weight-semibold px-4 shadow-sm" style="border-radius: 8px;">
+                            <button type="submit" class="btn btn-primary font-weight-semibold px-4 shadow-sm d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; min-height: 44px;">
                                 <i class="icon-checkmark4 mr-1"></i>{{ __('Save Changes') }}
                             </button>
                         </div>

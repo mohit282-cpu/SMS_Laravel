@@ -27,6 +27,20 @@ class SubjectCreate extends FormRequest
             'my_class_ids.*' => 'exists:my_classes,id',
             'teacher_id' => 'nullable|exists:users,id',
             'slug' => 'nullable|string|min:2|max:20',
+            'has_practical' => 'sometimes|boolean',
+            'credit_hour' => 'nullable|numeric|min:0.5|max:20',
+            'theory_internal_max' => 'nullable|numeric|min:0|max:500',
+            'theory_internal_pass' => 'nullable|numeric|min:0|max:500',
+            'theory_final_max' => 'nullable|numeric|min:0|max:500',
+            'theory_final_pass' => 'nullable|numeric|min:0|max:500',
+            'practical_internal_max' => 'nullable|numeric|min:0|max:500',
+            'practical_internal_pass' => 'nullable|numeric|min:0|max:500',
+            'practical_final_max' => 'nullable|numeric|min:0|max:500',
+            'practical_final_pass' => 'nullable|numeric|min:0|max:500',
+            'theory_max' => 'nullable|numeric|min:0|max:1000',
+            'theory_pass' => 'nullable|numeric|min:0|max:1000',
+            'practical_max' => 'nullable|numeric|min:0|max:1000',
+            'practical_pass' => 'nullable|numeric|min:0|max:1000',
         ];
     }
 
@@ -52,6 +66,8 @@ class SubjectCreate extends FormRequest
         } else {
             $input['teacher_id'] = null;
         }
+
+        $input['has_practical'] = filter_var($input['has_practical'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         $this->getInputSource()->replace($input);
 

@@ -11,7 +11,10 @@ class Mark extends Eloquent
         't1', 't2', 't3', 't4', 'tca', 'exm', 'tex1', 'tex2', 'tex3',
         'sub_pos', 'cum', 'cum_ave', 'grade_id', 'year', 'exam_id',
         'subject_id', 'my_class_id', 'student_id', 'section_id',
-        'theory_mark', 'practical_mark', 'total_mark', 'gpa_point', 'grade_name',
+        'theory_mark', 'practical_mark',
+        'theory_internal_mark', 'theory_final_mark',
+        'practical_internal_mark', 'practical_final_mark',
+        'total_mark', 'gpa_point', 'grade_name',
         'is_absent', 'is_exempt', 'is_passed', 'remarks', 'updated_by'
     ];
 
@@ -21,6 +24,10 @@ class Mark extends Eloquent
         'is_passed' => 'boolean',
         'theory_mark' => 'float',
         'practical_mark' => 'float',
+        'theory_internal_mark' => 'float',
+        'theory_final_mark' => 'float',
+        'practical_internal_mark' => 'float',
+        'practical_final_mark' => 'float',
         'total_mark' => 'float',
         'gpa_point' => 'float',
     ];

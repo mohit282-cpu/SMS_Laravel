@@ -327,6 +327,8 @@ class MarkController extends Controller
             $d['subjects'] = $this->my_class->findSubjectByTeacher(Auth::user()->id)->where('my_class_id', $class_id);
         }
         $d['selected'] = true;
+        $d['subject'] = $sub;
+        $d['scheme'] = $sub->getEffectiveScheme();
         $d['class_type'] = $this->my_class->findTypeByClass($class_id);
         return view('pages.support_team.marks.manage', $d);
     }
@@ -366,11 +368,34 @@ class MarkController extends Controller
 
         \Illuminate\Support\Facades\DB::beginTransaction();
         try {
+            $scheme = $subject ? $subject->getEffectiveScheme() : [
+                'has_practical' => false,
+                'theory_internal_max' => 20.0,
+                'theory_internal_pass' => 8.0,
+                'theory_final_max' => 80.0,
+                'theory_final_pass' => 32.0,
+                'theory_max' => 100.0,
+                'theory_pass' => 40.0,
+                'practical_internal_max' => 0.0,
+                'practical_internal_pass' => 0.0,
+                'practical_final_max' => 0.0,
+                'practical_final_pass' => 0.0,
+                'practical_max' => 0.0,
+                'practical_pass' => 0.0,
+                'total_max' => 100.0,
+                'total_pass' => 40.0,
+            ];
+
             /** Test, Exam, Grade **/
             foreach($marks->sortBy('user.name') as $mk)
             {
                 $all_st_ids[] = $mk->student_id;
-                $oldValues = $mk->only(['theory_mark', 'practical_mark', 'total_mark', 'gpa_point', 'grade_name', 'is_absent', 'is_exempt']);
+                $oldValues = $mk->only([
+                    'theory_mark', 'practical_mark',
+                    'theory_internal_mark', 'theory_final_mark',
+                    'practical_internal_mark', 'practical_final_mark',
+                    'total_mark', 'gpa_point', 'grade_name', 'is_absent', 'is_exempt'
+                ]);
 
                 $isAbsent = isset($mks['absent_'.$mk->id]) && $mks['absent_'.$mk->id] == '1';
                 $isExempt = isset($mks['exempt_'.$mk->id]) && $mks['exempt_'.$mk->id] == '1';
@@ -379,25 +404,91 @@ class MarkController extends Controller
                     return response()->json(['ok' => false, 'msg' => __('A student cannot be marked both Absent and Exempt for the same subject.')], 422);
                 }
 
-                $rawTheory = $mks['theory_'.$mk->id] ?? ($mks['exm_'.$mk->id] ?? null);
-                $rawPractical = $mks['practical_'.$mk->id] ?? ($mks['t1_'.$mk->id] ?? null);
+                $hasSplitTheory = array_key_exists('theory_internal_'.$mk->id, $mks) || array_key_exists('theory_final_'.$mk->id, $mks);
+                $hasSplitPractical = array_key_exists('practical_internal_'.$mk->id, $mks) || array_key_exists('practical_final_'.$mk->id, $mks);
 
-                if ($rawTheory !== null && $rawTheory !== '' && !is_numeric($rawTheory)) {
-                    \Illuminate\Support\Facades\DB::rollBack();
-                    return response()->json(['ok' => false, 'msg' => __('Theory marks must be numeric.')], 422);
+                $theoryInternal = null;
+                $theoryFinal = null;
+                $practicalInternal = null;
+                $practicalFinal = null;
+
+                if ($hasSplitTheory) {
+                    $rawTInt = $mks['theory_internal_'.$mk->id] ?? null;
+                    $rawTFin = $mks['theory_final_'.$mk->id] ?? null;
+
+                    if (($rawTInt !== null && $rawTInt !== '' && !is_numeric($rawTInt))
+                        || ($rawTFin !== null && $rawTFin !== '' && !is_numeric($rawTFin))) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Theory Internal and Final marks must be numeric.')], 422);
+                    }
+
+                    $theoryInternal = ($rawTInt !== null && $rawTInt !== '') ? (float) $rawTInt : null;
+                    $theoryFinal = ($rawTFin !== null && $rawTFin !== '') ? (float) $rawTFin : null;
+
+                    if ($theoryInternal !== null && ($theoryInternal < 0 || $theoryInternal > $scheme['theory_internal_max'])) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Theory Internal (I) marks must be between 0 and :max', ['max' => $scheme['theory_internal_max']])], 422);
+                    }
+                    if ($theoryFinal !== null && ($theoryFinal < 0 || $theoryFinal > $scheme['theory_final_max'])) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Theory Final (F) marks must be between 0 and :max', ['max' => $scheme['theory_final_max']])], 422);
+                    }
+
+                    $theoryMark = ($theoryInternal !== null || $theoryFinal !== null)
+                        ? round(($theoryInternal ?? 0) + ($theoryFinal ?? 0), 2)
+                        : null;
+                } else {
+                    $rawTheory = $mks['theory_'.$mk->id] ?? ($mks['exm_'.$mk->id] ?? null);
+                    if ($rawTheory !== null && $rawTheory !== '' && !is_numeric($rawTheory)) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Theory marks must be numeric.')], 422);
+                    }
+                    $theoryMark = ($rawTheory !== null && $rawTheory !== '') ? (float) $rawTheory : null;
                 }
-                if ($rawPractical !== null && $rawPractical !== '' && !is_numeric($rawPractical)) {
-                    \Illuminate\Support\Facades\DB::rollBack();
-                    return response()->json(['ok' => false, 'msg' => __('Practical marks must be numeric.')], 422);
+
+                if ($hasSplitPractical) {
+                    $rawPInt = $mks['practical_internal_'.$mk->id] ?? null;
+                    $rawPFin = $mks['practical_final_'.$mk->id] ?? null;
+
+                    if (($rawPInt !== null && $rawPInt !== '' && !is_numeric($rawPInt))
+                        || ($rawPFin !== null && $rawPFin !== '' && !is_numeric($rawPFin))) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Practical Internal and Final marks must be numeric.')], 422);
+                    }
+
+                    $practicalInternal = ($rawPInt !== null && $rawPInt !== '') ? (float) $rawPInt : null;
+                    $practicalFinal = ($rawPFin !== null && $rawPFin !== '') ? (float) $rawPFin : null;
+
+                    if (!$scheme['has_practical'] && (($practicalInternal ?? 0) > 0 || ($practicalFinal ?? 0) > 0)) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('This subject does not include separate Practical marks.')], 422);
+                    }
+
+                    if ($practicalInternal !== null && ($practicalInternal < 0 || $practicalInternal > $scheme['practical_internal_max'])) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Practical Internal (I) marks must be between 0 and :max', ['max' => $scheme['practical_internal_max']])], 422);
+                    }
+                    if ($practicalFinal !== null && ($practicalFinal < 0 || $practicalFinal > $scheme['practical_final_max'])) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Practical Final (F) marks must be between 0 and :max', ['max' => $scheme['practical_final_max']])], 422);
+                    }
+
+                    $practicalMark = ($scheme['has_practical'] && ($practicalInternal !== null || $practicalFinal !== null))
+                        ? round(($practicalInternal ?? 0) + ($practicalFinal ?? 0), 2)
+                        : null;
+                } else {
+                    $rawPractical = $mks['practical_'.$mk->id] ?? ($mks['t1_'.$mk->id] ?? null);
+                    if ($rawPractical !== null && $rawPractical !== '' && !is_numeric($rawPractical)) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('Practical marks must be numeric.')], 422);
+                    }
+                    $practicalMark = ($rawPractical !== null && $rawPractical !== '') ? (float) $rawPractical : null;
                 }
 
-                $theoryMark = ($rawTheory !== null && $rawTheory !== '') ? (float) $rawTheory : null;
-                $practicalMark = ($rawPractical !== null && $rawPractical !== '') ? (float) $rawPractical : null;
-
-                // Enforce marks boundaries
-                $theoryMax = $subject ? ($subject->has_practical ? $subject->theory_max : $subject->total_max) : 100;
-                $practicalMax = ($subject && $subject->has_practical) ? $subject->practical_max : 0;
-                $totalMax = $subject ? $subject->total_max : 100;
+                // Enforce aggregate marks boundaries
+                $theoryMax = $scheme['theory_max'] > 0 ? $scheme['theory_max'] : ($scheme['has_practical'] ? 75 : 100);
+                $practicalMax = $scheme['has_practical'] ? $scheme['practical_max'] : 0;
+                $totalMax = $scheme['total_max'] > 0 ? $scheme['total_max'] : ($theoryMax + $practicalMax);
 
                 if ($theoryMark !== null && ($theoryMark < 0 || $theoryMark > $theoryMax)) {
                     \Illuminate\Support\Facades\DB::rollBack();
@@ -409,27 +500,38 @@ class MarkController extends Controller
                     return response()->json(['ok' => false, 'msg' => __('Practical marks must be between 0 and maximum :max', ['max' => $practicalMax])], 422);
                 }
 
+                if (!$scheme['has_practical']) {
+                    $practicalInternal = null;
+                    $practicalFinal = null;
+                    $practicalMark = null;
+                }
+
                 $total = 0;
                 if (!$isAbsent && !$isExempt) {
-                    $total = ($theoryMark ?? 0) + ($practicalMark ?? 0);
+                    $total = round(($theoryMark ?? 0) + ($practicalMark ?? 0), 2);
                     if ($total > $totalMax) {
                         \Illuminate\Support\Facades\DB::rollBack();
                         return response()->json(['ok' => false, 'msg' => __('Total marks cannot exceed :max', ['max' => $totalMax])], 422);
                     }
                 }
 
-                // Percentage calculation & pass-threshold enforcement
+                // Percentage calculation & pass-threshold enforcement (component I/F + totals)
                 $percentage = ($totalMax > 0 && !$isAbsent && !$isExempt) ? ($total / $totalMax) * 100 : 0;
                 $gradeResult = $gradingService->getGradeAndGpa($percentage, $isAbsent, $isExempt);
 
                 if (!$isAbsent && !$isExempt && $subject) {
-                    $theoryPass = (float) ($subject->theory_pass ?? 0);
-                    $practicalPass = $subject->has_practical ? (float) ($subject->practical_pass ?? 0) : 0;
-                    $totalPass = (float) ($subject->total_pass ?? 0);
+                    $failedTheoryInternal = ($hasSplitTheory && $scheme['theory_internal_pass'] > 0 && ($theoryInternal ?? 0) < $scheme['theory_internal_pass']);
+                    $failedTheoryFinal = ($hasSplitTheory && $scheme['theory_final_pass'] > 0 && ($theoryFinal ?? 0) < $scheme['theory_final_pass']);
+                    $failedTheory = $failedTheoryInternal || $failedTheoryFinal || ($scheme['theory_pass'] > 0 && ($theoryMark ?? 0) < $scheme['theory_pass']);
 
-                    $failedTheory = ($theoryPass > 0 && ($theoryMark ?? 0) < $theoryPass);
-                    $failedPractical = ($practicalPass > 0 && ($practicalMark ?? 0) < $practicalPass);
-                    $failedTotal = ($totalPass > 0 && $total < $totalPass);
+                    $failedPractical = false;
+                    if ($scheme['has_practical']) {
+                        $failedPracticalInternal = ($hasSplitPractical && $scheme['practical_internal_pass'] > 0 && ($practicalInternal ?? 0) < $scheme['practical_internal_pass']);
+                        $failedPracticalFinal = ($hasSplitPractical && $scheme['practical_final_pass'] > 0 && ($practicalFinal ?? 0) < $scheme['practical_final_pass']);
+                        $failedPractical = $failedPracticalInternal || $failedPracticalFinal || ($scheme['practical_pass'] > 0 && ($practicalMark ?? 0) < $scheme['practical_pass']);
+                    }
+
+                    $failedTotal = ($scheme['total_pass'] > 0 && $total < $scheme['total_pass']);
 
                     if ($failedTheory || $failedPractical || $failedTotal) {
                         $gradeResult['grade'] = 'NG';
@@ -444,8 +546,12 @@ class MarkController extends Controller
                     't2' => null,
                     'tca' => $practicalMark !== null ? (int) round($practicalMark) : null,
                     'exm' => $theoryMark !== null ? (int) round($theoryMark) : null,
-                    'theory_mark' => $theoryMark,
-                    'practical_mark' => $practicalMark,
+                    'theory_mark' => $isAbsent ? null : $theoryMark,
+                    'practical_mark' => ($isAbsent || !$scheme['has_practical']) ? null : $practicalMark,
+                    'theory_internal_mark' => ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_internal_mark) : $theoryInternal,
+                    'theory_final_mark' => ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_final_mark) : $theoryFinal,
+                    'practical_internal_mark' => ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalInternal,
+                    'practical_final_mark' => ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalFinal,
                     'total_mark' => $total,
                     'gpa_point' => $gradeResult['gpa'],
                     'grade_name' => $gradeResult['grade'],
@@ -698,6 +804,220 @@ class MarkController extends Controller
         return redirect()->route('marks.bulk', [$req->my_class_id, $req->section_id]);
     }
 
+    /**
+     * Build structured CTEVT-style Marks Ledger Statement dataset for both preview & print.
+     */
+    protected function buildLedgerData($exam_id, $class_id, $section_id, $exam): array
+    {
+        $examYear = $exam ? ($exam->year ?: $this->year) : $this->year;
+        $wh = ['my_class_id' => $class_id, 'section_id' => $section_id, 'exam_id' => $exam_id, 'year' => $examYear];
+
+        $sub_ids = $this->mark->getSubjectIDs($wh);
+        $st_ids = $this->mark->getStudentIDs($wh);
+
+        if (count($sub_ids) < 1 || count($st_ids) < 1) {
+            return ['empty' => true];
+        }
+
+        $subjects = $this->my_class->getSubjectsByIDs($sub_ids);
+        $students = $this->student->getRecordByUserIDs($st_ids)->get()->sortBy('user.name');
+        $marks = $this->exam->getMark($wh);
+        $exr = $this->exam->getRecord($wh);
+
+        $subjectSchemes = [];
+        $grandFullMarks = 0.0;
+        foreach ($subjects as $sub) {
+            $scheme = $sub->getEffectiveScheme();
+            $subjectSchemes[$sub->id] = $scheme;
+            $grandFullMarks += $scheme['total_max'];
+        }
+
+        $marksByStudentSubject = [];
+        foreach ($marks as $mk) {
+            $marksByStudentSubject[$mk->student_id][$mk->subject_id] = $mk;
+        }
+
+        $ledgerRows = [];
+        $gradingService = app(\App\Services\NepalGradingService::class);
+
+        foreach ($students as $st) {
+            $studentId = $st->user_id;
+            $cells = [];
+            $studentGrandTotal = 0.0;
+            $anyFail = false;
+            $allExempt = true;
+            $anySubjectPresent = false;
+            $subjectRecords = [];
+
+            foreach ($subjects as $sub) {
+                $sch = $subjectSchemes[$sub->id];
+                $mk = $marksByStudentSubject[$studentId][$sub->id] ?? null;
+
+                if (!$mk) {
+                    $cells[$sub->id] = [
+                        'missing' => true,
+                        'is_absent' => false,
+                        'is_exempt' => false,
+                        't_int' => null, 't_fin' => null, 't_tot' => null,
+                        't_int_fail' => false, 't_fin_fail' => false, 't_tot_fail' => false,
+                        't_nq' => false,
+                        'p_int' => null, 'p_fin' => null, 'p_tot' => null,
+                        'p_int_fail' => false, 'p_fin_fail' => false, 'p_tot_fail' => false,
+                        'p_nq' => false,
+                    ];
+                    continue;
+                }
+
+                $isAbsent = (bool) $mk->is_absent;
+                $isExempt = (bool) $mk->is_exempt;
+                if (!$isExempt) {
+                    $allExempt = false;
+                    $anySubjectPresent = true;
+                }
+
+                // Resolve Theory I / F / T
+                $tInt = $mk->theory_internal_mark;
+                $tFin = $mk->theory_final_mark;
+                $tTot = $mk->theory_mark;
+                if ($tTot === null && $mk->exm !== null) {
+                    $tTot = (float) $mk->exm;
+                }
+                if ($tInt !== null || $tFin !== null) {
+                    $tTot = round((float) ($tInt ?? 0) + (float) ($tFin ?? 0), 2);
+                }
+
+                $tIntFail = !$isExempt && $sch['theory_internal_pass'] > 0 && $tInt !== null && (float) $tInt < $sch['theory_internal_pass'];
+                $tNq = !$isExempt && $tIntFail && ($tFin === null || (float) $tFin == 0.0);
+                $tFinFail = !$isExempt && (
+                    $isAbsent
+                    || $tNq
+                    || ($sch['theory_final_pass'] > 0 && $tFin !== null && (float) $tFin < $sch['theory_final_pass'])
+                );
+                $tTotFail = !$isExempt && !$isAbsent && $sch['theory_pass'] > 0 && $tTot !== null && (float) $tTot < $sch['theory_pass'];
+
+                // Resolve Practical I / F / T when applicable
+                $pInt = null;
+                $pFin = null;
+                $pTot = null;
+                $pIntFail = false;
+                $pFinFail = false;
+                $pTotFail = false;
+                $pNq = false;
+
+                if ($sch['has_practical']) {
+                    $pInt = $mk->practical_internal_mark;
+                    $pFin = $mk->practical_final_mark;
+                    $pTot = $mk->practical_mark;
+                    if ($pTot === null && $mk->t1 !== null) {
+                        $pTot = (float) $mk->t1;
+                    }
+                    if ($pInt !== null || $pFin !== null) {
+                        $pTot = round((float) ($pInt ?? 0) + (float) ($pFin ?? 0), 2);
+                    }
+
+                    $pIntFail = !$isExempt && $sch['practical_internal_pass'] > 0 && $pInt !== null && (float) $pInt < $sch['practical_internal_pass'];
+                    $pNq = !$isExempt && $pIntFail && ($pFin === null || (float) $pFin == 0.0);
+                    $pFinFail = !$isExempt && (
+                        $isAbsent
+                        || $pNq
+                        || ($sch['practical_final_pass'] > 0 && $pFin !== null && (float) $pFin < $sch['practical_final_pass'])
+                    );
+                    $pTotFail = !$isExempt && !$isAbsent && $sch['practical_pass'] > 0 && $pTot !== null && (float) $pTot < $sch['practical_pass'];
+                }
+
+                $subTotal = ($isAbsent || $isExempt) ? 0.0 : (float) ($mk->total_mark ?? (($tTot ?? 0) + ($pTot ?? 0)));
+                $studentGrandTotal += $subTotal;
+
+                $subFailed = !$isExempt && (
+                    $isAbsent
+                    || !$mk->is_passed
+                    || $tIntFail || $tFinFail || $tTotFail
+                    || $pIntFail || $pFinFail || $pTotFail
+                );
+                if ($subFailed) {
+                    $anyFail = true;
+                }
+
+                $subjectRecords[] = [
+                    'gpa' => $mk->gpa_point ?? 0.0,
+                    'credit_hour' => $sub->credit_hour ?: 4.0,
+                    'is_absent' => $isAbsent,
+                    'is_exempt' => $isExempt,
+                    'is_passed' => !$subFailed,
+                ];
+
+                $cells[$sub->id] = [
+                    'missing' => false,
+                    'is_absent' => $isAbsent,
+                    'is_exempt' => $isExempt,
+                    't_int' => $tInt,
+                    't_fin' => $tFin,
+                    't_tot' => $tTot,
+                    't_int_fail' => $tIntFail,
+                    't_fin_fail' => $tFinFail,
+                    't_tot_fail' => $tTotFail,
+                    't_nq' => $tNq,
+                    'p_int' => $pInt,
+                    'p_fin' => $pFin,
+                    'p_tot' => $pTot,
+                    'p_int_fail' => $pIntFail,
+                    'p_fin_fail' => $pFinFail,
+                    'p_tot_fail' => $pTotFail,
+                    'p_nq' => $pNq,
+                    'grade_name' => $mk->grade_name,
+                    'gpa_point' => $mk->gpa_point,
+                    'is_passed' => !$subFailed,
+                ];
+            }
+
+            $overall = $gradingService->calculateOverallResult($subjectRecords);
+            $percentage = ($grandFullMarks > 0 && $anySubjectPresent)
+                ? round(($studentGrandTotal / $grandFullMarks) * 100, 2)
+                : 0.0;
+
+            $status = ($allExempt || !$anySubjectPresent)
+                ? 'Exempt'
+                : ($anyFail ? 'Fail' : 'Pass');
+
+            $ledgerRows[] = [
+                'student' => $st,
+                'adm_no' => $st->adm_no ?: ($st->user->code ?? '—'),
+                'symbol_no' => $st->roll_no ?: ($st->adm_no ?: '—'),
+                'name' => $st->user->name ?? '—',
+                'cells' => $cells,
+                'grand_total' => round($studentGrandTotal, 2),
+                'percentage' => $percentage,
+                'status' => $status,
+                'overall_gpa' => $overall['gpa'],
+                'overall_grade' => $overall['overall_grade'],
+            ];
+        }
+
+        $settings = Setting::all()->flatMap(function ($s) {
+            return [$s->type => $s->description];
+        });
+
+        return [
+            'empty' => false,
+            'subjects' => $subjects,
+            'subject_schemes' => $subjectSchemes,
+            'students' => $students,
+            'marks' => $marks,
+            'exr' => $exr,
+            'my_class_id' => $class_id,
+            'section_id' => $section_id,
+            'exam_id' => $exam_id,
+            'year' => $examYear,
+            'my_class' => $this->my_class->find($class_id),
+            'section' => $this->my_class->findSection($section_id),
+            'ex' => $exam,
+            'tex' => 'tex' . $exam->term,
+            's' => $settings,
+            'grand_full_marks' => round($grandFullMarks, 2),
+            'ledger_rows' => $ledgerRows,
+        ];
+    }
+
     public function tabulation($exam_id = NULL, $class_id = NULL, $section_id = NULL)
     {
         $d['my_classes'] = $this->my_class->all();
@@ -710,35 +1030,14 @@ class MarkController extends Controller
 
         if($class_id && $exam_id && $section_id){
             $exam = $this->exam->find($exam_id);
-            $examYear = $exam ? $exam->year : $this->year;
-
-            $wh = ['my_class_id' => $class_id, 'section_id' => $section_id, 'exam_id' => $exam_id, 'year' => $examYear];
-
-            $sub_ids = $this->mark->getSubjectIDs($wh);
-            $st_ids = $this->mark->getStudentIDs($wh);
-
-            if(count($sub_ids) < 1 OR count($st_ids) < 1) {
+            $ledger = $this->buildLedgerData($exam_id, $class_id, $section_id, $exam);
+            if ($ledger['empty']) {
                 return Qs::goWithDanger('marks.tabulation', __('msg.srnf'));
             }
 
-            $d['subjects'] = $this->my_class->getSubjectsByIDs($sub_ids);
-            $d['students'] = $this->student->getRecordByUserIDs($st_ids)->get()->sortBy('user.name');
+            $d = array_merge($d, $ledger);
             $d['sections'] = $this->my_class->getAllSections();
-
             $d['selected'] = TRUE;
-            $d['my_class_id'] = $class_id;
-            $d['section_id'] = $section_id;
-            $d['exam_id'] = $exam_id;
-            $d['year'] = $examYear;
-            $d['marks'] = $mks = $this->exam->getMark($wh);
-            $d['exr'] = $exr = $this->exam->getRecord($wh);
-
-            $d['my_class'] = $mc = $this->my_class->find($class_id);
-            $d['section']  = $this->my_class->findSection($section_id);
-            $d['ex'] = $exam;
-            $d['tex'] = 'tex'.$exam->term;
-            //$d['class_type'] = $this->my_class->findTypeByClass($mc->id);
-            //$d['ct'] = $ct = $d['class_type']->code;
         }
 
         return view('pages.support_team.marks.tabulation.index', $d);
@@ -753,37 +1052,13 @@ class MarkController extends Controller
         if ($exam->status === 'published' && !Qs::userIsTeamSA()) {
             return response()->json(['ok' => false, 'msg' => __('Published exam marks are locked. Please ask an administrator to unpublish the exam first.')], 403);
         }
-        $examYear = $exam->year ?: $this->year;
 
-        $wh = ['my_class_id' => $class_id, 'section_id' => $section_id, 'exam_id' => $exam_id, 'year' => $examYear];
-
-        $sub_ids = $this->mark->getSubjectIDs($wh);
-        $st_ids = $this->mark->getStudentIDs($wh);
-
-        if(count($sub_ids) < 1 OR count($st_ids) < 1) {
+        $ledger = $this->buildLedgerData($exam_id, $class_id, $section_id, $exam);
+        if ($ledger['empty']) {
             return Qs::goWithDanger('marks.tabulation', __('msg.srnf'));
         }
 
-        $d['subjects'] = $this->my_class->getSubjectsByIDs($sub_ids);
-        $d['students'] = $this->student->getRecordByUserIDs($st_ids)->get()->sortBy('user.name');
-
-        $d['my_class_id'] = $class_id;
-        $d['exam_id'] = $exam_id;
-        $d['year'] = $examYear;
-        $d['marks'] = $mks = $this->exam->getMark($wh);
-        $d['exr'] = $exr = $this->exam->getRecord($wh);
-
-        $d['my_class'] = $mc = $this->my_class->find($class_id);
-        $d['section']  = $this->my_class->findSection($section_id);
-        $d['ex'] = $exam;
-        $d['tex'] = 'tex'.$exam->term;
-        $d['s'] = Setting::all()->flatMap(function($s){
-            return [$s->type => $s->description];
-        });
-        //$d['class_type'] = $this->my_class->findTypeByClass($mc->id);
-        //$d['ct'] = $ct = $d['class_type']->code;
-
-        return view('pages.support_team.marks.tabulation.print', $d);
+        return view('pages.support_team.marks.tabulation.print', $ledger);
     }
 
     public function tabulation_select(Request $req)

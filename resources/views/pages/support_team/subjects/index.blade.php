@@ -188,17 +188,24 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if($s->has_practical)
+                                        @php $sch = $s->getEffectiveScheme(); @endphp
+                                        @if($sch['has_practical'])
                                             <span class="badge badge-info py-1 px-2 font-weight-semibold mr-1" style="border-radius: 6px;">
-                                                <i class="icon-lab mr-1"></i>{{ __('Theory + Lab') }}
+                                                <i class="icon-lab mr-1"></i>{{ __('Theory + Practical') }}
                                             </span>
+                                            <div class="text-muted font-size-xs mt-1">
+                                                TH: {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} ({{ (float)$sch['theory_max'] }}) · PR: {{ (float)$sch['practical_internal_max'] }}+{{ (float)$sch['practical_final_max'] }} ({{ (float)$sch['practical_max'] }})
+                                            </div>
                                         @else
                                             <span class="badge badge-light border text-muted py-1 px-2" style="border-radius: 6px;">
-                                                {{ __('Theory Only') }}
+                                                {{ __('Theory Only (No Practical)') }}
                                             </span>
+                                            <div class="text-muted font-size-xs mt-1">
+                                                TH: {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} ({{ (float)$sch['theory_max'] }})
+                                            </div>
                                         @endif
                                         @if($s->credit_hour)
-                                            <span class="text-muted font-size-xs ml-1">({{ $s->credit_hour }} CH)</span>
+                                            <span class="text-muted font-size-xs">({{ $s->credit_hour }} CH)</span>
                                         @endif
                                     </td>
                                     <td class="text-center">
@@ -246,7 +253,7 @@
                             <h5 class="font-weight-bold text-dark mb-0">
                                 <i class="icon-windows2 mr-2 text-primary"></i>{{ $c->name }} — {{ __('Curriculum Subjects') }}
                             </h5>
-                            <button type="button" class="btn btn-outline-primary btn-sm font-weight-semibold" onclick="$('#my_class_id').val('{{ $c->id }}'); $('#tab-new-subject-link').tab('show');">
+                            <button type="button" class="btn btn-outline-primary btn-sm font-weight-semibold" style="min-height: 44px;" onclick="$('.subject-class-cb').prop('checked', false); $('#subj-class-{{ $c->id }}').prop('checked', true); $('#tab-new-subject-link').tab('show');">
                                 <i class="icon-plus2 mr-1"></i>{{ __('Add Subject to :class', ['class' => $c->name]) }}
                             </button>
                         </div>
@@ -284,14 +291,21 @@
                                             @endif
                                         </td>
                                         <td>
-                                            @if($s->has_practical)
+                                            @php $sch = $s->getEffectiveScheme(); @endphp
+                                            @if($sch['has_practical'])
                                                 <span class="badge badge-info py-1 px-2 font-weight-semibold">
-                                                    <i class="icon-lab mr-1"></i>{{ __('Theory + Lab') }}
+                                                    <i class="icon-lab mr-1"></i>{{ __('Theory + Practical') }}
                                                 </span>
+                                                <div class="text-muted font-size-xs mt-1">
+                                                    TH {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} / PR {{ (float)$sch['practical_internal_max'] }}+{{ (float)$sch['practical_final_max'] }}
+                                                </div>
                                             @else
                                                 <span class="badge badge-light border text-muted py-1 px-2">
                                                     {{ __('Theory Only') }}
                                                 </span>
+                                                <div class="text-muted font-size-xs mt-1">
+                                                    TH {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }}
+                                                </div>
                                             @endif
                                         </td>
                                         <td class="text-center">
@@ -339,7 +353,7 @@
                 {{-- TAB: Add New Subject Form --}}
                 <div class="tab-pane fade" id="new-subject">
                     <div class="row justify-content-center">
-                        <div class="col-lg-7">
+                        <div class="col-lg-8">
                             <div class="card border shadow-none" style="border-radius: 14px;">
                                 <div class="card-header bg-light py-3" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
                                     <h5 class="font-weight-bold mb-0 text-dark">
@@ -387,7 +401,7 @@
 
                                         <div class="form-group mb-4">
                                             <label for="teacher_id" class="font-weight-semibold">{{ __('Subject Teacher') }} <small class="text-muted">({{ __('Optional — can assign later') }})</small></label>
-                                            <select data-placeholder="{{ __('Optional: Search Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id">
+                                            <select data-placeholder="{{ __('Optional: Search Teacher...') }}" class="form-control" data-smart-search="teacher" name="teacher_id" id="teacher_id" style="min-height: 44px;">
                                                 <option value="">{{ __('Optional: Assign Later') }}</option>
                                                 @foreach($teachers as $t)
                                                     <option {{ old('teacher_id') == Qs::hash($t->id) ? 'selected' : '' }} value="{{ Qs::hash($t->id) }}">{{ $t->name }}</option>
@@ -395,8 +409,10 @@
                                             </select>
                                         </div>
 
-                                        <div class="text-right">
-                                            <button id="ajax-btn" type="submit" class="btn btn-primary font-weight-semibold px-4 py-2 shadow-sm" style="border-radius: 8px;">
+                                        @include('pages.support_team.subjects.partials._marking_scheme_fields', ['s' => null, 'prefix' => 'create_subj'])
+
+                                        <div class="d-flex justify-content-end">
+                                            <button id="ajax-btn" type="submit" class="btn btn-primary font-weight-semibold px-4 py-2 shadow-sm w-100 w-sm-auto" style="border-radius: 8px; min-height: 44px;">
                                                 <i class="icon-paperplane mr-1"></i>{{ __('Create Subject') }}
                                             </button>
                                         </div>

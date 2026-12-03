@@ -35,9 +35,90 @@ class SubjectController extends Controller
         return view('pages.support_team.subjects.index', $d);
     }
 
+    /**
+     * Normalize subject practical flag and Internal/Final marking scheme values.
+     */
+    protected function buildMarkingSchemePayload($req): array
+    {
+        $hasPractical = (bool) $req->input('has_practical', false);
+
+        if ($req->filled('theory_internal_max') || $req->filled('theory_final_max')) {
+            $theoryInternalMax = round((float) $req->input('theory_internal_max', 20), 2);
+            $theoryInternalPass = round((float) $req->input('theory_internal_pass', round($theoryInternalMax * 0.4, 2)), 2);
+            $theoryFinalMax = round((float) $req->input('theory_final_max', 80), 2);
+            $theoryFinalPass = round((float) $req->input('theory_final_pass', round($theoryFinalMax * 0.4, 2)), 2);
+        } elseif ($req->filled('theory_max')) {
+            $theoryMaxInput = round((float) $req->input('theory_max'), 2);
+            $theoryPassInput = round((float) $req->input('theory_pass', round($theoryMaxInput * 0.4, 2)), 2);
+            $theoryInternalMax = round($theoryMaxInput * 0.20, 2);
+            $theoryFinalMax = round($theoryMaxInput - $theoryInternalMax, 2);
+            $theoryInternalPass = round($theoryPassInput * 0.20, 2);
+            $theoryFinalPass = round($theoryPassInput - $theoryInternalPass, 2);
+        } else {
+            $theoryInternalMax = 20.00;
+            $theoryInternalPass = 8.00;
+            $theoryFinalMax = 80.00;
+            $theoryFinalPass = 32.00;
+        }
+
+        $theoryMax = round($theoryInternalMax + $theoryFinalMax, 2);
+        $theoryPass = round($theoryInternalPass + $theoryFinalPass, 2);
+
+        if ($hasPractical) {
+            if ($req->filled('practical_internal_max') || $req->filled('practical_final_max')) {
+                $practicalInternalMax = round((float) $req->input('practical_internal_max', 30), 2);
+                $practicalInternalPass = round((float) $req->input('practical_internal_pass', round($practicalInternalMax * 0.5, 2)), 2);
+                $practicalFinalMax = round((float) $req->input('practical_final_max', 20), 2);
+                $practicalFinalPass = round((float) $req->input('practical_final_pass', round($practicalFinalMax * 0.5, 2)), 2);
+            } elseif ($req->filled('practical_max')) {
+                $practicalMaxInput = round((float) $req->input('practical_max'), 2);
+                $practicalPassInput = round((float) $req->input('practical_pass', round($practicalMaxInput * 0.5, 2)), 2);
+                $practicalInternalMax = round($practicalMaxInput * 0.60, 2);
+                $practicalFinalMax = round($practicalMaxInput - $practicalInternalMax, 2);
+                $practicalInternalPass = round($practicalPassInput * 0.60, 2);
+                $practicalFinalPass = round($practicalPassInput - $practicalInternalPass, 2);
+            } else {
+                $practicalInternalMax = 30.00;
+                $practicalInternalPass = 15.00;
+                $practicalFinalMax = 20.00;
+                $practicalFinalPass = 10.00;
+            }
+        } else {
+            $practicalInternalMax = 0.00;
+            $practicalInternalPass = 0.00;
+            $practicalFinalMax = 0.00;
+            $practicalFinalPass = 0.00;
+        }
+
+        $practicalMax = round($practicalInternalMax + $practicalFinalMax, 2);
+        $practicalPass = round($practicalInternalPass + $practicalFinalPass, 2);
+
+        return [
+            'has_practical' => $hasPractical,
+            'credit_hour' => $req->filled('credit_hour') ? round((float) $req->input('credit_hour'), 2) : 4.00,
+            'theory_internal_max' => $theoryInternalMax,
+            'theory_internal_pass' => $theoryInternalPass,
+            'theory_final_max' => $theoryFinalMax,
+            'theory_final_pass' => $theoryFinalPass,
+            'theory_max' => $theoryMax,
+            'theory_pass' => $theoryPass,
+            'practical_internal_max' => $practicalInternalMax,
+            'practical_internal_pass' => $practicalInternalPass,
+            'practical_final_max' => $practicalFinalMax,
+            'practical_final_pass' => $practicalFinalPass,
+            'practical_max' => $practicalMax,
+            'practical_pass' => $practicalPass,
+            'total_max' => round($theoryMax + $practicalMax, 2),
+            'total_pass' => round($theoryPass + $practicalPass, 2),
+        ];
+    }
+
     public function store(SubjectCreate $req)
     {
-        $data = $req->only(['name', 'slug', 'teacher_id']);
+        $data = array_merge(
+            $req->only(['name', 'slug', 'teacher_id']),
+            $this->buildMarkingSchemePayload($req)
+        );
         $data['name'] = trim((string) $data['name']);
         $data['slug'] = trim((string) ($data['slug'] ?? ''));
         if ($data['slug'] === '') {
@@ -96,7 +177,10 @@ class SubjectController extends Controller
 
     public function update(SubjectUpdate $req, $id)
     {
-        $data = $req->only(['name', 'slug', 'my_class_id', 'teacher_id']);
+        $data = array_merge(
+            $req->only(['name', 'slug', 'my_class_id', 'teacher_id']),
+            $this->buildMarkingSchemePayload($req)
+        );
         $data['name'] = trim((string) $data['name']);
         $data['slug'] = trim((string) ($data['slug'] ?? ''));
         if ($data['slug'] === '') {
