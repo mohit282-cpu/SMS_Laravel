@@ -214,6 +214,9 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::resource('students', 'StudentRecordController');
         Route::resource('users', 'UserController');
         Route::resource('classes', 'MyClassController', ['except' => ['create', 'show']]);
+        Route::post('class-types', 'MyClassController@storeType')->name('class_types.store');
+        Route::put('class-types/{id}', 'MyClassController@updateType')->name('class_types.update');
+        Route::delete('class-types/{id}', 'MyClassController@destroyType')->name('class_types.destroy');
         Route::resource('sections', 'SectionController', ['except' => ['create', 'show']]);
         Route::resource('subjects', 'SubjectController', ['except' => ['create', 'show']]);
         Route::resource('grades', 'GradeController', ['except' => ['create', 'show']]);

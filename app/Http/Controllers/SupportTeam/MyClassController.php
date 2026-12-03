@@ -5,9 +5,14 @@ namespace App\Http\Controllers\SupportTeam;
 use App\Helpers\Qs;
 use App\Http\Requests\MyClass\ClassCreate;
 use App\Http\Requests\MyClass\ClassUpdate;
+use App\Models\ClassType;
+use App\Models\Grade;
+use App\Models\MyClass;
 use App\Repositories\MyClassRepo;
 use App\Repositories\UserRepo;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class MyClassController extends Controller
 {
@@ -25,11 +30,11 @@ class MyClassController extends Controller
     public function index()
     {
         $d['my_classes'] = $this->my_class->all()->loadMissing(['class_type', 'sections'])->loadCount(['sections', 'student_record']);
-        $d['class_types'] = $this->my_class->getTypes();
-        $d['total_classes'] = \App\Models\MyClass::count();
+        $d['class_types'] = ClassType::withCount(['classes', 'grades'])->orderBy('name', 'asc')->get();
+        $d['total_classes'] = MyClass::count();
         $d['total_sections'] = \App\Models\Section::count();
         $d['total_students'] = \App\Models\StudentRecord::count();
-        $d['total_class_types'] = \App\Models\ClassType::count();
+        $d['total_class_types'] = $d['class_types']->count();
 
         return view('pages.support_team.classes.index', $d);
     }
@@ -79,6 +84,105 @@ class MyClassController extends Controller
 
         $this->my_class->delete($id);
         return back()->with('flash_success', __('msg.del_ok'));
+    }
+
+    public function storeType(Request $req)
+    {
+        $validated = $req->validate([
+            'name' => 'required|string|max:100|unique:class_types,name',
+            'code' => 'nullable|string|max:20|unique:class_types,code',
+        ]);
+
+        $code = trim((string) ($validated['code'] ?? ''));
+        if ($code === '') {
+            $words = preg_split('/\s+/', trim($validated['name'])) ?: [];
+            $initials = '';
+            foreach ($words as $w) {
+                $initials .= Str::upper(Str::substr(preg_replace('/[^A-Za-z0-9]/', '', $w), 0, 1));
+            }
+            $base = $initials !== '' ? $initials : Str::upper(Str::substr(Str::slug($validated['name'], ''), 0, 4));
+            $code = $base ?: 'CT';
+            $suffix = 1;
+            while (ClassType::where('code', $code)->exists()) {
+                $code = $base . $suffix++;
+            }
+        } else {
+            $code = Str::upper($code);
+        }
+
+        $ct = ClassType::create([
+            'name' => trim($validated['name']),
+            'code' => $code,
+        ]);
+
+        if ($req->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'msg' => __('Class level created successfully.'),
+                'class_type' => [
+                    'id' => $ct->id,
+                    'name' => $ct->name,
+                    'code' => $ct->code,
+                    'classes_count' => 0,
+                    'grades_count' => 0,
+                ],
+            ]);
+        }
+
+        return back()->with('flash_success', __('Class level created successfully.'));
+    }
+
+    public function updateType(Request $req, $id)
+    {
+        $ct = ClassType::findOrFail($id);
+
+        $validated = $req->validate([
+            'name' => 'required|string|max:100|unique:class_types,name,' . $ct->id,
+            'code' => 'required|string|max:20|unique:class_types,code,' . $ct->id,
+        ]);
+
+        $ct->update([
+            'name' => trim($validated['name']),
+            'code' => Str::upper(trim($validated['code'])),
+        ]);
+
+        if ($req->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'msg' => __('Class level updated successfully.'),
+                'class_type' => [
+                    'id' => $ct->id,
+                    'name' => $ct->name,
+                    'code' => $ct->code,
+                ],
+            ]);
+        }
+
+        return back()->with('flash_success', __('Class level updated successfully.'));
+    }
+
+    public function destroyType(Request $req, $id)
+    {
+        $ct = ClassType::findOrFail($id);
+
+        if (MyClass::where('class_type_id', $ct->id)->exists() || Grade::where('class_type_id', $ct->id)->exists()) {
+            $msg = __('Cannot delete this class level because classes or grading scales are assigned to it.');
+            if ($req->expectsJson()) {
+                return response()->json(['ok' => false, 'msg' => $msg], 422);
+            }
+            return back()->with('flash_danger', $msg);
+        }
+
+        $ct->delete();
+
+        if ($req->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'msg' => __('Class level deleted successfully.'),
+            ]);
+        }
+
+        return back()->with('flash_success', __('Class level deleted successfully.'));
     }
 
 }
