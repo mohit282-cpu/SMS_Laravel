@@ -223,6 +223,11 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::resource('exams', 'ExamController', ['except' => ['create', 'show']]);
         Route::put('exams/{exam}/publish', 'ExamController@publish')->name('exams.publish');
         Route::put('exams/{exam}/unpublish', 'ExamController@unpublish')->name('exams.unpublish');
+        Route::get('exams/{exam}/routine', 'ExamRoutineController@index')->name('exams.routine.index');
+        Route::post('exams/{exam}/routine', 'ExamRoutineController@store')->name('exams.routine.store');
+        Route::put('exams/routine/{routine}', 'ExamRoutineController@update')->name('exams.routine.update');
+        Route::delete('exams/routine/{routine}', 'ExamRoutineController@destroy')->name('exams.routine.destroy');
+        Route::get('exams/{exam}/routine/print/{class_id?}', 'ExamRoutineController@print')->name('exams.routine.print');
         Route::resource('dorms', 'DormController', ['except' => ['create', 'show']]);
         Route::resource('payments', 'PaymentController', ['except' => ['show']]);
         Route::get('payments/{year}', 'PaymentController@show')->name('payments.show')->where('year', '.*');

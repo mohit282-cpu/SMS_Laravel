@@ -212,6 +212,14 @@
                                                             <i class="icon-pencil text-primary"></i> {{ __('Edit Examination') }}
                                                         </a>
 
+                                                        <a href="{{ route('exams.routine.index', $ex->id) }}" class="dropdown-item">
+                                                            <i class="icon-calendar2 text-success"></i> {{ __('Manage Exam Routine') }}
+                                                        </a>
+
+                                                        <a href="{{ route('exams.routine.print', $ex->id) }}" target="_blank" class="dropdown-item">
+                                                            <i class="icon-printer text-secondary"></i> {{ __('Print Exam Routine') }}
+                                                        </a>
+
                                                         <a href="{{ route('marks.index') }}" class="dropdown-item">
                                                             <i class="icon-calculator text-info"></i> {{ __('Enter / Manage Marks') }}
                                                         </a>
