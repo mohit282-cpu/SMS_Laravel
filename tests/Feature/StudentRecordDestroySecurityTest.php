@@ -210,12 +210,13 @@ class StudentRecordDestroySecurityTest extends TestCase
     public function test_deleting_eligible_student_preserves_linked_parent_account(): void
     {
         $parentUser = User::factory()->create(['user_type' => 'parent', 'code' => 'PR_LINKED_1']);
-        $studentUser = User::factory()->create(['user_type' => 'student', 'code' => 'ST_PARENT_DEL_1']);
+        $studentUser1 = User::factory()->create(['user_type' => 'student', 'code' => 'ST_PARENT_DEL_1']);
+        $studentUser2 = User::factory()->create(['user_type' => 'student', 'code' => 'ST_PARENT_DEL_2']);
         $class = MyClass::first() ?: MyClass::create(['name' => 'Test Class', 'class_type_id' => 1]);
         $section = Section::first() ?: Section::create(['name' => 'A', 'my_class_id' => $class->id]);
 
-        $sr = StudentRecord::create([
-            'user_id' => $studentUser->id,
+        StudentRecord::create([
+            'user_id' => $studentUser1->id,
             'my_class_id' => $class->id,
             'section_id' => $section->id,
             'my_parent_id' => $parentUser->id,
@@ -223,15 +224,29 @@ class StudentRecordDestroySecurityTest extends TestCase
             'session' => '2026-2027',
         ]);
 
-        $hashedId = Qs::hash($studentUser->id);
+        StudentRecord::create([
+            'user_id' => $studentUser2->id,
+            'my_class_id' => $class->id,
+            'section_id' => $section->id,
+            'my_parent_id' => $parentUser->id,
+            'adm_no' => 'ADM_PR_2',
+            'session' => '2026-2027',
+        ]);
 
-        $response = $this->actingAs($this->superAdmin)->delete(route('students.destroy', $hashedId));
-        $response->assertSessionHas('flash_success');
+        // Deleting one child while a sibling still exists must keep the shared parent intact
+        $response1 = $this->actingAs($this->superAdmin)->delete(route('students.destroy', Qs::hash($studentUser1->id)));
+        $response1->assertSessionHas('flash_success');
 
-        // Student is deleted, but parent remains untouched
-        $this->assertDatabaseMissing('users', ['id' => $studentUser->id]);
-        $this->assertDatabaseMissing('student_records', ['user_id' => $studentUser->id]);
+        $this->assertDatabaseMissing('users', ['id' => $studentUser1->id]);
+        $this->assertDatabaseMissing('student_records', ['user_id' => $studentUser1->id]);
         $this->assertDatabaseHas('users', ['id' => $parentUser->id]);
+
+        // Deleting the last remaining child cleans up the orphan parent account
+        $response2 = $this->actingAs($this->superAdmin)->delete(route('students.destroy', Qs::hash($studentUser2->id)));
+        $response2->assertSessionHas('flash_success');
+
+        $this->assertDatabaseMissing('users', ['id' => $studentUser2->id]);
+        $this->assertDatabaseMissing('users', ['id' => $parentUser->id]);
     }
 
     public function test_super_admin_can_safely_delete_clean_student_record_and_cleanup_files(): void

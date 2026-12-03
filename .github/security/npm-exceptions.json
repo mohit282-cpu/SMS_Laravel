@@ -380,9 +380,10 @@
         {
             "package": "cross-spawn",
             "version": "6.0.6",
-            "severity": "high",
+            "severity": "critical",
             "advisories": [
-                "GHSA-3XGQ-45JJ-V275"
+                "GHSA-3XGQ-45JJ-V275",
+                "GHSA-GHV9-86VM-4V8M"
             ],
             "via": []
         },
@@ -488,6 +489,7 @@
             "version": "3.5.21",
             "severity": "high",
             "advisories": [
+                "GHSA-9WMG-23WV-H297",
                 "GHSA-PFQ8-RQ6V-VF5M"
             ],
             "via": []
@@ -498,7 +500,8 @@
             "severity": "high",
             "advisories": [
                 "GHSA-64MM-VXMG-Q3VJ",
-                "GHSA-C7QV-Q95Q-8V27"
+                "GHSA-C7QV-Q95Q-8V27",
+                "GHSA-HVP5-3MRG-Q5HG"
             ],
             "via": [
                 "micromatch"
@@ -610,6 +613,7 @@
             "severity": "high",
             "advisories": [
                 "GHSA-2328-F5F3-GJ25",
+                "GHSA-2G46-22MC-6GWP",
                 "GHSA-2R2C-G63R-VCCR",
                 "GHSA-2VGQ-WCHC-25W7",
                 "GHSA-4487-J8R4-4G2F",
@@ -627,7 +631,6 @@
                 "GHSA-6QRW-M8CV-HCXF",
                 "GHSA-6WVX-3R32-XMCG",
                 "GHSA-7WCH-P9PX-956X",
-                "GHSA-86W9-CPQP-85RV",
                 "GHSA-8FR3-HFG3-GPGP",
                 "GHSA-8HRF-8G6F-7XWP",
                 "GHSA-9WG5-MJ3P-V49Q",
@@ -642,6 +645,7 @@
                 "GHSA-Q67F-28XG-22RW",
                 "GHSA-RHR8-3PM8-CQ29",
                 "GHSA-W4XR-HQV8-CH44",
+                "GHSA-W73W-HHM4-Q25P",
                 "GHSA-X4JG-MJRX-434G"
             ],
             "via": []
@@ -818,17 +822,27 @@
                 "GHSA-34X7-HFP2-RC4V",
                 "GHSA-3JFQ-G458-7QM9",
                 "GHSA-5955-9WPR-37JH",
+                "GHSA-7C32-79XJ-J3JP",
                 "GHSA-83G3-92JG-28CX",
                 "GHSA-8QQ5-RM4J-MR97",
                 "GHSA-8X88-C5MF-7J5W",
+                "GHSA-9HMX-4F52-V64X",
                 "GHSA-9PPJ-QMQM-Q256",
                 "GHSA-F5X3-32G6-XQ36",
+                "GHSA-FFHW-4R4Q-5CWV",
+                "GHSA-GVRF-JX37-RJV5",
                 "GHSA-GVWX-54WH-QM9J",
+                "GHSA-HQGX-P3R3-2CFG",
+                "GHSA-MHQM-9WJ8-W7R4",
+                "GHSA-MPG7-VG3P-WC3M",
                 "GHSA-QFFP-2RHF-9H96",
+                "GHSA-QV2W-FC3H-PM27",
                 "GHSA-R292-9MHP-454M",
                 "GHSA-R6Q2-HW4H-H46W",
                 "GHSA-VMF3-W455-68VH",
-                "GHSA-W8WR-V893-VJVP"
+                "GHSA-W8WR-V893-VJVP",
+                "GHSA-WPWG-R92P-FJJH",
+                "GHSA-XM6H-2993-3CH9"
             ],
             "via": []
         },
@@ -914,6 +928,20 @@
                 "webpack-dev-middleware",
                 "yargs"
             ]
+        },
+        {
+            "package": "websocket-driver",
+            "version": "0.7.5",
+            "severity": "critical",
+            "advisories": [
+                "GHSA-7487-9GCW-9W8W",
+                "GHSA-9G4R-F5GQ-QJRR",
+                "GHSA-C4GV-FWW2-JP3R",
+                "GHSA-J7R2-XPPQ-M353",
+                "GHSA-V36F-RJG3-3V46",
+                "GHSA-V674-7268-HVQH"
+            ],
+            "via": []
         }
     ]
 }

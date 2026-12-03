@@ -21,7 +21,7 @@ const CACHE_VERSION = 'lav-sms-v1.2.0';
 const CACHE_PREFIX = 'lav-sms-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-${CACHE_VERSION}`;
 const RUNTIME_STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
-const ROLE_PAGE_CACHE_PREFIX = `${CACHE_PREFIX}role-pages-uid-`;
+const ROLE_PAGE_CACHE_PREFIX = 'lav-sms-role-pages-uid-';
 const SESSION_META_CACHE = `${CACHE_PREFIX}session-meta`;
 const EXPECTED_CACHES = [PRECACHE_NAME, RUNTIME_STATIC_CACHE, SESSION_META_CACHE];
 const OFFLINE_CAPABLE_ROLES = ['teacher', 'student', 'parent'];
@@ -474,13 +474,13 @@ self.addEventListener('fetch', (event) => {
  * 4. Message Event: Safe update activation, role session binding & offline pre-warming
  */
 self.addEventListener('message', (event) => {
-    const msg = event.data || {};
-
-    if (msg.action === 'SKIP_WAITING') {
+    if (event.data && event.data.action === 'SKIP_WAITING') {
         console.log('[PWA SW] Safe update approved: activating new service worker...');
         self.skipWaiting();
         return;
     }
+
+    const msg = event.data || {};
 
     if (msg.action === 'SET_PWA_SESSION') {
         const nextUid = msg.userId ? String(msg.userId) : null;

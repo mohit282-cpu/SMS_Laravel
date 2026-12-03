@@ -51,7 +51,7 @@
             @endif
         </div>
         <div class="mt-4 pt-3 border-top text-muted" style="font-size: 0.76rem;">
-            {{ config('app.name', 'SMS Academy') }} &bull; {{ __('School Management Portal') }}
+            {{ config('app.name', 'SMS Academy') }} &bull; {{ __('School Management Portal') }} &bull; Powered by Sovryx Tech Pvt. Ltd.
         </div>
     </div>
 </main>

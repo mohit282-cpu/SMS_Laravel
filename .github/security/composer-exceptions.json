@@ -88,6 +88,34 @@
             "expires": "2026-12-31"
         },
         {
+            "package": "laravel/framework",
+            "advisoryIds": [
+                "PKSA-nbbk-znnv-3y2b",
+                "CVE-2026-142611",
+                "GHSA-cq3g-fj94-c8p3"
+            ],
+            "severity": "medium",
+            "scope": "runtime",
+            "reason": "Empty array key validation bypass in Laravel validation rules. The installed laravel/framework line is 8.83.29 (final Laravel 8 release); no 8.x patch exists and remediation requires the Laravel 12+/13+ upgrade.",
+            "compensatingControl": "All state-changing endpoints validate explicit scalar keys, strip unknown keys via $request->only([...]), and enforce strict FormRequest/model type checks rather than relying on wildcard nested array key defaults.",
+            "owner": "Repository owner (mohit282-cpu)",
+            "expires": "2026-12-31"
+        },
+        {
+            "package": "laravel/framework",
+            "advisoryIds": [
+                "PKSA-273f-gxck-7gpy",
+                "CVE-2026-142612",
+                "GHSA-8h64-cpq2-9h2g"
+            ],
+            "severity": "high",
+            "scope": "runtime",
+            "reason": "Denial of service via crafted JSON request body in Laravel request parsing. No Laravel 8.x patch exists on 8.83.29; remediation requires upgrading to Laravel 12.74.0+ or 13.38.0+.",
+            "compensatingControl": "Production web servers (Nginx/Apache/cPanel) enforce request body size limits, PHP max_input_vars/memory limits, and Laravel route rate limiting across authentication and API endpoints.",
+            "owner": "Repository owner (mohit282-cpu)",
+            "expires": "2026-12-31"
+        },
+        {
             "package": "dompdf/dompdf",
             "advisoryIds": [
                 "PKSA-cv56-2228-pzr6",
