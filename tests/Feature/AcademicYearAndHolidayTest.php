@@ -5,11 +5,12 @@ namespace Tests\Feature;
 use App\Models\AcademicYear;
 use App\Models\Holiday;
 use App\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class AcademicYearAndHolidayTest extends TestCase
 {
+    use DatabaseTransactions;
     protected function getAdminUser()
     {
         return User::where('user_type', 'super_admin')->first();

@@ -11,11 +11,13 @@ use App\Models\Section;
 use App\Models\Setting;
 use App\Models\StudentRecord;
 use App\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class PromotionTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected $admin;
 
     protected function setUp(): void
@@ -36,7 +38,9 @@ class PromotionTest extends TestCase
 
     public function test_get_next_session_formats()
     {
-        // Standalone formats without DB constraint
+        // Standalone formats without DB constraint (isolated from leftover AcademicYear rows via DatabaseTransactions)
+        AcademicYear::whereIn('name', ['2083/84 BS', '2083-2084', '2083/2084', '2083', '2083 BS', '2018-2019'])->delete();
+
         $this->assertEquals('2084/85 BS', Qs::getNextSession('2083/84 BS'));
         $this->assertEquals('2084-2085', Qs::getNextSession('2083-2084'));
         $this->assertEquals('2084/2085', Qs::getNextSession('2083/2084'));
