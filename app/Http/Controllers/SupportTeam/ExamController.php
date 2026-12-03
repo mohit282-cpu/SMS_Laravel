@@ -32,38 +32,13 @@ class ExamController extends Controller
 
     public function store(ExamCreate $req)
     {
-        $data = $req->only(['name', 'term', 'exam_type', 'start_date_bs', 'end_date_bs', 'status', 'description']);
-        $data['year'] = Qs::getCurrentSession();
-
-        $bsService = app(\App\Services\BikramSambatService::class);
-        $startDate = null;
-        $endDate = null;
-
-        if (!empty($data['start_date_bs'])) {
-            try {
-                $conv = $bsService->bsToAd($data['start_date_bs']);
-                $startDate = $conv['ad_date'];
-            } catch (\Throwable $e) {
-                return back()->withInput()->with('flash_danger', __('Failed to convert start BS date: ') . $e->getMessage());
-            }
+        $resolved = $this->prepareExamPayload($req, $this->resolveActiveExamSessionYear());
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
         }
-        if (!empty($data['end_date_bs'])) {
-            try {
-                $conv = $bsService->bsToAd($data['end_date_bs']);
-                $endDate = $conv['ad_date'];
-            } catch (\Throwable $e) {
-                return back()->withInput()->with('flash_danger', __('Failed to convert end BS date: ') . $e->getMessage());
-            }
-        }
+        $data = $resolved;
 
-        if ($startDate && $endDate && $endDate < $startDate) {
-            return back()->withInput()->with('flash_danger', __('Examination end date cannot be earlier than start date.'));
-        }
-
-        $data['start_date'] = $startDate;
-        $data['end_date'] = $endDate;
-
-        if (($data['status'] ?? 'draft') === 'published') {
+        if (($data['status'] ?? 'published') === 'published') {
             $data['published_by'] = \Illuminate\Support\Facades\Auth::id();
             $data['published_at'] = now();
         }
@@ -74,10 +49,21 @@ class ExamController extends Controller
             return back()->withInput()->with('flash_danger', __('An examination with this title already exists in the current academic session.'));
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($data, &$created) {
-            $created = $this->exam->create($data);
-            $this->syncExamCalendarEvent($created);
-        });
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($data, &$created) {
+                $created = $this->exam->create($data);
+                $this->syncExamCalendarEvent($created);
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ((string) $e->getCode() === '23000' || str_contains($e->getMessage(), 'Duplicate entry')) {
+                \Illuminate\Support\Facades\Log::warning('Exam creation constraint violation prevented 500: ' . $e->getMessage());
+                if (str_contains($e->getMessage(), 'exams_term_year_unique')) {
+                    return back()->withInput()->with('flash_danger', __('An examination already exists for Term :term in session :year. Run database migrations on the server to allow multiple exams per term, or select another term.', ['term' => $data['term'], 'year' => $data['year']]));
+                }
+                return back()->withInput()->with('flash_danger', __('An examination with this title, term, and session already exists.'));
+            }
+            throw $e;
+        }
 
         app(\App\Services\AuditLogService::class)->log(
             'exam.create',
@@ -95,52 +81,40 @@ class ExamController extends Controller
     public function edit($id)
     {
         $d['ex'] = $this->exam->find($id);
-        return view('pages.support_team.exams.edit', $d);
+        return is_null($d['ex']) ? Qs::goWithDanger('exams.index') : view('pages.support_team.exams.edit', $d);
     }
 
     public function update(ExamUpdate $req, $id)
     {
-        $data = $req->only(['name', 'term', 'exam_type', 'start_date_bs', 'end_date_bs', 'status', 'description']);
-
-        $bsService = app(\App\Services\BikramSambatService::class);
-        $startDate = null;
-        $endDate = null;
-
-        if (!empty($data['start_date_bs'])) {
-            try {
-                $conv = $bsService->bsToAd($data['start_date_bs']);
-                $startDate = $conv['ad_date'];
-            } catch (\Throwable $e) {
-                return back()->withInput()->with('flash_danger', __('Failed to convert start BS date: ') . $e->getMessage());
-            }
-        }
-        if (!empty($data['end_date_bs'])) {
-            try {
-                $conv = $bsService->bsToAd($data['end_date_bs']);
-                $endDate = $conv['ad_date'];
-            } catch (\Throwable $e) {
-                return back()->withInput()->with('flash_danger', __('Failed to convert end BS date: ') . $e->getMessage());
-            }
-        }
-
-        if ($startDate && $endDate && $endDate < $startDate) {
-            return back()->withInput()->with('flash_danger', __('Examination end date cannot be earlier than start date.'));
-        }
-
-        $data['start_date'] = $startDate;
-        $data['end_date'] = $endDate;
-
         $currentExam = $this->exam->find($id);
-        if (($data['status'] ?? 'draft') === 'published' && $currentExam->status !== 'published') {
+        if (!$currentExam) {
+            return back()->with('flash_danger', __('Examination record not found.'));
+        }
+
+        $resolved = $this->prepareExamPayload($req);
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
+        }
+        $data = $resolved;
+
+        if (($data['status'] ?? 'published') === 'published' && $currentExam->status !== 'published') {
             $data['published_by'] = \Illuminate\Support\Facades\Auth::id();
             $data['published_at'] = now();
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($id, $data) {
-            $this->exam->update($id, $data);
-            $updatedExam = $this->exam->find($id);
-            $this->syncExamCalendarEvent($updatedExam);
-        });
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id, $data) {
+                $this->exam->update($id, $data);
+                $updatedExam = $this->exam->find($id);
+                $this->syncExamCalendarEvent($updatedExam);
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ((string) $e->getCode() === '23000' || str_contains($e->getMessage(), 'Duplicate entry')) {
+                \Illuminate\Support\Facades\Log::warning('Exam update constraint violation prevented 500: ' . $e->getMessage());
+                return back()->withInput()->with('flash_danger', __('An examination with this title, term, and session already exists.'));
+            }
+            throw $e;
+        }
 
         return back()->with('flash_success', __('msg.update_ok'));
     }
@@ -275,5 +249,71 @@ class ExamController extends Controller
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Failed to sync calendar event for exam: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Normalize exam inputs, enforce non-null defaults, and convert Bikram Sambat dates.
+     *
+     * @return array|\Illuminate\Http\RedirectResponse
+     */
+    protected function prepareExamPayload($req, ?string $year = null)
+    {
+        $data = $req->only(['name', 'term', 'exam_type', 'start_date_bs', 'end_date_bs', 'status', 'description']);
+        $data['name'] = trim((string) ($data['name'] ?? ''));
+        $data['term'] = (int) ($data['term'] ?? 1);
+        $data['exam_type'] = !empty($data['exam_type']) ? trim((string) $data['exam_type']) : 'terminal';
+        $data['status'] = !empty($data['status']) ? trim((string) $data['status']) : 'published';
+
+        if ($year !== null) {
+            $data['year'] = $year;
+        }
+
+        $bsService = app(\App\Services\BikramSambatService::class);
+        $startDate = null;
+        $endDate = null;
+
+        if (!empty($data['start_date_bs'])) {
+            try {
+                $conv = $bsService->bsToAd($data['start_date_bs']);
+                $startDate = $conv['ad_date'];
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('flash_danger', __('Failed to convert start BS date: ') . $e->getMessage());
+            }
+        }
+        if (!empty($data['end_date_bs'])) {
+            try {
+                $conv = $bsService->bsToAd($data['end_date_bs']);
+                $endDate = $conv['ad_date'];
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('flash_danger', __('Failed to convert end BS date: ') . $e->getMessage());
+            }
+        }
+
+        if ($startDate && $endDate && $endDate < $startDate) {
+            return back()->withInput()->with('flash_danger', __('Examination end date cannot be earlier than start date.'));
+        }
+
+        $data['start_date'] = $startDate;
+        $data['end_date'] = $endDate;
+
+        return $data;
+    }
+
+    /**
+     * Resolve a guaranteed non-empty session identifier for new exam records.
+     */
+    protected function resolveActiveExamSessionYear(): string
+    {
+        $session = trim((string) Qs::getCurrentSession());
+        if ($session !== '') {
+            return $session;
+        }
+
+        $activeYear = \App\Models\AcademicYear::current();
+        if ($activeYear && !empty($activeYear->name)) {
+            return (string) $activeYear->name;
+        }
+
+        return (string) ((int) date('Y') + 57);
     }
 }
