@@ -564,7 +564,7 @@
             <a href="{{ route('study_materials.index') }}" class="btn btn-outline-info btn-sm mr-2 mb-2">
                 <i class="icon-download mr-1" aria-hidden="true"></i>{{ __('Study Materials') }}
             </a>
-            <a href="{{ route('attendance.student_history', Auth::user()->id) }}" class="btn btn-outline-warning btn-sm mr-2 mb-2">
+            <a href="{{ route('attendance.student_history', $student_record ? $student_record->id : Auth::user()->id) }}" class="btn btn-outline-warning btn-sm mr-2 mb-2">
                 <i class="icon-alarm mr-1" aria-hidden="true"></i>{{ __('My Attendance') }}
             </a>
             <a href="{{ route('marks.year_selector', Qs::hash(Auth::user()->id)) }}" class="btn btn-outline-success btn-sm mr-2 mb-2">
@@ -693,7 +693,7 @@
                                                     <div class="progress-bar bg-success" role="progressbar" style="width: {{ min(100, $ch->attendance_pct ?? 0) }}%"></div>
                                                 </div>
                                                 <div class="mt-2 text-right">
-                                                    <a href="{{ route('attendance.student_history', $ch->user_id) }}" class="font-size-xs font-weight-semibold text-primary">
+                                                    <a href="{{ route('attendance.student_history', $ch->id) }}" class="font-size-xs font-weight-semibold text-primary">
                                                         {{ __('Detailed History') }} <i class="icon-arrow-right5 ml-1" aria-hidden="true"></i>
                                                     </a>
                                                 </div>
@@ -766,7 +766,7 @@
                                     <a href="{{ route('tt.student_timetable', Qs::hash($ch->user->id)) }}" class="btn btn-outline-info btn-sm mr-2 mb-2">
                                         <i class="icon-calendar mr-1" aria-hidden="true"></i>{{ __('Class Timetable') }}
                                     </a>
-                                    <a href="{{ route('attendance.student_history', $ch->user_id) }}" class="btn btn-outline-secondary btn-sm mb-2">
+                                    <a href="{{ route('attendance.student_history', $ch->id) }}" class="btn btn-outline-secondary btn-sm mb-2">
                                         <i class="icon-alarm mr-1" aria-hidden="true"></i>{{ __('Attendance Record') }}
                                     </a>
                                 </div>

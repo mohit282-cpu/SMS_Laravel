@@ -353,7 +353,21 @@ class Qs
             // fallback if table does not exist or error occurs
         }
 
-        return self::getSetting('current_session');
+        $configured = trim((string) self::getSetting('current_session'));
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        try {
+            $todayBs = app(\App\Services\BikramSambatService::class)->adToBs(date('Y-m-d'));
+            if (!empty($todayBs['bs_year'])) {
+                return (string) $todayBs['bs_year'];
+            }
+        } catch (\Throwable $e) {
+            // fallback below
+        }
+
+        return (string) ((int) date('Y') + 57);
     }
 
     public static function getNextSession($session = null)

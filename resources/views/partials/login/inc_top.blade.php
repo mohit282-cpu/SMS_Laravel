@@ -5,6 +5,7 @@
 <link rel="shortcut icon" href="{{ asset('assets/images/icons/icon-maskable-512x512.png') }}">
 <link rel="manifest" href="{{ route('pwa.manifest') }}">
 <meta name="theme-color" content="#0A1931">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="{{ Qs::getSystemTitle() ?: config('app.name', 'SMS Academy') }}">

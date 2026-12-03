@@ -37,8 +37,21 @@ var DatatableButtonsHtml5 = function() {
         });
 
 
+        var initSafeDataTable = function(selector, options) {
+            $(selector).each(function() {
+                var $table = $(this);
+                if ($table.find('tbody td[colspan], tbody th[colspan]').length > 0) {
+                    return;
+                }
+                if ($.fn.DataTable.isDataTable(this)) {
+                    return;
+                }
+                $table.DataTable(options);
+            });
+        };
+
         // Basic initialization
-        $('.datatable-button-html5-basic').DataTable({
+        initSafeDataTable('.datatable-button-html5-basic', {
             buttons: {            
                 dom: {
                     button: {
@@ -61,7 +74,7 @@ var DatatableButtonsHtml5 = function() {
 
 
         // PDF with image
-        $('.datatable-button-html5-image').DataTable({
+        initSafeDataTable('.datatable-button-html5-image', {
             buttons: [
                 {
                     extend: 'pdfHtml5',
@@ -81,7 +94,7 @@ var DatatableButtonsHtml5 = function() {
 
 
         // Column selectors
-        $('.datatable-button-html5-columns').DataTable({
+        initSafeDataTable('.datatable-button-html5-columns', {
             buttons: {            
                 buttons: [
                     {
@@ -107,7 +120,7 @@ var DatatableButtonsHtml5 = function() {
 
 
         // Tab separated values
-        $('.datatable-button-html5-tab').DataTable({
+        initSafeDataTable('.datatable-button-html5-tab', {
             buttons: {            
                 buttons: [
                     {
