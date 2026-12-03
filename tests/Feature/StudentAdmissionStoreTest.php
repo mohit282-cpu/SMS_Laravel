@@ -328,4 +328,27 @@ class StudentAdmissionStoreTest extends TestCase
         $this->assertSame('2082', $sr->year_admitted);
         $this->assertSame(5, (int) $sr->roll_no);
     }
+
+    public function test_admission_with_nepal_location_blank_email_and_unicode_parent_succeeds(): void
+    {
+        $response = $this->actingAs($this->admin)->postJson(route('students.store'), [
+            'name' => 'Aarav Bastola',
+            'gender' => 'Male',
+            'year_admitted' => '2083',
+            'my_class_id' => $this->class->id,
+            'section_id' => $this->section->id,
+            'address' => 'Biratnagar 4',
+            'nal_id' => 1,
+            'province_id' => 1,
+            'district_id' => 1,
+            'local_level_id' => 1,
+            'email' => '',
+            'bg_id' => '',
+            'dorm_id' => '',
+            'parent_name' => 'रमेश बास्तोला',
+            'parent_email' => '',
+        ]);
+
+        $response->assertStatus(200)->assertJson(['ok' => true]);
+    }
 }

@@ -119,7 +119,17 @@ class StudentRecordController extends Controller
 
         $data['user_type'] = 'student';
         $data['name'] = ucwords($req->name);
+        $data['email'] = !empty($data['email']) ? strtolower(trim((string) $data['email'])) : null;
+        if (empty($data['bg_id'])) {
+            $data['bg_id'] = null;
+        }
+        if (empty($sr['dorm_id'])) {
+            $sr['dorm_id'] = null;
+        }
         $data['code'] = strtoupper(Str::random(10));
+        while (User::where('code', $data['code'])->exists()) {
+            $data['code'] = strtoupper(Str::random(10));
+        }
         $defaultStudentPassword = 'Student@12';
         $data['password'] = Hash::make($defaultStudentPassword);
         $data['photo'] = Qs::getDefaultUserImage();
@@ -139,12 +149,18 @@ class StudentRecordController extends Controller
             }
         }
 
-        if($req->hasFile('photo')) {
-            $photo = $req->file('photo');
-            $f = Qs::getFileMetaData($photo);
-            $f['name'] = 'photo.' . $f['ext'];
-            $f['path'] = $photo->storeAs(Qs::getUploadPath('student').$data['code'], $f['name']);
-            $data['photo'] = asset('storage/' . $f['path']);
+        if ($req->hasFile('photo')) {
+            try {
+                $photo = $req->file('photo');
+                $f = Qs::getFileMetaData($photo);
+                $f['name'] = 'photo.' . $f['ext'];
+                $f['path'] = $photo->storeAs(Qs::getUploadPath('student') . $data['code'], $f['name']);
+                if ($f['path']) {
+                    $data['photo'] = asset('storage/' . $f['path']);
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Student photo upload skipped due to storage error: ' . $e->getMessage());
+            }
         }
 
         if(!empty($data['dob'])) {
@@ -155,6 +171,7 @@ class StudentRecordController extends Controller
             }
         }
 
+        try {
         return DB::transaction(function () use ($data, $sr, $req, $adm_no, $defaultStudentPassword) {
             // 1. Resolve or automatically create Parent account
             $parentId = null;
@@ -211,15 +228,19 @@ class StudentRecordController extends Controller
                     }
 
                     $parentCode = strtoupper(Str::random(10));
+                    while (User::where('code', $parentCode)->exists()) {
+                        $parentCode = strtoupper(Str::random(10));
+                    }
                     $activationToken = Str::random(64);
                     $activationTokenHash = hash('sha256', $activationToken);
                     $tokenExpiresAt = now()->addDays(7);
 
-                    $baseUsername = $normPhone ? 'p_' . $normPhone : 'p_' . Str::slug($parentName, '_');
+                    $slugParent = Str::slug($parentName, '_') ?: 'parent';
+                    $baseUsername = Str::limit($normPhone ? 'p_' . $normPhone : 'p_' . $slugParent, 85, '');
                     $pUsername = $baseUsername;
                     $counter = 1;
                     while (User::where('username', $pUsername)->exists()) {
-                        $pUsername = $baseUsername . '_' . $counter++;
+                        $pUsername = Str::limit($baseUsername, 80, '') . '_' . $counter++;
                     }
 
                     $newParent = User::create([
@@ -264,9 +285,10 @@ class StudentRecordController extends Controller
             }
 
             // 2. Generate progressive roll no & structured Student ID ({BatchYY}{ClassCode}{RollNo})
+            $resolvedBatchYear = trim((string) ($sr['year_admitted'] ?: Qs::getCurrentSession() ?: '2083'));
             $generated = $this->generateNextRollAndStudentId(
                 (int) $sr['my_class_id'],
-                (string) ($sr['year_admitted'] ?: Qs::getCurrentSession()),
+                $resolvedBatchYear,
                 $adm_no
             );
             $data['username'] = $generated['student_id'];
@@ -276,9 +298,13 @@ class StudentRecordController extends Controller
 
             // 4. Create student record
             $sr['adm_no'] = $data['username'];
-            $sr['roll_no'] = $generated['roll_no'];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('student_records', 'roll_no')) {
+                $sr['roll_no'] = $generated['roll_no'];
+            } else {
+                unset($sr['roll_no']);
+            }
             $sr['user_id'] = $user->id;
-            $sr['session'] = Qs::getCurrentSession();
+            $sr['session'] = trim((string) (Qs::getCurrentSession() ?: optional(\App\Models\AcademicYear::current())->name ?: $resolvedBatchYear));
             $sr['my_parent_id'] = $parentId;
             if ($req->filled('parent_relationship')) {
                 $sr['parent_relationship'] = ucwords(strtolower(trim($req->parent_relationship)));
@@ -292,7 +318,7 @@ class StudentRecordController extends Controller
                 "Student admitted: '{$user->name}' (Adm No: {$sr['adm_no']})",
                 $user,
                 [],
-                ['name' => $user->name, 'adm_no' => $sr['adm_no'], 'roll_no' => $sr['roll_no'], 'my_class_id' => $sr['my_class_id'], 'session' => $sr['session'], 'parent_id' => $parentId],
+                ['name' => $user->name, 'adm_no' => $sr['adm_no'], 'roll_no' => $generated['roll_no'], 'my_class_id' => $sr['my_class_id'], 'session' => $sr['session'], 'parent_id' => $parentId],
                 'success'
             );
 
@@ -300,7 +326,7 @@ class StudentRecordController extends Controller
             session()->flash('temp_password', $defaultStudentPassword);
             session()->flash('student_username', $sr['adm_no']);
             session()->flash('student_name', $user->name);
-            session()->flash('student_roll_no', $sr['roll_no']);
+            session()->flash('student_roll_no', $generated['roll_no']);
 
             if ($parentAccountAction === 'created_new' && $parentUser) {
                 $activationUrl = route('parent.activate', $activationToken);
@@ -317,13 +343,30 @@ class StudentRecordController extends Controller
                 'ok' => true,
                 'msg' => __('msg.store_ok'),
                 'student_id' => $sr['adm_no'],
-                'roll_no' => $sr['roll_no'],
+                'roll_no' => $generated['roll_no'],
                 'student_password' => $defaultStudentPassword,
                 'parent_username' => ($parentAccountAction === 'created_new' && $parentUser) ? $parentUser->username : null,
                 'parent_email' => ($parentAccountAction === 'created_new' && $parentUser) ? $parentUser->email : null,
                 'parent_password' => ($parentAccountAction === 'created_new' && $parentUser) ? $defaultParentPassword : null,
             ]);
         });
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Illuminate\Support\Facades\Log::error('Student admission DB error prevented 500: ' . $e->getMessage());
+            $sqlState = (string) $e->getCode();
+            if ($sqlState === '42S22') {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => __('Database schema is missing required columns. Please run database migrations on the server.')
+                ], 422);
+            }
+            if ($sqlState === '23000' || str_contains($e->getMessage(), 'Duplicate entry')) {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => __('A duplicate Student ID, email, or invalid reference was encountered. Please verify inputs and try again.')
+                ], 422);
+            }
+            throw $e;
+        }
     }
 
     public function listByClass($class_id)
@@ -605,10 +648,13 @@ class StudentRecordController extends Controller
      */
     protected function generateNextRollAndStudentId(int $classId, string $yearAdmitted, ?string $customAdmNo = null): array
     {
-        $maxRoll = (int) StudentRecord::where('my_class_id', $classId)
-            ->where('year_admitted', $yearAdmitted)
-            ->lockForUpdate()
-            ->max('roll_no');
+        $hasRollColumn = \Illuminate\Support\Facades\Schema::hasColumn('student_records', 'roll_no');
+        $maxRoll = $hasRollColumn
+            ? (int) StudentRecord::where('my_class_id', $classId)
+                ->where('year_admitted', $yearAdmitted)
+                ->lockForUpdate()
+                ->max('roll_no')
+            : 0;
 
         $existingCount = (int) StudentRecord::where('my_class_id', $classId)
             ->where('year_admitted', $yearAdmitted)
@@ -629,7 +675,8 @@ class StudentRecordController extends Controller
             : str_pad(substr($batchDigits ?: date('y'), -2), 2, '0', STR_PAD_LEFT);
 
         $myClass = \App\Models\MyClass::find($classId);
-        $rawClassCode = $myClass && !blank($myClass->code)
+        $hasClassCodeColumn = \Illuminate\Support\Facades\Schema::hasColumn('my_classes', 'code');
+        $rawClassCode = $myClass && $hasClassCodeColumn && !blank($myClass->code)
             ? trim((string) $myClass->code)
             : (string) $classId;
         $classCode = ctype_digit($rawClassCode) && strlen($rawClassCode) < 3
@@ -664,7 +711,7 @@ class StudentRecordController extends Controller
         $systemEmail = (string) Qs::getSetting('system_email');
         if (str_contains($systemEmail, '@')) {
             $parsedDomain = strtolower(trim((string) Str::after($systemEmail, '@')));
-            if ($parsedDomain !== '') {
+            if ($parsedDomain !== '' && filter_var('test@' . $parsedDomain, FILTER_VALIDATE_EMAIL)) {
                 $domain = $parsedDomain;
             }
         }
