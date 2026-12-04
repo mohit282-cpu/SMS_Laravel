@@ -180,9 +180,9 @@
 
                             <div class="info-item">
                                 <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Office Operating Hours</span>
-                                <div style="font-size: 0.875rem; color: var(--text-body); margin-top: 0.2rem;">Sunday – Thursday: <strong>9:00 AM – 4:00 PM (NPT)</strong></div>
-                                <div style="font-size: 0.875rem; color: var(--text-body);">Friday: <strong>9:00 AM – 1:30 PM (NPT)</strong></div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">Closed on Saturdays and official Nepalese public holidays.</div>
+                                <div style="font-size: 0.875rem; color: var(--text-body); margin-top: 0.2rem;">Sunday – Thursday: <strong>{{ !empty($settings['landing_hours_sun_thu']) ? $settings['landing_hours_sun_thu'] : '9:00 AM – 4:00 PM (NPT)' }}</strong></div>
+                                <div style="font-size: 0.875rem; color: var(--text-body);">Friday: <strong>{{ !empty($settings['landing_hours_fri']) ? $settings['landing_hours_fri'] : '9:00 AM – 1:30 PM (NPT)' }}</strong></div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">{{ !empty($settings['landing_hours_sat']) ? $settings['landing_hours_sat'] : 'Saturday: Closed and official Nepalese public holidays.' }}</div>
                             </div>
                         </div>
                     </div>

@@ -112,6 +112,10 @@ class LandingSettingsController extends Controller
             'landing_hours_fri' => 'nullable|string|max:100',
             'landing_hours_sat' => 'nullable|string|max:100',
             'pamphlet_image' => 'nullable|string|max:255',
+            'landing_logo' => 'nullable|string|max:255',
+            'landing_logo_file' => 'nullable|image|max:5120',
+            'landing_favicon' => 'nullable|string|max:255',
+            'landing_favicon_file' => 'nullable|image|max:5120',
         ];
 
         for ($i = 1; $i <= 4; $i++) {
@@ -136,6 +140,8 @@ class LandingSettingsController extends Controller
             'hero_poster_file' => 'hero_poster_url',
             'principal_image_file' => 'principal_image',
             'director_image_file' => 'director_image',
+            'landing_logo_file' => 'landing_logo',
+            'landing_favicon_file' => 'landing_favicon',
         ];
         for ($i = 1; $i <= 4; $i++) {
             $uploadMap["program_{$i}_image_file"] = "program_{$i}_image";

@@ -230,6 +230,41 @@
                         <i class="icon-pencil mr-1 text-primary"></i> {{ __('Hero Banner, Media & School Identity') }}
                     </h6>
 
+                    {{-- School Identity --}}
+                    <div class="form-group row mb-4">
+                        <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('School / System Name') }}:</label>
+                        <div class="col-lg-9">
+                            <input name="system_name" value="{{ $settings['system_name'] ?? 'Apex Model Secondary School' }}" type="text" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group row mb-4">
+                        <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('System Title / Tagline') }}:</label>
+                        <div class="col-lg-9">
+                            <input name="system_title" value="{{ $settings['system_title'] ?? 'Excellence in Academics, Leadership & Integrity' }}" type="text" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group row mb-4">
+                        <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('School Logo') }}:</label>
+                        <div class="col-lg-5 mb-2 mb-lg-0">
+                            <input name="landing_logo" value="{{ $settings['landing_logo'] ?? 'landing_assets/images/logo.png' }}" type="text" class="form-control" placeholder="landing_assets/images/logo.png">
+                        </div>
+                        <div class="col-lg-4">
+                            <input name="landing_logo_file" type="file" accept="image/*" class="form-control-file font-size-sm">
+                        </div>
+                    </div>
+
+                    <div class="form-group row mb-0">
+                        <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('Site Favicon') }}:</label>
+                        <div class="col-lg-5 mb-2 mb-lg-0">
+                            <input name="landing_favicon" value="{{ $settings['landing_favicon'] ?? 'landing_assets/icons/icon-192.png' }}" type="text" class="form-control" placeholder="landing_assets/icons/icon-192.png">
+                        </div>
+                        <div class="col-lg-4">
+                            <input name="landing_favicon_file" type="file" accept="image/*" class="form-control-file font-size-sm">
+                        </div>
+                    </div>
+
                     <div class="form-group row">
                         <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('Admissions Badge Text') }}:</label>
                         <div class="col-lg-9">
