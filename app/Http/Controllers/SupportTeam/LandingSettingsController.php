@@ -112,6 +112,7 @@ class LandingSettingsController extends Controller
             'landing_hours_fri' => 'nullable|string|max:100',
             'landing_hours_sat' => 'nullable|string|max:100',
             'pamphlet_image' => 'nullable|string|max:255',
+            'pamphlet_image_file' => 'nullable|image|max:5120',
             'landing_logo' => 'nullable|string|max:255',
             'landing_logo_file' => 'nullable|image|max:5120',
             'landing_favicon' => 'nullable|string|max:255',
@@ -142,6 +143,7 @@ class LandingSettingsController extends Controller
             'director_image_file' => 'director_image',
             'landing_logo_file' => 'landing_logo',
             'landing_favicon_file' => 'landing_favicon',
+            'pamphlet_image_file' => 'pamphlet_image',
         ];
         for ($i = 1; $i <= 4; $i++) {
             $uploadMap["program_{$i}_image_file"] = "program_{$i}_image";
@@ -162,6 +164,15 @@ class LandingSettingsController extends Controller
                 $filename = $targetSetting . '_' . time() . '.' . preg_replace('/[^a-zA-Z0-9]/', '', $ext);
                 $file->move($uploadDir, $filename);
                 $validated[$targetSetting] = 'landing_assets/uploads/' . $filename;
+
+                // Delete old file from disk when replacing
+                $oldSetting = Setting::where('type', $targetSetting)->first();
+                if ($oldSetting && !empty($oldSetting->description)) {
+                    $oldPath = public_path($oldSetting->description);
+                    if (is_file($oldPath) && str_starts_with($oldSetting->description, 'landing_assets/uploads/')) {
+                        @unlink($oldPath);
+                    }
+                }
             }
         }
 

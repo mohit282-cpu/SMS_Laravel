@@ -265,6 +265,16 @@
                         </div>
                     </div>
 
+                    <div class="form-group row mb-0">
+                        <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('School Pamphlet Image') }}:</label>
+                        <div class="col-lg-5 mb-2 mb-lg-0">
+                            <input name="pamphlet_image" value="{{ $settings['pamphlet_image'] ?? 'landing_assets/images/school_pamphlet.jpg' }}" type="text" class="form-control" placeholder="landing_assets/images/school_pamphlet.jpg">
+                        </div>
+                        <div class="col-lg-4">
+                            <input name="pamphlet_image_file" type="file" accept="image/*" class="form-control-file font-size-sm">
+                        </div>
+                    </div>
+
                     <div class="form-group row">
                         <label class="col-lg-3 col-form-label font-weight-semibold text-dark">{{ __('Admissions Badge Text') }}:</label>
                         <div class="col-lg-9">

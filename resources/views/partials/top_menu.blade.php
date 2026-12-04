@@ -8,7 +8,14 @@
     <div class="navbar-brand-wrapper mr-auto mr-md-4 d-flex align-items-center">
         <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center text-decoration-none">
             <span class="sms-brand-mark mr-2" aria-hidden="true">
-                <i class="icon-graduation2"></i>
+                @php
+                    $_logo = Qs::getSetting('landing_logo');
+                @endphp
+                @if($_logo)
+                    <img src="{{ asset($_logo) }}" alt="{{ Qs::getSystemName() }} Logo" class="sms-brand-logo" style="height: 2rem; width: auto; object-fit: contain;">
+                @else
+                    <i class="icon-graduation2"></i>
+                @endif
             </span>
             <span class="sms-brand-title">
                 {{ Qs::getSystemName() }}

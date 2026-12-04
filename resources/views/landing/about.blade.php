@@ -48,7 +48,7 @@
                     <span class="section-tag">Established {{ $estYear }}</span>
                     <h2 class="section-h2">A Legacy of Academic Leadership</h2>
                     <p style="font-size: 1.05rem; color: var(--text-body); line-height: 1.7; margin-bottom: 1.25rem;">
-                        Founded in 1995 A.D. ({{ $estYear }}), {{ $schoolName }} was established with a singular mandate: to provide accessible, high-caliber academic education coupled with practical STEM technology skills in Koshi Province.
+                        Founded in {{ $estYear }}, {{ $schoolName }} was established with a singular mandate: to provide accessible, high-caliber academic education coupled with practical STEM technology skills in Koshi Province.
                     </p>
                     <p style="font-size: 1rem; color: var(--text-body); line-height: 1.7; margin-bottom: 1.75rem;">
                         Fully approved by the Ministry of Education and affiliated with the National Examination Board (NEB), Nepal, our campus nurtures {{ $statStudents }} students across Pre-Primary, Primary, Lower Secondary, Secondary (SEE), and Senior Secondary (10+2 Science, Management, Humanities) levels.

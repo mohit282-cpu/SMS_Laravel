@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Helpers\Qs;
 use App\Models\Book;
 use App\Models\InventoryItem;
+use App\Models\MyClass;
 use App\Models\Payment;
+use App\Models\Section;
 use App\Models\StudentRecord;
 use App\Repositories\LocationRepo;
 use App\Repositories\MyClassRepo;
@@ -286,6 +288,172 @@ class AjaxController extends Controller
             'results' => $results,
             'pagination' => ['more' => $hasMore],
         ]);
+    }
+
+    /**
+     * Universal smart search for Super Admin & Admin panels.
+     * Searches students, staff, teachers, parents, classes, sections, books, and inventory.
+     */
+    public function searchUniversal(Request $req)
+    {
+        if (!Qs::userIsSuperAdmin() && !Qs::userIsAdmin()) {
+            abort(403);
+        }
+
+        $q = trim((string) $req->input('q', ''));
+        if ($q === '') {
+            return response()->json(['results' => []]);
+        }
+
+        $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+        $limit = 8;
+        $results = [];
+
+        // Students
+        $students = StudentRecord::query()
+            ->join('users', 'users.id', '=', 'student_records.user_id')
+            ->where('student_records.grad', 0)
+            ->where('users.user_type', 'student')
+            ->where(function ($sub) use ($like) {
+                $sub->where('users.name', 'like', $like)
+                    ->orWhere('users.email', 'like', $like)
+                    ->orWhere('users.username', 'like', $like)
+                    ->orWhere('student_records.adm_no', 'like', $like);
+            })
+            ->select('student_records.id', 'users.name', 'student_records.adm_no')
+            ->orderBy('users.name')
+            ->limit($limit)
+            ->get();
+
+        foreach ($students as $s) {
+            $results[] = [
+                'type' => 'student',
+                'type_label' => __('Student'),
+                'id' => (int) $s->id,
+                'title' => $s->name,
+                'subtitle' => $s->adm_no ? __('Admission No.') . ': ' . $s->adm_no : '',
+                'url' => route('students.show', Qs::hash($s->id)),
+                'icon' => 'icon-user',
+            ];
+        }
+
+        // Staff / Teachers / Admin users
+        $users = User::query()
+            ->whereIn('user_type', ['super_admin', 'admin', 'teacher', 'accountant', 'librarian'])
+            ->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('username', 'like', $like)
+                    ->orWhere('phone', 'like', $like);
+            })
+            ->select('id', 'name', 'user_type', 'email')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        foreach ($users as $u) {
+            $roleLabel = ucwords(str_replace('_', ' ', $u->user_type));
+            $results[] = [
+                'type' => 'user',
+                'type_label' => $roleLabel,
+                'id' => (int) $u->id,
+                'title' => $u->name,
+                'subtitle' => $u->email,
+                'url' => route('users.show', Qs::hash($u->id)),
+                'icon' => 'icon-user-tie',
+            ];
+        }
+
+        // Parents
+        $parents = User::query()
+            ->where('user_type', 'parent')
+            ->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('username', 'like', $like);
+            })
+            ->select('id', 'name', 'email')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        foreach ($parents as $p) {
+            $results[] = [
+                'type' => 'parent',
+                'type_label' => __('Parent'),
+                'id' => (int) $p->id,
+                'title' => $p->name,
+                'subtitle' => $p->email,
+                'url' => route('parents.show', Qs::hash($p->id)),
+                'icon' => 'icon-user-tie',
+            ];
+        }
+
+        // Classes
+        $classes = MyClass::query()
+            ->where('name', 'like', $like)
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        foreach ($classes as $c) {
+            $results[] = [
+                'type' => 'class',
+                'type_label' => __('Class'),
+                'id' => (int) $c->id,
+                'title' => $c->name,
+                'subtitle' => __('Manage Class'),
+                'url' => route('classes.edit', $c->id),
+                'icon' => 'icon-windows2',
+            ];
+        }
+
+        // Sections
+        $sections = Section::query()
+            ->where('name', 'like', $like)
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        foreach ($sections as $s) {
+            $results[] = [
+                'type' => 'section',
+                'type_label' => __('Section'),
+                'id' => (int) $s->id,
+                'title' => $s->name,
+                'subtitle' => __('Manage Section'),
+                'url' => route('sections.edit', $s->id),
+                'icon' => 'icon-fence',
+            ];
+        }
+
+        // Books
+        $books = Book::query()
+            ->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('author', 'like', $like)
+                    ->orWhere('isbn', 'like', $like);
+            })
+            ->select('id', 'name', 'author', 'available_copies')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get();
+
+        foreach ($books as $b) {
+            $results[] = [
+                'type' => 'book',
+                'type_label' => __('Book'),
+                'id' => (int) $b->id,
+                'title' => $b->name,
+                'subtitle' => __('Available') . ': ' . $b->available_copies,
+                'url' => route('books.show', $b->id),
+                'icon' => 'icon-book',
+            ];
+        }
+
+        return response()->json(['results' => array_slice($results, 0, 40)]);
     }
 
 }

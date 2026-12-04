@@ -41,3 +41,42 @@ body {
     border: 1px solid #000;
     border-collapse: collapse;
 }
+
+.sms-brand-logo {
+    height: 2rem;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Universal Search Dropdown */
+.sms-universal-search-dropdown .dropdown-header {
+    font-size: 0.85rem;
+}
+.sms-search-result-item {
+    padding: 0.5rem 0.75rem;
+    transition: background-color 0.1s ease;
+    border-radius: 0.25rem;
+    margin: 0.125rem 0.25rem;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+.sms-search-result-item.active {
+    background-color: rgba(33, 150, 243, 0.15);
+    color: #2196f3;
+    border-radius: 0.375rem;
+}
+.sms-search-result-item .text-muted {
+    opacity: 0.75;
+}
+.sms-universal-search-toggle .badge {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+}
+.sms-search-icon {
+    font-size: 0.9rem;
+}
+.sms-search-empty i {
+    opacity: 0.3;
+}

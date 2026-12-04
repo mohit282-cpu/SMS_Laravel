@@ -633,6 +633,18 @@ body {
       padding-left: 2.25rem; }
     .sidebar-xs .sidebar-main .nav-sidebar .nav-group-sub .nav-group-sub .nav-group-sub .nav-link {
       padding-left: 3.5rem; }
+    .sidebar-xs .sidebar-main .nav-group-sub .nav-item-submenu > .nav-group-sub {
+      position: absolute;
+      top: 0;
+      left: 100%;
+      width: 16.875rem;
+      display: none;
+      z-index: 1001;
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+      border-top-right-radius: 0.1875rem;
+      border-bottom-right-radius: 0.1875rem; }
+    .sidebar-xs .sidebar-main .nav-group-sub .nav-item-submenu:hover > .nav-group-sub, .sidebar-xs .sidebar-main .nav-group-sub .nav-item-submenu:focus > .nav-group-sub {
+      display: block !important; }
     .sidebar-xs .sidebar-main .nav-sidebar > .nav-item-header {
       padding: 0;
       text-align: center; }

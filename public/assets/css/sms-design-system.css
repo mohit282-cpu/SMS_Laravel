@@ -598,6 +598,96 @@ a:hover {
   border-left: 3px solid var(--color-mist-300);
 }
 
+/* Desktop Hover Submenu & Minimized Sidebar Flyout */
+@media (min-width: 768px) {
+  body.sidebar-xs .sidebar-expand-md.sidebar-main.sms-sidebar {
+    overflow: visible !important;
+  }
+
+  .sms-sidebar .nav-item-submenu.sms-hover-open > .nav-group-sub {
+    display: block;
+  }
+
+  .sms-mini-flyout {
+    position: fixed;
+    left: 76px;
+    min-width: 224px;
+    max-width: 280px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    background: var(--color-ink-950, #0a1931);
+    border: 1px solid rgba(179, 207, 229, 0.22);
+    border-left: 3px solid var(--color-mist-300, #b3cfe5);
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 14px 32px rgba(10, 25, 49, 0.38);
+    padding: 0.4rem 0;
+    z-index: 1060;
+    color: #e2e8f0;
+  }
+
+  .sms-mini-flyout-title {
+    padding: 0.45rem 0.95rem 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(179, 207, 229, 0.14);
+    margin-bottom: 0.25rem;
+  }
+
+  .sms-mini-flyout-single {
+    padding: 0.5rem 0.95rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .sms-mini-flyout-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sms-mini-flyout-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.46rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .sms-mini-flyout-link:hover {
+    background-color: rgba(179, 207, 229, 0.12);
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .sms-mini-flyout-link.active {
+    background-color: rgba(74, 127, 167, 0.28);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .sms-mini-flyout-group-label {
+    padding: 0.4rem 0.95rem 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #93c5fd;
+  }
+
+  .sms-mini-flyout-link.is-nested {
+    padding-left: 1.45rem;
+    font-size: 0.79rem;
+  }
+}
+
 /* ==========================================================================
    4. Page Header & Breadcrumbs
    ========================================================================== */

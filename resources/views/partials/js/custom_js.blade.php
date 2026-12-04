@@ -581,4 +581,173 @@
         });
     });
 
+    /* =========================
+       Universal Smart Search
+       ========================= */
+    (function(){
+        var $searchInput = $('#sms-universal-search');
+        if (!$searchInput.length) return;
+
+        var $dropdown = $searchInput.closest('.dropdown');
+        var $resultsContainer = $('.sms-search-results');
+        var $emptyState = $('.sms-search-empty');
+        var $countBadge = $('.sms-search-result-count');
+        var $toggle = $('.sms-universal-search-toggle');
+        var searchUrl = '{{ route('ajax.search_universal') }}';
+        var debounceTimer;
+        var currentIndex = -1;
+        var resultsData = [];
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        function renderResults(results) {
+            resultsData = results || [];
+            currentIndex = -1;
+            $resultsContainer.empty();
+
+            if (resultsData.length === 0) {
+                $resultsContainer.hide();
+                $emptyState.show();
+                $countBadge.addClass('d-none').text('0');
+                return;
+            }
+
+            $emptyState.hide();
+            $resultsContainer.show();
+            $countBadge.removeClass('d-none').text(resultsData.length);
+
+            var iconMap = {
+                'student': 'icon-user',
+                'user': 'icon-user-tie',
+                'parent': 'icon-user-tie',
+                'class': 'icon-windows2',
+                'section': 'icon-fence',
+                'book': 'icon-book'
+            };
+
+            resultsData.forEach(function(item, index) {
+                var iconClass = iconMap[item.type] || 'icon-search4';
+                var html =
+                    '<a href="' + escapeHtml(item.url || '#') + '" class="dropdown-item sms-search-result-item' + (index === 0 ? ' active' : '') + '" data-index="' + index + '">' +
+                    '  <div class="d-flex align-items-center">' +
+                    '    <div class="mr-3"><i class="' + escapeHtml(iconClass) + ' text-muted"></i></div>' +
+                    '    <div class="flex-grow-1 overflow-hidden">' +
+                    '      <div class="font-weight-medium text-dark small">' + escapeHtml(item.title) + '</div>' +
+                    '      <div class="text-muted font-size-xs">' + escapeHtml(item.subtitle || '') + '</div>' +
+                    '    </div>' +
+                    '    <div class="ml-3 font-size-xs text-muted font-weight-semibold">' + escapeHtml(item.type_label || '') + '</div>' +
+                    '  </div>' +
+                    '</a>';
+                $resultsContainer.append(html);
+            });
+        }
+
+        function performSearch() {
+            var q = $searchInput.val().trim();
+            if (q.length < 2) {
+                $resultsContainer.hide();
+                $emptyState.show();
+                $countBadge.addClass('d-none').text('0');
+                resultsData = [];
+                currentIndex = -1;
+                return;
+            }
+
+            $.ajax({
+                url: searchUrl,
+                data: { q: q },
+                dataType: 'json',
+                method: 'GET',
+                success: function(resp) {
+                    renderResults(resp.results || []);
+                },
+                error: function() {
+                    $resultsContainer.hide();
+                    $emptyState.show();
+                }
+            });
+        }
+
+        // Debounced input handler
+        $searchInput.on('input', function(){
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(performSearch, 250);
+        });
+
+        // Open dropdown on focus
+        $searchInput.on('focus', function(){
+            if ($searchInput.val().trim().length >= 2) {
+                performSearch();
+            }
+            $dropdown.addClass('show');
+        });
+
+        // Keyboard navigation
+        $searchInput.on('keydown', function(e){
+            var items = $('.sms-search-result-item');
+            if (items.length === 0) return;
+
+            if (e.which === 40) { // Down
+                e.preventDefault();
+                currentIndex = Math.min(currentIndex + 1, items.length - 1);
+                setActiveItem(currentIndex);
+            } else if (e.which === 38) { // Up
+                e.preventDefault();
+                currentIndex = Math.max(currentIndex - 1, 0);
+                setActiveItem(currentIndex);
+            } else if (e.which === 13) { // Enter
+                e.preventDefault();
+                if (currentIndex >= 0 && currentIndex < items.length) {
+                    items.eq(currentIndex)[0].click();
+                }
+            } else if (e.which === 27) { // Escape
+                $dropdown.removeClass('show');
+                $searchInput.blur();
+            }
+        });
+
+        function setActiveItem(index){
+            currentIndex = index;
+            items = $('.sms-search-result-item');
+            items.removeClass('active bg-primary text-white');
+            if (index >= 0 && index < items.length) {
+                items.eq(index).addClass('active bg-primary text-white');
+                // Scroll into view
+                var el = items.eq(index)[0];
+                var container = $resultsContainer[0];
+                var elTop = el.offsetTop;
+                var elBottom = elTop + el.offsetHeight;
+                var containerTop = container.scrollTop;
+                var containerBottom = containerTop + container.offsetHeight;
+                if (elTop < containerTop) {
+                    container.scrollTop = elTop;
+                } else if (elBottom > containerBottom) {
+                    container.scrollTop = elBottom - container.offsetHeight;
+                }
+            }
+        }
+
+        // Click outside to close
+        $(document).on('click', function(e){
+            if (!$dropdown.is(e.target) && $dropdown.has(e.target).length === 0) {
+                $dropdown.removeClass('show');
+            }
+        });
+
+        // Clear link
+        $dropdown.find('.dropdown-header a').on('click', function(e){
+            e.preventDefault();
+            $searchInput.val('');
+            $resultsContainer.empty().hide();
+            $emptyState.show();
+            $countBadge.addClass('d-none').text('0');
+            resultsData = [];
+            currentIndex = -1;
+            $searchInput.focus();
+        });
+    })();
 </script>
