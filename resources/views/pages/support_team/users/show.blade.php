@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('page_title', 'User Profile - '.$user->name)
+@section('page_title', __('User Profile').' - '.$user->name)
 @section('content')
     <div class="row">
         <div class="col-md-3 text-center">
@@ -27,48 +27,48 @@
                             <table class="table table-bordered">
                                 <tbody>
                                 <tr>
-                                    <td class="font-weight-bold">Name</td>
+                                    <td class="font-weight-bold">{{ __('Name') }}</td>
                                     <td>{{ $user->name }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="font-weight-bold">Gender</td>
-                                    <td>{{ $user->gender }}</td>
+                                    <td class="font-weight-bold">{{ __('Gender') }}</td>
+                                    <td>{{ $user->gender ? __($user->gender) : '' }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="font-weight-bold">Address</td>
+                                    <td class="font-weight-bold">{{ __('Address') }}</td>
                                     <td>{{ $user->address }}</td>
                                 </tr>
                                 @if($user->email)
                                     <tr>
-                                        <td class="font-weight-bold">Email</td>
+                                        <td class="font-weight-bold">{{ __('Email') }}</td>
                                         <td>{{$user->email }}</td>
                                     </tr>
                                 @endif
                                 @if($user->username)
                                     <tr>
-                                        <td class="font-weight-bold">Username</td>
+                                        <td class="font-weight-bold">{{ __('Username') }}</td>
                                         <td>{{$user->username }}</td>
                                     </tr>
                                 @endif
                                 @if($user->phone)
                                     <tr>
-                                        <td class="font-weight-bold">Phone</td>
+                                        <td class="font-weight-bold">{{ __('Phone') }}</td>
                                         <td>{{$user->phone.' '.$user->phone2 }}</td>
                                     </tr>
                                 @endif
                                 <tr>
-                                    <td class="font-weight-bold">Birthday</td>
+                                    <td class="font-weight-bold">{{ __('Birthday') }}</td>
                                     <td>{{$user->dob }}</td>
                                 </tr>
                                 @if($user->bg_id)
                                     <tr>
-                                        <td class="font-weight-bold">Blood Group</td>
+                                        <td class="font-weight-bold">{{ __('Blood Group') }}</td>
                                         <td>{{$user->blood_group->name }}</td>
                                     </tr>
                                 @endif
                                 @if($user->nal_id)
                                     <tr>
-                                        <td class="font-weight-bold">Nationality</td>
+                                        <td class="font-weight-bold">{{ __('Nationality') }}</td>
                                         <td>{{$user->nationality->name }}</td>
                                     </tr>
                                 @endif
@@ -108,7 +108,7 @@
                                 @endif
                                 @if($user->user_type == 'parent')
                                     <tr>
-                                        <td class="font-weight-bold">Children/Ward</td>
+                                        <td class="font-weight-bold">{{ __('Children/Ward') }}</td>
                                         <td>
                                         @foreach(Qs::findMyChildren($user->id) as $sr)
                                             <span> - <a href="{{ route('students.show', Qs::hash($sr->id)) }}">{{ $sr->user->name.' - '.$sr->my_class->name. ' '.$sr->section->name }}</a></span><br>
@@ -120,7 +120,7 @@
 
                                 @if($user->user_type == 'teacher')
                                     <tr>
-                                        <td class="font-weight-bold">My Subjects</td>
+                                        <td class="font-weight-bold">{{ __('My Subjects') }}</td>
                                         <td>
                                             @foreach(Qs::findTeacherSubjects($user->id) as $sub)
                                                 <span> - {{ $sub->name.' ('.$sub->my_class->name.')' }}</span><br>

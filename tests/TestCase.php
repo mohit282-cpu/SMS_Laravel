@@ -19,5 +19,14 @@ abstract class TestCase extends BaseTestCase
         $database = (string) config("database.connections.{$connection}.database");
 
         DatabaseSafetyGuard::assertSafe((string) app()->environment(), $connection, $database);
+
+        app()->setLocale(config('app.locale', 'en'));
+    }
+
+    protected function tearDown(): void
+    {
+        app()->setLocale(config('app.locale', 'en'));
+
+        parent::tearDown();
     }
 }

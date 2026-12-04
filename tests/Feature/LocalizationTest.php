@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Helpers\NepaliHelper;
 use App\Helpers\Qs;
 use App\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\App;
 use Tests\TestCase;
 
 class LocalizationTest extends TestCase
 {
+    use DatabaseTransactions;
     /**
      * Test that the default locale for new sessions is English ('en').
      */

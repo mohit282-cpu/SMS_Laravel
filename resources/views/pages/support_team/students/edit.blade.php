@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('page_title', 'Edit Student')
+@section('page_title', __('Edit Student'))
 @section('content')
 
         <div class="card sms-card">
@@ -11,20 +11,20 @@
 
             <form method="post" enctype="multipart/form-data" class="wizard-form steps-validation ajax-update" data-reload="#ajax-title" action="{{ route('students.update', Qs::hash($sr->id)) }}" data-fouc>
                 @csrf @method('PUT')
-                <h6>Personal data</h6>
+                <h6>{{ __('Personal data') }}</h6>
                 <fieldset>
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>Full Name: <span class="text-danger">*</span></label>
-                                <input value="{{ $sr->user->name }}" required type="text" name="name" placeholder="Full Name" class="form-control">
+                                <label>{{ __('Full Name') }}: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->name }}" required type="text" name="name" placeholder="{{ __('Full Name') }}" class="form-control">
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>Address: <span class="text-danger">*</span></label>
-                                <input value="{{ $sr->user->address }}" class="form-control" placeholder="Address" name="address" type="text" required>
+                                <label>{{ __('Address') }}: <span class="text-danger">*</span></label>
+                                <input value="{{ $sr->user->address }}" class="form-control" placeholder="{{ __('Address') }}" name="address" type="text" required>
                             </div>
                         </div>
                     </div>
@@ -32,32 +32,32 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Email address:</label>
+                                <label>{{ __('Email address') }}:</label>
                                 <input value="{{ $sr->user->email  }}" type="email" name="email" class="form-control" placeholder="your@email.com">
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label for="gender">Gender: <span class="text-danger">*</span></label>
-                                <select class="select form-control" id="gender" name="gender" required data-fouc data-placeholder="Choose..">
+                                <label for="gender">{{ __('Gender') }}: <span class="text-danger">*</span></label>
+                                <select class="select form-control" id="gender" name="gender" required data-fouc data-placeholder="{{ __('Choose..') }}">
                                     <option value=""></option>
-                                    <option {{ ($sr->user->gender  == 'Male' ? 'selected' : '') }} value="Male">Male</option>
-                                    <option {{ ($sr->user->gender  == 'Female' ? 'selected' : '') }} value="Female">Female</option>
+                                    <option {{ ($sr->user->gender  == 'Male' ? 'selected' : '') }} value="Male">{{ __('Male') }}</option>
+                                    <option {{ ($sr->user->gender  == 'Female' ? 'selected' : '') }} value="Female">{{ __('Female') }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Phone:</label>
+                                <label>{{ __('Phone') }}:</label>
                                 <input value="{{ $sr->user->phone  }}" type="text" name="phone" class="form-control" placeholder="" >
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                <label>Telephone:</label>
+                                <label>{{ __('Telephone') }}:</label>
                                 <input value="{{ $sr->user->phone2  }}" type="text" name="phone2" class="form-control" placeholder="" >
                             </div>
                         </div>
@@ -68,7 +68,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label>{{ __('Date of Birth (BS)') }}:</label>
-                                <input name="dob" value="{{ App\Helpers\NepaliHelper::adToBs($sr->user->dob) ?: $sr->user->dob }}" type="text" class="form-control nepali-date" placeholder="YYYY-MM-DD (BS)">
+                                <input name="dob" value="{{ App\Helpers\NepaliHelper::adToBs($sr->user->dob) ?: $sr->user->dob }}" type="text" class="form-control nepali-date" placeholder="{{ __('YYYY-MM-DD (BS)') }}">
                                 @if($sr->user->dob)
                                     <span class="form-text text-muted">{{ App\Helpers\NepaliHelper::formatDualDate($sr->user->dob) }}</span>
                                 @endif
@@ -77,8 +77,8 @@
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="nal_id">Nationality: <span class="text-danger">*</span></label>
-                                <select data-placeholder="Choose..." required name="nal_id" id="nal_id" class="select-search form-control">
+                                <label for="nal_id">{{ __('Nationality') }}: <span class="text-danger">*</span></label>
+                                <select data-placeholder="{{ __('Choose...') }}" required name="nal_id" id="nal_id" class="select-search form-control">
                                     <option value=""></option>
                                     @foreach($nationals as $na)
                                         <option {{  ($sr->user->nal_id  == $na->id ? 'selected' : '') }} value="{{ $na->id }}">{{ $na->name }}</option>
@@ -102,8 +102,8 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="bg_id">Blood Group: </label>
-                                <select class="select form-control" id="bg_id" name="bg_id" data-fouc data-placeholder="Choose..">
+                                <label for="bg_id">{{ __('Blood Group') }}: </label>
+                                <select class="select form-control" id="bg_id" name="bg_id" data-fouc data-placeholder="{{ __('Choose..') }}">
                                     <option value=""></option>
                                     @foreach(App\Models\BloodGroup::all() as $bg)
                                         <option {{ ($sr->user->bg_id  == $bg->id ? 'selected' : '') }} value="{{ $bg->id }}">{{ $bg->name }}</option>
@@ -114,16 +114,16 @@
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label class="d-block">Upload Passport Photo:</label>
+                                <label class="d-block">{{ __('Upload Passport Photo') }}:</label>
                                 <input value="{{ old('photo') }}" accept="image/*" type="file" name="photo" class="form-input-styled" data-fouc>
-                                <span class="form-text text-muted">Accepted Images: jpeg, png. Max file size 2Mb</span>
+                                <span class="form-text text-muted">{{ __('Accepted Images: jpeg, png. Max file size 2Mb') }}</span>
                             </div>
                         </div>
                     </div>
 
                 </fieldset>
 
-                <h6>Student Data</h6>
+                <h6>{{ __('Student Data') }}</h6>
                 <fieldset>
                     <div class="row">
                         <div class="col-md-4">

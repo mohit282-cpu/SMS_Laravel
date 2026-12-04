@@ -98,7 +98,7 @@
 
         <div class="text-center mt-4 pt-3 border-top text-muted" style="font-size: 0.76rem;">
             <div><i class="icon-lock2 mr-1" aria-hidden="true"></i> {{ __('Encrypted school portal session') }}</div>
-            <div class="mt-1">Powered by <strong>Sovryx Tech Pvt. Ltd.</strong></div>
+            <div class="mt-1">{{ __('Powered by') }} <strong>Sovryx Tech Pvt. Ltd.</strong></div>
         </div>
     </div>
 </div>

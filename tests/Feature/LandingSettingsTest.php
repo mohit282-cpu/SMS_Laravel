@@ -27,7 +27,7 @@ class LandingSettingsTest extends TestCase
         $response = $this->actingAs($admin)->get(route('landing_settings.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Landing Page & Admissions');
+        $response->assertSee(__('Landing Page & Admissions'));
         $response->assertSee(__('Pending Inquiries'));
         $response->assertSee(__('Total Inquiries'));
         $response->assertSee(__('Entrance Results'));

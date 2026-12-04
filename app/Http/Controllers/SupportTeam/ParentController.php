@@ -315,7 +315,7 @@ class ParentController extends Controller
             'success'
         );
 
-        return back()->with('flash_success', __("Parent account successfully {$actionText}."));
+        return back()->with('flash_success', $newStatus ? __('Parent account successfully activated.') : __('Parent account successfully deactivated.'));
     }
 
     /**
