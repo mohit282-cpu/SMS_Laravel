@@ -80,3 +80,32 @@ body {
 .sms-search-empty i {
     opacity: 0.3;
 }
+
+/* Password Visibility Toggle */
+.sms-password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    padding: 4px 8px;
+    cursor: pointer;
+    z-index: 5;
+    color: #6c757d;
+    font-size: 0.9rem;
+    line-height: 1;
+    border-radius: 0.25rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sms-password-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #495057;
+}
+.sms-password-toggle i {
+    pointer-events: none;
+}
+.form-control + .sms-password-toggle,
+.position-relative .form-control + .sms-password-toggle {
+    top: 50%;
+}

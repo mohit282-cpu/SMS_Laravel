@@ -750,4 +750,23 @@
             $searchInput.focus();
         });
     })();
+
+    /* =========================
+       Password Visibility Toggle
+       ========================= */
+    (function(){
+        $(document).on('click', '.sms-password-toggle', function(e){
+            e.preventDefault();
+            var $btn = $(this);
+            var $input = $btn.siblings('input[type="password"], input[type="text"]').first();
+            if (!$input.length) return;
+
+            var isHidden = $input.attr('type') === 'password';
+            $input.attr('type', isHidden ? 'text' : 'password');
+            var $icon = $btn.find('i');
+            $icon.attr('class', isHidden ? 'icon-eye-blocked' : 'icon-eye');
+            $btn.attr('aria-label', isHidden ? '{{ __('Hide password') }}' : '{{ __('Show password') }}');
+            $btn.attr('title', isHidden ? '{{ __('Hide password') }}' : '{{ __('Show password') }}');
+        });
+    })();
 </script>

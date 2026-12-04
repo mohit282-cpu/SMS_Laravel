@@ -26,22 +26,31 @@
 
                                 <div class="form-group row">
                                     <label for="current_password" class="col-lg-3 col-form-label font-weight-semibold">{{ __('Current Password') }} <span class="text-danger">*</span></label>
-                                    <div class="col-lg-9">
-                                        <input id="current_password" name="current_password" required type="password" class="form-control" >
+                                    <div class="col-lg-9 position-relative">
+                                        <input id="current_password" name="current_password" required type="password" class="form-control" data-toggle-password>
+                                        <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                                            <i class="icon-eye" aria-hidden="true"></i>
+                                        </button>
                                     </div>
                                 </div>
 
                                 <div class="form-group row">
                                     <label for="password" class="col-lg-3 col-form-label font-weight-semibold">{{ __('New Password') }} <span class="text-danger">*</span></label>
-                                    <div class="col-lg-9">
-                                        <input id="password" name="password" required type="password" class="form-control" >
+                                    <div class="col-lg-9 position-relative">
+                                        <input id="password" name="password" required type="password" class="form-control" data-toggle-password>
+                                        <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                                            <i class="icon-eye" aria-hidden="true"></i>
+                                        </button>
                                     </div>
                                 </div>
 
                                 <div class="form-group row">
                                     <label for="password_confirmation" class="col-lg-3 col-form-label font-weight-semibold">{{ __('Confirm Password') }} <span class="text-danger">*</span></label>
-                                    <div class="col-lg-9">
-                                        <input id="password_confirmation" name="password_confirmation" required type="password" class="form-control" >
+                                    <div class="col-lg-9 position-relative">
+                                        <input id="password_confirmation" name="password_confirmation" required type="password" class="form-control" data-toggle-password>
+                                        <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                                            <i class="icon-eye" aria-hidden="true"></i>
+                                        </button>
                                     </div>
                                 </div>
 

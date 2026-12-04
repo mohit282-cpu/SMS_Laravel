@@ -32,17 +32,23 @@
                 @endif
             </div>
 
-            <div class="form-group mb-3">
+            <div class="form-group mb-3 position-relative">
                 <label for="password">{{ __('Password') }} <span class="sms-required-mark" aria-hidden="true">*</span></label>
-                <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" required autocomplete="new-password" placeholder="{{ __('Minimum 8 characters') }}">
+                <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" required autocomplete="new-password" placeholder="{{ __('Minimum 8 characters') }}" data-toggle-password>
+                <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                    <i class="icon-eye" aria-hidden="true"></i>
+                </button>
                 @if ($errors->has('password'))
                     <span class="invalid-feedback d-block" role="alert"><strong>{{ $errors->first('password') }}</strong></span>
                 @endif
             </div>
 
-            <div class="form-group mb-4">
+            <div class="form-group mb-4 position-relative">
                 <label for="password-confirm">{{ __('Confirm Password') }} <span class="sms-required-mark" aria-hidden="true">*</span></label>
-                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password" placeholder="{{ __('Re-enter password') }}">
+                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password" placeholder="{{ __('Re-enter password') }}" data-toggle-password>
+                <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                    <i class="icon-eye" aria-hidden="true"></i>
+                </button>
             </div>
 
             <button type="submit" class="btn btn-primary btn-block font-weight-semibold py-2">

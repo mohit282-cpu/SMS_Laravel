@@ -47,17 +47,23 @@
                                 </div>
                             @endif
 
-                            <div class="form-group form-group-feedback form-group-feedback-left">
+                            <div class="form-group form-group-feedback form-group-feedback-left position-relative">
                                 <label class="font-weight-semibold">{{ __('Create New Password') }}: <span class="text-danger">*</span></label>
-                                <input type="password" class="form-control" name="password" required placeholder="{{ __('Minimum 8 characters') }}" minlength="8" autocomplete="new-password">
+                                <input type="password" class="form-control" name="password" required placeholder="{{ __('Minimum 8 characters') }}" minlength="8" autocomplete="new-password" data-toggle-password>
+                                <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                                    <i class="icon-eye" aria-hidden="true"></i>
+                                </button>
                                 <div class="form-control-feedback">
                                     <i class="icon-lock2 text-muted"></i>
                                 </div>
                             </div>
 
-                            <div class="form-group form-group-feedback form-group-feedback-left">
+                            <div class="form-group form-group-feedback form-group-feedback-left position-relative">
                                 <label class="font-weight-semibold">{{ __('Confirm New Password') }}: <span class="text-danger">*</span></label>
-                                <input type="password" class="form-control" name="password_confirmation" required placeholder="{{ __('Confirm password') }}" minlength="8" autocomplete="new-password">
+                                <input type="password" class="form-control" name="password_confirmation" required placeholder="{{ __('Confirm password') }}" minlength="8" autocomplete="new-password" data-toggle-password>
+                                <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                                    <i class="icon-eye" aria-hidden="true"></i>
+                                </button>
                                 <div class="form-control-feedback">
                                     <i class="icon-lock2 text-muted"></i>
                                 </div>

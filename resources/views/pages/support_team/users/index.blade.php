@@ -262,9 +262,12 @@
                             </div>
 
                             <div class="col-md-3">
-                                <div class="form-group">
+                                <div class="form-group position-relative">
                                     <label for="password" class="font-weight-semibold">{{ __('Password') }}: </label>
-                                    <input id="password" type="password" name="password" class="form-control" placeholder="{{ __('Leave blank to auto-generate') }}">
+                                    <input id="password" type="password" name="password" class="form-control" placeholder="{{ __('Leave blank to auto-generate') }}" data-toggle-password>
+                                    <button type="button" class="sms-password-toggle" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}">
+                                        <i class="icon-eye" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </div>
 
