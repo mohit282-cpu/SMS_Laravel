@@ -219,6 +219,7 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::delete('class-types/{id}', 'MyClassController@destroyType')->name('class_types.destroy');
         Route::resource('sections', 'SectionController', ['except' => ['create', 'show']]);
         Route::resource('subjects', 'SubjectController', ['except' => ['create', 'show']]);
+        Route::match(['put', 'patch'], 'subjects/{id}/scheme', 'SubjectController@updateScheme')->name('subjects.update_scheme');
         Route::resource('grades', 'GradeController', ['except' => ['create', 'show']]);
         Route::resource('exams', 'ExamController', ['except' => ['create', 'show']]);
         Route::put('exams/{exam}/publish', 'ExamController@publish')->name('exams.publish');

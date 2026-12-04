@@ -136,8 +136,12 @@ h1, h2, h3, h4, h5, h6,
     padding: 14px 18px;
     display: none;
     align-items: center;
-    z-index: 1050;
+    z-index: 1035;
     border-left: 4px solid var(--pwa-accent);
+}
+
+body.modal-open #pwa-install-banner {
+    display: none !important;
 }
 
 .pwa-banner-icon {

@@ -259,4 +259,277 @@ class PracticalMarksAndLedgerTest extends TestCase
         $printRes->assertSee('AASHISH TEST');
         $printRes->assertSee('BIJAY FAIL TEST');
     }
+
+    public function test_direct_theory_and_practical_marks_entry_and_ledger(): void
+    {
+        $admin = $this->getAdmin();
+        $teacher = $this->getTeacher();
+        $class = MyClass::first();
+        $section = Section::where('my_class_id', $class->id)->first();
+        $year = Qs::getCurrentSession();
+
+        $exam = Exam::create([
+            'name' => 'Direct Scheme Term ' . uniqid(),
+            'term' => 1,
+            'year' => $year,
+            'status' => 'draft',
+        ]);
+
+        // Create subject with direct Theory (75/27) + Practical (25/10), use_internal_final = 0
+        $resSub = $this->actingAs($admin)->postJson(route('subjects.store'), [
+            'name' => 'Physics Direct ' . uniqid(),
+            'slug' => 'PHYD',
+            'my_class_id' => $class->id,
+            'teacher_id' => Qs::hash($teacher->id),
+            'has_theory' => '1',
+            'has_practical' => '1',
+            'use_internal_final' => '0',
+            'theory_max' => 75,
+            'theory_pass' => 27,
+            'practical_max' => 25,
+            'practical_pass' => 10,
+            'credit_hour' => 4,
+        ]);
+        $resSub->assertStatus(200)->assertJson(['ok' => true]);
+
+        $sub = Subject::where('slug', 'PHYD')->where('my_class_id', $class->id)->latest('id')->first();
+        $this->assertNotNull($sub);
+        $this->assertTrue($sub->has_theory);
+        $this->assertTrue($sub->has_practical);
+        $this->assertFalse($sub->use_internal_final);
+        $this->assertEquals(75.0, (float) $sub->theory_max);
+        $this->assertEquals(27.0, (float) $sub->theory_pass);
+        $this->assertEquals(25.0, (float) $sub->practical_max);
+        $this->assertEquals(10.0, (float) $sub->practical_pass);
+        $this->assertEquals(0.0, (float) $sub->theory_internal_max);
+        $this->assertEquals(0.0, (float) $sub->theory_final_max);
+
+        $stPass = User::factory()->create(['user_type' => 'student', 'name' => 'DIRECT PASS STUDENT']);
+        StudentRecord::create([
+            'user_id' => $stPass->id,
+            'my_class_id' => $class->id,
+            'section_id' => $section->id,
+            'adm_no' => 'ADM-' . uniqid(),
+            'session' => $year,
+            'roll_no' => '8301091',
+        ]);
+
+        $stFail = User::factory()->create(['user_type' => 'student', 'name' => 'DIRECT FAIL STUDENT']);
+        StudentRecord::create([
+            'user_id' => $stFail->id,
+            'my_class_id' => $class->id,
+            'section_id' => $section->id,
+            'adm_no' => 'ADM-' . uniqid(),
+            'session' => $year,
+            'roll_no' => '8301092',
+        ]);
+
+        $mkPass = Mark::create(['exam_id' => $exam->id, 'student_id' => $stPass->id, 'subject_id' => $sub->id, 'my_class_id' => $class->id, 'section_id' => $section->id, 'year' => $year]);
+        $mkFail = Mark::create(['exam_id' => $exam->id, 'student_id' => $stFail->id, 'subject_id' => $sub->id, 'my_class_id' => $class->id, 'section_id' => $section->id, 'year' => $year]);
+
+        // Manage page renders direct inputs (theory_ / practical_) and NOT split inputs
+        $manageRes = $this->actingAs($teacher)->get(route('marks.manage', [$exam->id, $class->id, $section->id, $sub->id]));
+        $manageRes->assertStatus(200);
+        $manageRes->assertSee('name="theory_' . $mkPass->id . '"', false);
+        $manageRes->assertSee('name="practical_' . $mkPass->id . '"', false);
+        $manageRes->assertDontSee('name="theory_internal_' . $mkPass->id . '"', false);
+
+        // Save direct marks
+        $saveRes = $this->actingAs($teacher)->putJson(route('marks.update', [$exam->id, $class->id, $section->id, $sub->id]), [
+            'theory_' . $mkPass->id => 60,
+            'practical_' . $mkPass->id => 22,
+            'theory_' . $mkFail->id => 20, // < 27 fail
+            'practical_' . $mkFail->id => 22,
+        ]);
+        $saveRes->assertStatus(200)->assertJson(['ok' => true]);
+
+        $mkPass->refresh();
+        $mkFail->refresh();
+        $this->assertEquals(82.0, (float) $mkPass->total_mark);
+        $this->assertTrue($mkPass->is_passed);
+        $this->assertFalse($mkFail->is_passed);
+        $this->assertEquals('NG', $mkFail->grade_name);
+
+        // Ledger renders compact TH / PR columns
+        $ledgerRes = $this->actingAs($admin)->get(route('marks.tabulation', [$exam->id, $class->id, $section->id]));
+        $ledgerRes->assertStatus(200);
+        $ledgerRes->assertSee('DIRECT PASS STUDENT');
+        $ledgerRes->assertSee('ledger-fail-cell');
+        $ledgerRes->assertSee('ledger-status-fail');
+    }
+
+    public function test_practical_only_and_removed_final_marks_workflows(): void
+    {
+        $admin = $this->getAdmin();
+        $teacher = $this->getTeacher();
+        $class = MyClass::first();
+        $section = Section::where('my_class_id', $class->id)->first();
+        $year = Qs::getCurrentSession();
+
+        $exam = Exam::create([
+            'name' => 'Component Toggle Exam ' . uniqid(),
+            'term' => 1,
+            'year' => $year,
+            'status' => 'draft',
+        ]);
+
+        // 1. Practical-Only subject (Theory disabled)
+        $resPrOnly = $this->actingAs($admin)->postJson(route('subjects.store'), [
+            'name' => 'Workshop Lab Only ' . uniqid(),
+            'slug' => 'WKLAB',
+            'my_class_id' => $class->id,
+            'teacher_id' => Qs::hash($teacher->id),
+            'has_theory' => '0',
+            'has_practical' => '1',
+            'use_internal_final' => '0',
+            'practical_max' => 50,
+            'practical_pass' => 20,
+            'credit_hour' => 2,
+        ]);
+        $resPrOnly->assertStatus(200)->assertJson(['ok' => true]);
+
+        $prOnlySub = Subject::where('slug', 'WKLAB')->where('my_class_id', $class->id)->latest('id')->first();
+        $this->assertFalse($prOnlySub->has_theory);
+        $this->assertTrue($prOnlySub->has_practical);
+        $this->assertEquals(0.0, (float) $prOnlySub->theory_max);
+        $this->assertEquals(50.0, (float) $prOnlySub->practical_max);
+
+        // 2. Theory with Internal-Only (Final Marks removed = 0)
+        $resNoFinal = $this->actingAs($admin)->postJson(route('subjects.store'), [
+            'name' => 'Seminar Internal Only ' . uniqid(),
+            'slug' => 'SEMINT',
+            'my_class_id' => $class->id,
+            'teacher_id' => Qs::hash($teacher->id),
+            'has_theory' => '1',
+            'has_practical' => '0',
+            'use_internal_final' => '1',
+            'theory_internal_max' => 50,
+            'theory_internal_pass' => 20,
+            'theory_final_max' => 0,
+            'theory_final_pass' => 0,
+            'credit_hour' => 1,
+        ]);
+        $resNoFinal->assertStatus(200)->assertJson(['ok' => true]);
+
+        $noFinalSub = Subject::where('slug', 'SEMINT')->where('my_class_id', $class->id)->latest('id')->first();
+        $this->assertTrue($noFinalSub->use_internal_final);
+        $this->assertEquals(50.0, (float) $noFinalSub->theory_internal_max);
+        $this->assertEquals(0.0, (float) $noFinalSub->theory_final_max);
+        $this->assertEquals(50.0, (float) $noFinalSub->theory_max);
+
+        $st = User::factory()->create(['user_type' => 'student', 'name' => 'COMPONENT TOGGLE STUDENT']);
+        StudentRecord::create([
+            'user_id' => $st->id,
+            'my_class_id' => $class->id,
+            'section_id' => $section->id,
+            'adm_no' => 'ADM-' . uniqid(),
+            'session' => $year,
+            'roll_no' => '8301095',
+        ]);
+
+        $mkPr = Mark::create(['exam_id' => $exam->id, 'student_id' => $st->id, 'subject_id' => $prOnlySub->id, 'my_class_id' => $class->id, 'section_id' => $section->id, 'year' => $year]);
+        $mkNoFin = Mark::create(['exam_id' => $exam->id, 'student_id' => $st->id, 'subject_id' => $noFinalSub->id, 'my_class_id' => $class->id, 'section_id' => $section->id, 'year' => $year]);
+
+        // Practical-Only manage screen omits theory inputs and accepts practical_
+        $managePr = $this->actingAs($teacher)->get(route('marks.manage', [$exam->id, $class->id, $section->id, $prOnlySub->id]));
+        $managePr->assertStatus(200);
+        $managePr->assertDontSee('name="theory_' . $mkPr->id . '"', false);
+        $managePr->assertSee('name="practical_' . $mkPr->id . '"', false);
+
+        // Reject submitting theory marks on a Practical-Only subject
+        $this->actingAs($teacher)->putJson(route('marks.update', [$exam->id, $class->id, $section->id, $prOnlySub->id]), [
+            'theory_' . $mkPr->id => 10,
+            'practical_' . $mkPr->id => 40,
+        ])->assertStatus(422);
+
+        $this->actingAs($teacher)->putJson(route('marks.update', [$exam->id, $class->id, $section->id, $prOnlySub->id]), [
+            'practical_' . $mkPr->id => 40,
+        ])->assertStatus(200)->assertJson(['ok' => true]);
+
+        $mkPr->refresh();
+        $this->assertEquals(40.0, (float) $mkPr->total_mark);
+        $this->assertTrue($mkPr->is_passed);
+
+        // Internal-only manage screen hides Final input and saves Internal only
+        $manageNoFin = $this->actingAs($teacher)->get(route('marks.manage', [$exam->id, $class->id, $section->id, $noFinalSub->id]));
+        $manageNoFin->assertStatus(200);
+        $manageNoFin->assertSee('name="theory_internal_' . $mkNoFin->id . '"', false);
+        $manageNoFin->assertDontSee('name="theory_final_' . $mkNoFin->id . '"', false);
+
+        $this->actingAs($teacher)->putJson(route('marks.update', [$exam->id, $class->id, $section->id, $noFinalSub->id]), [
+            'theory_internal_' . $mkNoFin->id => 42,
+        ])->assertStatus(200)->assertJson(['ok' => true]);
+
+        $mkNoFin->refresh();
+        $this->assertEquals(42.0, (float) $mkNoFin->total_mark);
+        $this->assertTrue($mkNoFin->is_passed);
+    }
+
+    public function test_per_subject_quick_scheme_edit_updates_individual_subject_and_pages(): void
+    {
+        $admin = $this->getAdmin();
+        $class = MyClass::first();
+
+        $subA = Subject::create([
+            'name' => 'Editable Subject A ' . uniqid(),
+            'slug' => 'EDITA',
+            'my_class_id' => $class->id,
+            'has_theory' => true,
+            'has_practical' => false,
+            'use_internal_final' => false,
+            'theory_max' => 100,
+            'theory_pass' => 40,
+            'total_max' => 100,
+            'total_pass' => 40,
+            'credit_hour' => 4.0,
+        ]);
+
+        $subB = Subject::create([
+            'name' => 'Untouched Subject B ' . uniqid(),
+            'slug' => 'EDITB',
+            'my_class_id' => $class->id,
+            'has_theory' => true,
+            'has_practical' => false,
+            'use_internal_final' => false,
+            'theory_max' => 100,
+            'theory_pass' => 40,
+            'total_max' => 100,
+            'total_pass' => 40,
+            'credit_hour' => 4.0,
+        ]);
+
+        // Quick-edit SubA individually to Theory (60/24) + Practical (40/16)
+        $patchRes = $this->actingAs($admin)->patchJson(route('subjects.update_scheme', $subA->id), [
+            'has_theory' => '1',
+            'has_practical' => '1',
+            'use_internal_final' => '0',
+            'theory_max' => 60,
+            'theory_pass' => 24,
+            'practical_max' => 40,
+            'practical_pass' => 16,
+            'credit_hour' => 3.5,
+        ]);
+        $patchRes->assertStatus(200)
+            ->assertJson(['ok' => true])
+            ->assertJsonPath('scheme.theory_max', 60)
+            ->assertJsonPath('scheme.practical_max', 40)
+            ->assertJsonPath('scheme.has_practical', true);
+
+        $subA->refresh();
+        $subB->refresh();
+        $this->assertTrue($subA->has_practical);
+        $this->assertEquals(60.0, (float) $subA->theory_max);
+        $this->assertEquals(40.0, (float) $subA->practical_max);
+        $this->assertEquals(3.5, (float) $subA->credit_hour);
+
+        // SubB remained untouched
+        $this->assertFalse($subB->has_practical);
+        $this->assertEquals(100.0, (float) $subB->theory_max);
+
+        // /subjects index shows quick-edit button and modal
+        $indexRes = $this->actingAs($admin)->get(route('subjects.index'));
+        $indexRes->assertStatus(200);
+        $indexRes->assertSee('quickSubjectSchemeModal');
+        $indexRes->assertSee(route('subjects.update_scheme', $subA->id));
+    }
 }

@@ -25,7 +25,9 @@ class SubjectUpdate extends FormRequest
             'my_class_id' => 'required',
             'teacher_id' => 'sometimes|nullable|exists:users,id',
             'slug' => 'nullable|string|min:2|max:20',
+            'has_theory' => 'sometimes|boolean',
             'has_practical' => 'sometimes|boolean',
+            'use_internal_final' => 'sometimes|boolean',
             'credit_hour' => 'nullable|numeric|min:0.5|max:20',
             'theory_internal_max' => 'nullable|numeric|min:0|max:500',
             'theory_internal_pass' => 'nullable|numeric|min:0|max:500',
@@ -64,7 +66,13 @@ class SubjectUpdate extends FormRequest
             $input['teacher_id'] = null;
         }
 
+        if (array_key_exists('has_theory', $input)) {
+            $input['has_theory'] = filter_var($input['has_theory'], FILTER_VALIDATE_BOOLEAN);
+        }
         $input['has_practical'] = filter_var($input['has_practical'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if (array_key_exists('use_internal_final', $input)) {
+            $input['use_internal_final'] = filter_var($input['use_internal_final'], FILTER_VALIDATE_BOOLEAN);
+        }
 
         $this->getInputSource()->replace($input);
 

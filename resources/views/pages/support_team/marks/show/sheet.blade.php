@@ -17,22 +17,27 @@
     @foreach($subjects as $sub)
         @php
             $mk = $marks->where('subject_id', $sub->id)->where('exam_id', $ex->id)->first();
+            $sch = $sub->getEffectiveScheme();
         @endphp
         <tr>
             <td>{{ $loop->iteration }}</td>
             <td class="text-left font-weight-semibold">{{ $sub->name }}</td>
             <td>{{ number_format($sub->credit_hour ?: 4.0, 2) }}</td>
             <td>
-                @if($mk)
-                    @if($mk->is_absent) <span class="badge badge-danger">ABS</span>
-                    @elseif($mk->is_exempt) <span class="badge badge-warning">EXM</span>
-                    @else {{ $mk->theory_mark !== null ? $mk->theory_mark : ($mk->exm ?? '-') }}
+                @if($sch['has_theory'])
+                    @if($mk)
+                        @if($mk->is_absent) <span class="badge badge-danger">ABS</span>
+                        @elseif($mk->is_exempt) <span class="badge badge-warning">EXM</span>
+                        @else {{ $mk->theory_mark !== null ? $mk->theory_mark : ($mk->exm ?? '-') }}
+                        @endif
+                    @else -
                     @endif
-                @else -
+                @else
+                    <span class="text-muted">-</span>
                 @endif
             </td>
             <td>
-                @if($sub->has_practical)
+                @if($sch['has_practical'])
                     @if($mk)
                         @if($mk->is_absent) <span class="badge badge-danger">ABS</span>
                         @elseif($mk->is_exempt) <span class="badge badge-warning">EXM</span>

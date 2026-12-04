@@ -188,29 +188,58 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @php $sch = $s->getEffectiveScheme(); @endphp
-                                        @if($sch['has_practical'])
+                                        @php
+                                            $sch = $s->getEffectiveScheme();
+                                            $schPayload = array_merge($sch, ['credit_hour' => (float) ($s->credit_hour ?? 4.0)]);
+                                        @endphp
+                                        @if($sch['has_theory'] && $sch['has_practical'])
                                             <span class="badge badge-info py-1 px-2 font-weight-semibold mr-1" style="border-radius: 6px;">
                                                 <i class="icon-lab mr-1"></i>{{ __('Theory + Practical') }}
                                             </span>
-                                            <div class="text-muted font-size-xs mt-1">
-                                                TH: {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} ({{ (float)$sch['theory_max'] }}) · PR: {{ (float)$sch['practical_internal_max'] }}+{{ (float)$sch['practical_final_max'] }} ({{ (float)$sch['practical_max'] }})
-                                            </div>
+                                        @elseif($sch['has_practical'])
+                                            <span class="badge badge-warning py-1 px-2 font-weight-semibold mr-1" style="border-radius: 6px;">
+                                                <i class="icon-lab mr-1"></i>{{ __('Practical Only') }}
+                                            </span>
                                         @else
-                                            <span class="badge badge-light border text-muted py-1 px-2" style="border-radius: 6px;">
+                                            <span class="badge badge-light border text-muted py-1 px-2 mr-1" style="border-radius: 6px;">
                                                 {{ __('Theory Only (No Practical)') }}
                                             </span>
-                                            <div class="text-muted font-size-xs mt-1">
-                                                TH: {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} ({{ (float)$sch['theory_max'] }})
-                                            </div>
                                         @endif
-                                        @if($s->credit_hour)
-                                            <span class="text-muted font-size-xs">({{ $s->credit_hour }} CH)</span>
+                                        @if($sch['use_internal_final'])
+                                            <span class="badge badge-primary py-1 px-2 font-weight-semibold" style="border-radius: 6px;">I + F</span>
                                         @endif
+                                        <div class="text-muted font-size-xs mt-1">
+                                            @if($sch['has_theory'])
+                                                @if($sch['use_internal_final'])
+                                                    TH: {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} ({{ (float)$sch['theory_max'] }})
+                                                @else
+                                                    TH: {{ (float)$sch['theory_max'] }} (PM {{ (float)$sch['theory_pass'] }})
+                                                @endif
+                                            @endif
+                                            @if($sch['has_theory'] && $sch['has_practical']) · @endif
+                                            @if($sch['has_practical'])
+                                                @if($sch['use_internal_final'])
+                                                    PR: {{ (float)$sch['practical_internal_max'] }}+{{ (float)$sch['practical_final_max'] }} ({{ (float)$sch['practical_max'] }})
+                                                @else
+                                                    PR: {{ (float)$sch['practical_max'] }} (PM {{ (float)$sch['practical_pass'] }})
+                                                @endif
+                                            @endif
+                                            @if($s->credit_hour)
+                                                <span>· {{ $s->credit_hour }} CH</span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="text-center">
                                         <div class="d-inline-flex align-items-center" style="gap: 0.35rem;">
                                             @if(Qs::userIsTeamSA())
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-info js-open-scheme-modal"
+                                                        data-action="{{ route('subjects.update_scheme', $s->id) }}"
+                                                        data-title="{{ $s->name }} ({{ $s->my_class->name ?? '' }})"
+                                                        data-scheme='@json($schPayload)'
+                                                        title="{{ __('Edit Theory/Practical & Full Marks') }}">
+                                                    <i class="icon-sliders"></i> {{ __('Marks') }}
+                                                </button>
                                                 <a href="{{ route('subjects.edit', $s->id) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Edit Subject') }}">
                                                     <i class="icon-pencil"></i> {{ __('Edit') }}
                                                 </a>
@@ -291,22 +320,35 @@
                                             @endif
                                         </td>
                                         <td>
-                                            @php $sch = $s->getEffectiveScheme(); @endphp
-                                            @if($sch['has_practical'])
+                                            @php
+                                                $sch = $s->getEffectiveScheme();
+                                                $schPayload = array_merge($sch, ['credit_hour' => (float) ($s->credit_hour ?? 4.0)]);
+                                            @endphp
+                                            @if($sch['has_theory'] && $sch['has_practical'])
                                                 <span class="badge badge-info py-1 px-2 font-weight-semibold">
                                                     <i class="icon-lab mr-1"></i>{{ __('Theory + Practical') }}
                                                 </span>
-                                                <div class="text-muted font-size-xs mt-1">
-                                                    TH {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }} / PR {{ (float)$sch['practical_internal_max'] }}+{{ (float)$sch['practical_final_max'] }}
-                                                </div>
+                                            @elseif($sch['has_practical'])
+                                                <span class="badge badge-warning py-1 px-2 font-weight-semibold">
+                                                    <i class="icon-lab mr-1"></i>{{ __('Practical Only') }}
+                                                </span>
                                             @else
                                                 <span class="badge badge-light border text-muted py-1 px-2">
                                                     {{ __('Theory Only') }}
                                                 </span>
-                                                <div class="text-muted font-size-xs mt-1">
-                                                    TH {{ (float)$sch['theory_internal_max'] }}+{{ (float)$sch['theory_final_max'] }}
-                                                </div>
                                             @endif
+                                            @if($sch['use_internal_final'])
+                                                <span class="badge badge-primary py-1 px-2 font-weight-semibold">I + F</span>
+                                            @endif
+                                            <div class="text-muted font-size-xs mt-1">
+                                                @if($sch['has_theory'])
+                                                    TH {{ $sch['use_internal_final'] ? ((float)$sch['theory_internal_max'].'+'.(float)$sch['theory_final_max']) : (float)$sch['theory_max'] }}
+                                                @endif
+                                                @if($sch['has_theory'] && $sch['has_practical']) / @endif
+                                                @if($sch['has_practical'])
+                                                    PR {{ $sch['use_internal_final'] ? ((float)$sch['practical_internal_max'].'+'.(float)$sch['practical_final_max']) : (float)$sch['practical_max'] }}
+                                                @endif
+                                            </div>
                                         </td>
                                         <td class="text-center">
                                             <div class="list-icons">
@@ -317,6 +359,12 @@
 
                                                     <div class="dropdown-menu dropdown-menu-right shadow-sm">
                                                         @if(Qs::userIsTeamSA())
+                                                            <a href="#" class="dropdown-item js-open-scheme-modal"
+                                                               data-action="{{ route('subjects.update_scheme', $s->id) }}"
+                                                               data-title="{{ $s->name }} ({{ $c->name }})"
+                                                               data-scheme='@json($schPayload)'>
+                                                                <i class="icon-sliders text-info"></i> {{ __('Edit Marks Scheme') }}
+                                                            </a>
                                                             <a href="{{ route('subjects.edit', $s->id) }}" class="dropdown-item">
                                                                 <i class="icon-pencil text-primary"></i> {{ __('Edit Subject') }}
                                                             </a>
@@ -425,6 +473,10 @@
             </div>
         </div>
     </div>
+
+    @if(Qs::userIsTeamSA())
+        @include('pages.support_team.subjects.partials._quick_scheme_modal')
+    @endif
 
 @endsection
 

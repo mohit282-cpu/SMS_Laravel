@@ -36,65 +36,131 @@ class SubjectController extends Controller
     }
 
     /**
-     * Normalize subject practical flag and Internal/Final marking scheme values.
+     * Normalize subject Theory / Practical toggles, Direct vs Internal/Final split, and full & pass marks.
      */
     protected function buildMarkingSchemePayload($req): array
     {
-        $hasPractical = (bool) $req->input('has_practical', false);
+        $hasPractical = filter_var($req->input('has_practical', false), FILTER_VALIDATE_BOOLEAN);
+        $hasTheory = $req->has('has_theory')
+            ? filter_var($req->input('has_theory'), FILTER_VALIDATE_BOOLEAN)
+            : true;
 
-        if ($req->filled('theory_internal_max') || $req->filled('theory_final_max')) {
-            $theoryInternalMax = round((float) $req->input('theory_internal_max', 20), 2);
-            $theoryInternalPass = round((float) $req->input('theory_internal_pass', round($theoryInternalMax * 0.4, 2)), 2);
-            $theoryFinalMax = round((float) $req->input('theory_final_max', 80), 2);
-            $theoryFinalPass = round((float) $req->input('theory_final_pass', round($theoryFinalMax * 0.4, 2)), 2);
-        } elseif ($req->filled('theory_max')) {
-            $theoryMaxInput = round((float) $req->input('theory_max'), 2);
-            $theoryPassInput = round((float) $req->input('theory_pass', round($theoryMaxInput * 0.4, 2)), 2);
-            $theoryInternalMax = round($theoryMaxInput * 0.20, 2);
-            $theoryFinalMax = round($theoryMaxInput - $theoryInternalMax, 2);
-            $theoryInternalPass = round($theoryPassInput * 0.20, 2);
-            $theoryFinalPass = round($theoryPassInput - $theoryInternalPass, 2);
-        } else {
-            $theoryInternalMax = 20.00;
-            $theoryInternalPass = 8.00;
-            $theoryFinalMax = 80.00;
-            $theoryFinalPass = 32.00;
+        if (! $hasTheory && ! $hasPractical) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'has_theory' => [__('Please enable at least Theory or Practical marks for this subject.')],
+            ]);
         }
 
-        $theoryMax = round($theoryInternalMax + $theoryFinalMax, 2);
-        $theoryPass = round($theoryInternalPass + $theoryFinalPass, 2);
+        $hasSplitInputs = $req->filled('theory_internal_max')
+            || $req->filled('theory_final_max')
+            || $req->filled('practical_internal_max')
+            || $req->filled('practical_final_max');
+
+        $useInternalFinal = $req->has('use_internal_final')
+            ? filter_var($req->input('use_internal_final'), FILTER_VALIDATE_BOOLEAN)
+            : $hasSplitInputs;
+
+        $theoryInternalMax = 0.00;
+        $theoryInternalPass = 0.00;
+        $theoryFinalMax = 0.00;
+        $theoryFinalPass = 0.00;
+        $theoryMax = 0.00;
+        $theoryPass = 0.00;
+
+        if ($hasTheory) {
+            if ($useInternalFinal) {
+                if ($req->filled('theory_internal_max') || $req->filled('theory_final_max')) {
+                    $theoryInternalMax = round((float) $req->input('theory_internal_max', 0), 2);
+                    $theoryInternalPass = $req->filled('theory_internal_pass')
+                        ? round((float) $req->input('theory_internal_pass'), 2)
+                        : ($theoryInternalMax > 0 ? round($theoryInternalMax * 0.4, 2) : 0.00);
+                    $theoryFinalMax = round((float) $req->input('theory_final_max', 0), 2);
+                    $theoryFinalPass = $req->filled('theory_final_pass')
+                        ? round((float) $req->input('theory_final_pass'), 2)
+                        : ($theoryFinalMax > 0 ? round($theoryFinalMax * 0.4, 2) : 0.00);
+                } elseif ($req->filled('theory_max')) {
+                    $theoryMaxInput = round((float) $req->input('theory_max'), 2);
+                    $theoryPassInput = round((float) $req->input('theory_pass', round($theoryMaxInput * 0.4, 2)), 2);
+                    $theoryInternalMax = round($theoryMaxInput * 0.20, 2);
+                    $theoryFinalMax = round($theoryMaxInput - $theoryInternalMax, 2);
+                    $theoryInternalPass = round($theoryPassInput * 0.20, 2);
+                    $theoryFinalPass = round($theoryPassInput - $theoryInternalPass, 2);
+                } else {
+                    $theoryInternalMax = 20.00;
+                    $theoryInternalPass = 8.00;
+                    $theoryFinalMax = 80.00;
+                    $theoryFinalPass = 32.00;
+                }
+
+                $theoryMax = round($theoryInternalMax + $theoryFinalMax, 2);
+                $theoryPass = round($theoryInternalPass + $theoryFinalPass, 2);
+            } else {
+                $theoryMax = $req->filled('theory_max')
+                    ? round((float) $req->input('theory_max'), 2)
+                    : ($hasPractical ? 75.00 : 100.00);
+                $theoryPass = $req->filled('theory_pass')
+                    ? round((float) $req->input('theory_pass'), 2)
+                    : round($theoryMax * 0.40, 2);
+            }
+        }
+
+        $practicalInternalMax = 0.00;
+        $practicalInternalPass = 0.00;
+        $practicalFinalMax = 0.00;
+        $practicalFinalPass = 0.00;
+        $practicalMax = 0.00;
+        $practicalPass = 0.00;
 
         if ($hasPractical) {
-            if ($req->filled('practical_internal_max') || $req->filled('practical_final_max')) {
-                $practicalInternalMax = round((float) $req->input('practical_internal_max', 30), 2);
-                $practicalInternalPass = round((float) $req->input('practical_internal_pass', round($practicalInternalMax * 0.5, 2)), 2);
-                $practicalFinalMax = round((float) $req->input('practical_final_max', 20), 2);
-                $practicalFinalPass = round((float) $req->input('practical_final_pass', round($practicalFinalMax * 0.5, 2)), 2);
-            } elseif ($req->filled('practical_max')) {
-                $practicalMaxInput = round((float) $req->input('practical_max'), 2);
-                $practicalPassInput = round((float) $req->input('practical_pass', round($practicalMaxInput * 0.5, 2)), 2);
-                $practicalInternalMax = round($practicalMaxInput * 0.60, 2);
-                $practicalFinalMax = round($practicalMaxInput - $practicalInternalMax, 2);
-                $practicalInternalPass = round($practicalPassInput * 0.60, 2);
-                $practicalFinalPass = round($practicalPassInput - $practicalInternalPass, 2);
+            if ($useInternalFinal) {
+                if ($req->filled('practical_internal_max') || $req->filled('practical_final_max')) {
+                    $practicalInternalMax = round((float) $req->input('practical_internal_max', 0), 2);
+                    $practicalInternalPass = $req->filled('practical_internal_pass')
+                        ? round((float) $req->input('practical_internal_pass'), 2)
+                        : ($practicalInternalMax > 0 ? round($practicalInternalMax * 0.5, 2) : 0.00);
+                    $practicalFinalMax = round((float) $req->input('practical_final_max', 0), 2);
+                    $practicalFinalPass = $req->filled('practical_final_pass')
+                        ? round((float) $req->input('practical_final_pass'), 2)
+                        : ($practicalFinalMax > 0 ? round($practicalFinalMax * 0.5, 2) : 0.00);
+                } elseif ($req->filled('practical_max')) {
+                    $practicalMaxInput = round((float) $req->input('practical_max'), 2);
+                    $practicalPassInput = round((float) $req->input('practical_pass', round($practicalMaxInput * 0.5, 2)), 2);
+                    $practicalInternalMax = round($practicalMaxInput * 0.60, 2);
+                    $practicalFinalMax = round($practicalMaxInput - $practicalInternalMax, 2);
+                    $practicalInternalPass = round($practicalPassInput * 0.60, 2);
+                    $practicalFinalPass = round($practicalPassInput - $practicalInternalPass, 2);
+                } else {
+                    $practicalInternalMax = 30.00;
+                    $practicalInternalPass = 15.00;
+                    $practicalFinalMax = 20.00;
+                    $practicalFinalPass = 10.00;
+                }
+
+                $practicalMax = round($practicalInternalMax + $practicalFinalMax, 2);
+                $practicalPass = round($practicalInternalPass + $practicalFinalPass, 2);
             } else {
-                $practicalInternalMax = 30.00;
-                $practicalInternalPass = 15.00;
-                $practicalFinalMax = 20.00;
-                $practicalFinalPass = 10.00;
+                $practicalMax = $req->filled('practical_max')
+                    ? round((float) $req->input('practical_max'), 2)
+                    : ($hasTheory ? 25.00 : 50.00);
+                $practicalPass = $req->filled('practical_pass')
+                    ? round((float) $req->input('practical_pass'), 2)
+                    : round($practicalMax * 0.40, 2);
             }
-        } else {
-            $practicalInternalMax = 0.00;
-            $practicalInternalPass = 0.00;
-            $practicalFinalMax = 0.00;
-            $practicalFinalPass = 0.00;
         }
 
-        $practicalMax = round($practicalInternalMax + $practicalFinalMax, 2);
-        $practicalPass = round($practicalInternalPass + $practicalFinalPass, 2);
+        if ($theoryPass > $theoryMax || $practicalPass > $practicalMax
+            || $theoryInternalPass > $theoryInternalMax || $theoryFinalPass > $theoryFinalMax
+            || $practicalInternalPass > $practicalInternalMax || $practicalFinalPass > $practicalFinalMax
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'theory_pass' => [__('Pass marks cannot exceed full marks.')],
+            ]);
+        }
 
         return [
+            'has_theory' => $hasTheory,
             'has_practical' => $hasPractical,
+            'use_internal_final' => $useInternalFinal,
             'credit_hour' => $req->filled('credit_hour') ? round((float) $req->input('credit_hour'), 2) : 4.00,
             'theory_internal_max' => $theoryInternalMax,
             'theory_internal_pass' => $theoryInternalPass,
@@ -201,6 +267,47 @@ class SubjectController extends Controller
         }
 
         return Qs::jsonUpdateOk();
+    }
+
+    /**
+     * Update only the marking scheme (Theory/Practical toggles, I/F breakdown toggle, full & pass marks)
+     * for an individual subject cleanly via AJAX or form post.
+     */
+    public function updateScheme(\Illuminate\Http\Request $req, $id)
+    {
+        $req->validate([
+            'has_theory' => 'sometimes|boolean',
+            'has_practical' => 'sometimes|boolean',
+            'use_internal_final' => 'sometimes|boolean',
+            'credit_hour' => 'nullable|numeric|min:0.5|max:20',
+            'theory_max' => 'nullable|numeric|min:0|max:1000',
+            'theory_pass' => 'nullable|numeric|min:0|max:1000',
+            'practical_max' => 'nullable|numeric|min:0|max:1000',
+            'practical_pass' => 'nullable|numeric|min:0|max:1000',
+            'theory_internal_max' => 'nullable|numeric|min:0|max:500',
+            'theory_internal_pass' => 'nullable|numeric|min:0|max:500',
+            'theory_final_max' => 'nullable|numeric|min:0|max:500',
+            'theory_final_pass' => 'nullable|numeric|min:0|max:500',
+            'practical_internal_max' => 'nullable|numeric|min:0|max:500',
+            'practical_internal_pass' => 'nullable|numeric|min:0|max:500',
+            'practical_final_max' => 'nullable|numeric|min:0|max:500',
+            'practical_final_pass' => 'nullable|numeric|min:0|max:500',
+        ]);
+
+        $subject = \App\Models\Subject::findOrFail($id);
+        $data = $this->buildMarkingSchemePayload($req);
+        $this->my_class->updateSubject($subject->id, $data);
+        $subject->refresh();
+
+        if ($req->expectsJson() || $req->ajax()) {
+            return response()->json([
+                'ok' => true,
+                'msg' => __('Subject marking scheme updated.'),
+                'scheme' => $subject->getEffectiveScheme(),
+            ]);
+        }
+
+        return back()->with('flash_success', __('Subject marking scheme updated.'));
     }
 
     public function destroy($id)

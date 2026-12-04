@@ -31,7 +31,7 @@
     </div>
 
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-10 col-xl-9">
             <div class="card sms-card border-0 shadow-sm" style="border-radius: 14px;">
                 <div class="card-header bg-white py-3 border-bottom" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
                     <h5 class="font-weight-bold mb-0 text-dark">

@@ -369,11 +369,13 @@ class MarkController extends Controller
         \Illuminate\Support\Facades\DB::beginTransaction();
         try {
             $scheme = $subject ? $subject->getEffectiveScheme() : [
+                'has_theory' => true,
                 'has_practical' => false,
-                'theory_internal_max' => 20.0,
-                'theory_internal_pass' => 8.0,
-                'theory_final_max' => 80.0,
-                'theory_final_pass' => 32.0,
+                'use_internal_final' => false,
+                'theory_internal_max' => 0.0,
+                'theory_internal_pass' => 0.0,
+                'theory_final_max' => 0.0,
+                'theory_final_pass' => 0.0,
                 'theory_max' => 100.0,
                 'theory_pass' => 40.0,
                 'practical_internal_max' => 0.0,
@@ -412,7 +414,21 @@ class MarkController extends Controller
                 $practicalInternal = null;
                 $practicalFinal = null;
 
-                if ($hasSplitTheory) {
+                if (!$scheme['has_theory']) {
+                    if ($hasSplitTheory && ((($mks['theory_internal_'.$mk->id] ?? '') !== '' && (float) $mks['theory_internal_'.$mk->id] > 0)
+                        || (($mks['theory_final_'.$mk->id] ?? '') !== '' && (float) $mks['theory_final_'.$mk->id] > 0))) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('This subject does not include Theory marks.')], 422);
+                    }
+                    $rawTheoryCheck = $mks['theory_'.$mk->id] ?? ($mks['exm_'.$mk->id] ?? null);
+                    if ($rawTheoryCheck !== null && $rawTheoryCheck !== '' && (float) $rawTheoryCheck > 0) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('This subject does not include Theory marks.')], 422);
+                    }
+                    $theoryInternal = null;
+                    $theoryFinal = null;
+                    $theoryMark = null;
+                } elseif ($hasSplitTheory) {
                     $rawTInt = $mks['theory_internal_'.$mk->id] ?? null;
                     $rawTFin = $mks['theory_final_'.$mk->id] ?? null;
 
@@ -446,7 +462,21 @@ class MarkController extends Controller
                     $theoryMark = ($rawTheory !== null && $rawTheory !== '') ? (float) $rawTheory : null;
                 }
 
-                if ($hasSplitPractical) {
+                if (!$scheme['has_practical']) {
+                    if ($hasSplitPractical && ((($mks['practical_internal_'.$mk->id] ?? '') !== '' && (float) $mks['practical_internal_'.$mk->id] > 0)
+                        || (($mks['practical_final_'.$mk->id] ?? '') !== '' && (float) $mks['practical_final_'.$mk->id] > 0))) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('This subject does not include separate Practical marks.')], 422);
+                    }
+                    $rawPracticalCheck = $mks['practical_'.$mk->id] ?? ($mks['t1_'.$mk->id] ?? null);
+                    if ($rawPracticalCheck !== null && $rawPracticalCheck !== '' && (float) $rawPracticalCheck > 0) {
+                        \Illuminate\Support\Facades\DB::rollBack();
+                        return response()->json(['ok' => false, 'msg' => __('This subject does not include separate Practical marks.')], 422);
+                    }
+                    $practicalInternal = null;
+                    $practicalFinal = null;
+                    $practicalMark = null;
+                } elseif ($hasSplitPractical) {
                     $rawPInt = $mks['practical_internal_'.$mk->id] ?? null;
                     $rawPFin = $mks['practical_final_'.$mk->id] ?? null;
 
@@ -459,11 +489,6 @@ class MarkController extends Controller
                     $practicalInternal = ($rawPInt !== null && $rawPInt !== '') ? (float) $rawPInt : null;
                     $practicalFinal = ($rawPFin !== null && $rawPFin !== '') ? (float) $rawPFin : null;
 
-                    if (!$scheme['has_practical'] && (($practicalInternal ?? 0) > 0 || ($practicalFinal ?? 0) > 0)) {
-                        \Illuminate\Support\Facades\DB::rollBack();
-                        return response()->json(['ok' => false, 'msg' => __('This subject does not include separate Practical marks.')], 422);
-                    }
-
                     if ($practicalInternal !== null && ($practicalInternal < 0 || $practicalInternal > $scheme['practical_internal_max'])) {
                         \Illuminate\Support\Facades\DB::rollBack();
                         return response()->json(['ok' => false, 'msg' => __('Practical Internal (I) marks must be between 0 and :max', ['max' => $scheme['practical_internal_max']])], 422);
@@ -473,7 +498,7 @@ class MarkController extends Controller
                         return response()->json(['ok' => false, 'msg' => __('Practical Final (F) marks must be between 0 and :max', ['max' => $scheme['practical_final_max']])], 422);
                     }
 
-                    $practicalMark = ($scheme['has_practical'] && ($practicalInternal !== null || $practicalFinal !== null))
+                    $practicalMark = ($practicalInternal !== null || $practicalFinal !== null)
                         ? round(($practicalInternal ?? 0) + ($practicalFinal ?? 0), 2)
                         : null;
                 } else {
@@ -486,8 +511,8 @@ class MarkController extends Controller
                 }
 
                 // Enforce aggregate marks boundaries
-                $theoryMax = $scheme['theory_max'] > 0 ? $scheme['theory_max'] : ($scheme['has_practical'] ? 75 : 100);
-                $practicalMax = $scheme['has_practical'] ? $scheme['practical_max'] : 0;
+                $theoryMax = $scheme['has_theory'] ? $scheme['theory_max'] : 0.0;
+                $practicalMax = $scheme['has_practical'] ? $scheme['practical_max'] : 0.0;
                 $totalMax = $scheme['total_max'] > 0 ? $scheme['total_max'] : ($theoryMax + $practicalMax);
 
                 if ($theoryMark !== null && ($theoryMark < 0 || $theoryMark > $theoryMax)) {
@@ -498,12 +523,6 @@ class MarkController extends Controller
                 if ($practicalMark !== null && ($practicalMark < 0 || $practicalMark > $practicalMax)) {
                     \Illuminate\Support\Facades\DB::rollBack();
                     return response()->json(['ok' => false, 'msg' => __('Practical marks must be between 0 and maximum :max', ['max' => $practicalMax])], 422);
-                }
-
-                if (!$scheme['has_practical']) {
-                    $practicalInternal = null;
-                    $practicalFinal = null;
-                    $practicalMark = null;
                 }
 
                 $total = 0;
@@ -520,14 +539,17 @@ class MarkController extends Controller
                 $gradeResult = $gradingService->getGradeAndGpa($percentage, $isAbsent, $isExempt);
 
                 if (!$isAbsent && !$isExempt && $subject) {
-                    $failedTheoryInternal = ($hasSplitTheory && $scheme['theory_internal_pass'] > 0 && ($theoryInternal ?? 0) < $scheme['theory_internal_pass']);
-                    $failedTheoryFinal = ($hasSplitTheory && $scheme['theory_final_pass'] > 0 && ($theoryFinal ?? 0) < $scheme['theory_final_pass']);
-                    $failedTheory = $failedTheoryInternal || $failedTheoryFinal || ($scheme['theory_pass'] > 0 && ($theoryMark ?? 0) < $scheme['theory_pass']);
+                    $failedTheory = false;
+                    if ($scheme['has_theory']) {
+                        $failedTheoryInternal = ($scheme['use_internal_final'] && $hasSplitTheory && $scheme['theory_internal_pass'] > 0 && ($theoryInternal ?? 0) < $scheme['theory_internal_pass']);
+                        $failedTheoryFinal = ($scheme['use_internal_final'] && $hasSplitTheory && $scheme['theory_final_pass'] > 0 && ($theoryFinal ?? 0) < $scheme['theory_final_pass']);
+                        $failedTheory = $failedTheoryInternal || $failedTheoryFinal || ($scheme['theory_pass'] > 0 && ($theoryMark ?? 0) < $scheme['theory_pass']);
+                    }
 
                     $failedPractical = false;
                     if ($scheme['has_practical']) {
-                        $failedPracticalInternal = ($hasSplitPractical && $scheme['practical_internal_pass'] > 0 && ($practicalInternal ?? 0) < $scheme['practical_internal_pass']);
-                        $failedPracticalFinal = ($hasSplitPractical && $scheme['practical_final_pass'] > 0 && ($practicalFinal ?? 0) < $scheme['practical_final_pass']);
+                        $failedPracticalInternal = ($scheme['use_internal_final'] && $hasSplitPractical && $scheme['practical_internal_pass'] > 0 && ($practicalInternal ?? 0) < $scheme['practical_internal_pass']);
+                        $failedPracticalFinal = ($scheme['use_internal_final'] && $hasSplitPractical && $scheme['practical_final_pass'] > 0 && ($practicalFinal ?? 0) < $scheme['practical_final_pass']);
                         $failedPractical = $failedPracticalInternal || $failedPracticalFinal || ($scheme['practical_pass'] > 0 && ($practicalMark ?? 0) < $scheme['practical_pass']);
                     }
 
@@ -542,11 +564,11 @@ class MarkController extends Controller
                 }
 
                 $d = [
-                    't1' => $practicalMark !== null ? (int) round($practicalMark) : null,
+                    't1' => ($scheme['has_practical'] && $practicalMark !== null) ? (int) round($practicalMark) : null,
                     't2' => null,
-                    'tca' => $practicalMark !== null ? (int) round($practicalMark) : null,
-                    'exm' => $theoryMark !== null ? (int) round($theoryMark) : null,
-                    'theory_mark' => $isAbsent ? null : $theoryMark,
+                    'tca' => ($scheme['has_practical'] && $practicalMark !== null) ? (int) round($practicalMark) : null,
+                    'exm' => ($scheme['has_theory'] && $theoryMark !== null) ? (int) round($theoryMark) : null,
+                    'theory_mark' => ($isAbsent || !$scheme['has_theory']) ? null : $theoryMark,
                     'practical_mark' => ($isAbsent || !$scheme['has_practical']) ? null : $practicalMark,
                     'total_mark' => $total,
                     'gpa_point' => $gradeResult['gpa'],
@@ -558,10 +580,10 @@ class MarkController extends Controller
                     'updated_by' => Auth::id(),
                 ];
                 if (\Illuminate\Support\Facades\Schema::hasColumn('marks', 'theory_internal_mark')) {
-                    $d['theory_internal_mark'] = ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_internal_mark) : $theoryInternal;
-                    $d['theory_final_mark'] = ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_final_mark) : $theoryFinal;
-                    $d['practical_internal_mark'] = ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalInternal;
-                    $d['practical_final_mark'] = ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalFinal;
+                    $d['theory_internal_mark'] = ($isAbsent || !$scheme['has_theory'] || !$scheme['use_internal_final'] || !$hasSplitTheory) ? null : $theoryInternal;
+                    $d['theory_final_mark'] = ($isAbsent || !$scheme['has_theory'] || !$scheme['use_internal_final'] || !$hasSplitTheory) ? null : $theoryFinal;
+                    $d['practical_internal_mark'] = ($isAbsent || !$scheme['has_practical'] || !$scheme['use_internal_final'] || !$hasSplitPractical) ? null : $practicalInternal;
+                    $d['practical_final_mark'] = ($isAbsent || !$scheme['has_practical'] || !$scheme['use_internal_final'] || !$hasSplitPractical) ? null : $practicalFinal;
                 }
                 if (in_array((int) $exam->term, [1, 2, 3], true)) {
                     $d['tex' . (int) $exam->term] = (int) round($total);
@@ -877,27 +899,41 @@ class MarkController extends Controller
                     $anySubjectPresent = true;
                 }
 
-                // Resolve Theory I / F / T
-                $tInt = $mk->theory_internal_mark;
-                $tFin = $mk->theory_final_mark;
-                $tTot = $mk->theory_mark;
-                if ($tTot === null && $mk->exm !== null) {
-                    $tTot = (float) $mk->exm;
-                }
-                if ($tInt !== null || $tFin !== null) {
-                    $tTot = round((float) ($tInt ?? 0) + (float) ($tFin ?? 0), 2);
+                // Resolve Theory (Direct or I / F / T) when applicable
+                $tInt = null;
+                $tFin = null;
+                $tTot = null;
+                $tIntFail = false;
+                $tFinFail = false;
+                $tTotFail = false;
+                $tNq = false;
+
+                if ($sch['has_theory']) {
+                    $tTot = $mk->theory_mark;
+                    if ($tTot === null && $mk->exm !== null) {
+                        $tTot = (float) $mk->exm;
+                    }
+                    if ($sch['use_internal_final']) {
+                        $tInt = $mk->theory_internal_mark;
+                        $tFin = $mk->theory_final_mark;
+                        if ($tInt !== null || $tFin !== null) {
+                            $tTot = round((float) ($tInt ?? 0) + (float) ($tFin ?? 0), 2);
+                        }
+                        $tIntFail = !$isExempt && $sch['theory_internal_pass'] > 0 && $tInt !== null && (float) $tInt < $sch['theory_internal_pass'];
+                        $tNq = !$isExempt && $tIntFail && ($tFin === null || (float) $tFin == 0.0);
+                        $tFinFail = !$isExempt && (
+                            $isAbsent
+                            || $tNq
+                            || ($sch['theory_final_pass'] > 0 && $tFin !== null && (float) $tFin < $sch['theory_final_pass'])
+                        );
+                    }
+                    $tTotFail = !$isExempt && (
+                        $isAbsent
+                        || ($sch['theory_pass'] > 0 && $tTot !== null && (float) $tTot < $sch['theory_pass'])
+                    );
                 }
 
-                $tIntFail = !$isExempt && $sch['theory_internal_pass'] > 0 && $tInt !== null && (float) $tInt < $sch['theory_internal_pass'];
-                $tNq = !$isExempt && $tIntFail && ($tFin === null || (float) $tFin == 0.0);
-                $tFinFail = !$isExempt && (
-                    $isAbsent
-                    || $tNq
-                    || ($sch['theory_final_pass'] > 0 && $tFin !== null && (float) $tFin < $sch['theory_final_pass'])
-                );
-                $tTotFail = !$isExempt && !$isAbsent && $sch['theory_pass'] > 0 && $tTot !== null && (float) $tTot < $sch['theory_pass'];
-
-                // Resolve Practical I / F / T when applicable
+                // Resolve Practical (Direct or I / F / T) when applicable
                 $pInt = null;
                 $pFin = null;
                 $pTot = null;
@@ -907,24 +943,28 @@ class MarkController extends Controller
                 $pNq = false;
 
                 if ($sch['has_practical']) {
-                    $pInt = $mk->practical_internal_mark;
-                    $pFin = $mk->practical_final_mark;
                     $pTot = $mk->practical_mark;
                     if ($pTot === null && $mk->t1 !== null) {
                         $pTot = (float) $mk->t1;
                     }
-                    if ($pInt !== null || $pFin !== null) {
-                        $pTot = round((float) ($pInt ?? 0) + (float) ($pFin ?? 0), 2);
+                    if ($sch['use_internal_final']) {
+                        $pInt = $mk->practical_internal_mark;
+                        $pFin = $mk->practical_final_mark;
+                        if ($pInt !== null || $pFin !== null) {
+                            $pTot = round((float) ($pInt ?? 0) + (float) ($pFin ?? 0), 2);
+                        }
+                        $pIntFail = !$isExempt && $sch['practical_internal_pass'] > 0 && $pInt !== null && (float) $pInt < $sch['practical_internal_pass'];
+                        $pNq = !$isExempt && $pIntFail && ($pFin === null || (float) $pFin == 0.0);
+                        $pFinFail = !$isExempt && (
+                            $isAbsent
+                            || $pNq
+                            || ($sch['practical_final_pass'] > 0 && $pFin !== null && (float) $pFin < $sch['practical_final_pass'])
+                        );
                     }
-
-                    $pIntFail = !$isExempt && $sch['practical_internal_pass'] > 0 && $pInt !== null && (float) $pInt < $sch['practical_internal_pass'];
-                    $pNq = !$isExempt && $pIntFail && ($pFin === null || (float) $pFin == 0.0);
-                    $pFinFail = !$isExempt && (
+                    $pTotFail = !$isExempt && (
                         $isAbsent
-                        || $pNq
-                        || ($sch['practical_final_pass'] > 0 && $pFin !== null && (float) $pFin < $sch['practical_final_pass'])
+                        || ($sch['practical_pass'] > 0 && $pTot !== null && (float) $pTot < $sch['practical_pass'])
                     );
-                    $pTotFail = !$isExempt && !$isAbsent && $sch['practical_pass'] > 0 && $pTot !== null && (float) $pTot < $sch['practical_pass'];
                 }
 
                 $subTotal = ($isAbsent || $isExempt) ? 0.0 : (float) ($mk->total_mark ?? (($tTot ?? 0) + ($pTot ?? 0)));

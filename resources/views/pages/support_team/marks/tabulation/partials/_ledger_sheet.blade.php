@@ -8,10 +8,40 @@
         return fmod($num, 1.0) === 0.0 ? (string) (int) round($num) : rtrim(rtrim(number_format($num, 2, '.', ''), '0'), '.');
     };
 
+    $getSubLayout = function (array $sch): array {
+        $hasT = (bool) ($sch['has_theory'] ?? true);
+        $hasP = (bool) ($sch['has_practical'] ?? false);
+        $useIF = (bool) ($sch['use_internal_final'] ?? false);
+
+        $tInt = $hasT && $useIF && (float) ($sch['theory_internal_max'] ?? 0) > 0;
+        $tFin = $hasT && $useIF && (float) ($sch['theory_final_max'] ?? 0) > 0;
+        $tCols = $hasT ? ($useIF ? (($tInt ? 1 : 0) + ($tFin ? 1 : 0) + 1) : 1) : 0;
+
+        $pInt = $hasP && $useIF && (float) ($sch['practical_internal_max'] ?? 0) > 0;
+        $pFin = $hasP && $useIF && (float) ($sch['practical_final_max'] ?? 0) > 0;
+        $pCols = $hasP ? ($useIF ? (($pInt ? 1 : 0) + ($pFin ? 1 : 0) + 1) : 1) : 0;
+
+        return [
+            'has_theory' => $hasT,
+            'has_practical' => $hasP,
+            'use_if' => $useIF,
+            't_int' => $tInt,
+            't_fin' => $tFin,
+            't_cols' => $tCols,
+            'p_int' => $pInt,
+            'p_fin' => $pFin,
+            'p_cols' => $pCols,
+            'total_cols' => $tCols + $pCols,
+        ];
+    };
+
+    $subLayouts = [];
     $totalSubCols = 0;
     foreach ($subjects as $sub) {
         $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme();
-        $totalSubCols += $sch['has_practical'] ? 6 : 3;
+        $lay = $getSubLayout($sch);
+        $subLayouts[$sub->id] = ['scheme' => $sch, 'layout' => $lay];
+        $totalSubCols += $lay['total_cols'];
     }
 
     $settingsMap = (isset($s) && (is_array($s) || $s instanceof \Illuminate\Support\Collection)) ? $s : [];
@@ -402,12 +432,21 @@
                         <th rowspan="2" style="min-width: 92px;">{{ __('Subjects') }}</th>
 
                         @foreach($subjects as $sub)
-                            @php $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme(); @endphp
-                            @if($sch['has_practical'])
-                                <th colspan="3" class="subject-group-th">{{ $sub->name }}<br>{{ __('Theory') }}</th>
-                                <th colspan="3" class="subject-group-th">{{ $sub->name }}<br>{{ __('Practical') }}</th>
+                            @php
+                                $sch = $subLayouts[$sub->id]['scheme'];
+                                $lay = $subLayouts[$sub->id]['layout'];
+                            @endphp
+                            @if($lay['has_theory'] && $lay['has_practical'])
+                                @if($lay['use_if'])
+                                    <th colspan="{{ $lay['t_cols'] }}" class="subject-group-th">{{ $sub->name }}<br>{{ __('Theory') }}</th>
+                                    <th colspan="{{ $lay['p_cols'] }}" class="subject-group-th">{{ $sub->name }}<br>{{ __('Practical') }}</th>
+                                @else
+                                    <th colspan="{{ $lay['total_cols'] }}" class="subject-group-th">{{ $sub->name }}</th>
+                                @endif
+                            @elseif($lay['has_practical'])
+                                <th colspan="{{ $lay['p_cols'] }}" class="subject-group-th">{{ $sub->name }}<br>{{ __('Practical') }}</th>
                             @else
-                                <th colspan="3" class="subject-group-th">{{ $sub->name }}</th>
+                                <th colspan="{{ $lay['t_cols'] }}" class="subject-group-th">{{ $sub->name }}</th>
                             @endif
                         @endforeach
 
@@ -416,17 +455,27 @@
                         <th rowspan="4" style="min-width: 58px;">{{ __('Status') }}</th>
                     </tr>
 
-                    {{-- Row 2: I / F / T Sub-headers --}}
+                    {{-- Row 2: Component Sub-headers --}}
                     <tr>
                         @foreach($subjects as $sub)
-                            @php $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme(); @endphp
-                            <th>I</th>
-                            <th>F</th>
-                            <th>T</th>
-                            @if($sch['has_practical'])
-                                <th>I</th>
-                                <th>F</th>
-                                <th>T</th>
+                            @php $lay = $subLayouts[$sub->id]['layout']; @endphp
+                            @if($lay['has_theory'])
+                                @if($lay['use_if'])
+                                    @if($lay['t_int'])<th>I</th>@endif
+                                    @if($lay['t_fin'])<th>F</th>@endif
+                                    <th>T</th>
+                                @else
+                                    <th>{{ __('TH') }}</th>
+                                @endif
+                            @endif
+                            @if($lay['has_practical'])
+                                @if($lay['use_if'])
+                                    @if($lay['p_int'])<th>I</th>@endif
+                                    @if($lay['p_fin'])<th>F</th>@endif
+                                    <th>T</th>
+                                @else
+                                    <th>{{ __('PR') }}</th>
+                                @endif
                             @endif
                         @endforeach
                     </tr>
@@ -436,14 +485,27 @@
                         <th colspan="3" class="text-left">{{ __('Total Subjects') }}: {{ $subjects->count() }}</th>
                         <th>{{ __('Full Marks') }}</th>
                         @foreach($subjects as $sub)
-                            @php $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme(); @endphp
-                            <th>{{ number_format($sch['theory_internal_max'], 2) }}</th>
-                            <th>{{ number_format($sch['theory_final_max'], 2) }}</th>
-                            <th>{{ $fmtMark($sch['theory_max']) }}</th>
-                            @if($sch['has_practical'])
-                                <th>{{ number_format($sch['practical_internal_max'], 2) }}</th>
-                                <th>{{ number_format($sch['practical_final_max'], 2) }}</th>
-                                <th>{{ $fmtMark($sch['practical_max']) }}</th>
+                            @php
+                                $sch = $subLayouts[$sub->id]['scheme'];
+                                $lay = $subLayouts[$sub->id]['layout'];
+                            @endphp
+                            @if($lay['has_theory'])
+                                @if($lay['use_if'])
+                                    @if($lay['t_int'])<th>{{ number_format($sch['theory_internal_max'], 2) }}</th>@endif
+                                    @if($lay['t_fin'])<th>{{ number_format($sch['theory_final_max'], 2) }}</th>@endif
+                                    <th>{{ $fmtMark($sch['theory_max']) }}</th>
+                                @else
+                                    <th>{{ $fmtMark($sch['theory_max']) }}</th>
+                                @endif
+                            @endif
+                            @if($lay['has_practical'])
+                                @if($lay['use_if'])
+                                    @if($lay['p_int'])<th>{{ number_format($sch['practical_internal_max'], 2) }}</th>@endif
+                                    @if($lay['p_fin'])<th>{{ number_format($sch['practical_final_max'], 2) }}</th>@endif
+                                    <th>{{ $fmtMark($sch['practical_max']) }}</th>
+                                @else
+                                    <th>{{ $fmtMark($sch['practical_max']) }}</th>
+                                @endif
                             @endif
                         @endforeach
                         <th rowspan="2">{{ $fmtMark($grand_full_marks) }}</th>
@@ -454,14 +516,27 @@
                         <th colspan="3" class="text-left">{{ __('Qualifying Marks') }}</th>
                         <th>{{ __('Pass Marks') }}</th>
                         @foreach($subjects as $sub)
-                            @php $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme(); @endphp
-                            <th>{{ number_format($sch['theory_internal_pass'], 2) }}</th>
-                            <th>{{ number_format($sch['theory_final_pass'], 2) }}</th>
-                            <th>{{ $fmtMark($sch['theory_pass']) }}</th>
-                            @if($sch['has_practical'])
-                                <th>{{ number_format($sch['practical_internal_pass'], 2) }}</th>
-                                <th>{{ number_format($sch['practical_final_pass'], 2) }}</th>
-                                <th>{{ $fmtMark($sch['practical_pass']) }}</th>
+                            @php
+                                $sch = $subLayouts[$sub->id]['scheme'];
+                                $lay = $subLayouts[$sub->id]['layout'];
+                            @endphp
+                            @if($lay['has_theory'])
+                                @if($lay['use_if'])
+                                    @if($lay['t_int'])<th>{{ number_format($sch['theory_internal_pass'], 2) }}</th>@endif
+                                    @if($lay['t_fin'])<th>{{ number_format($sch['theory_final_pass'], 2) }}</th>@endif
+                                    <th>{{ $fmtMark($sch['theory_pass']) }}</th>
+                                @else
+                                    <th>{{ $fmtMark($sch['theory_pass']) }}</th>
+                                @endif
+                            @endif
+                            @if($lay['has_practical'])
+                                @if($lay['use_if'])
+                                    @if($lay['p_int'])<th>{{ number_format($sch['practical_internal_pass'], 2) }}</th>@endif
+                                    @if($lay['p_fin'])<th>{{ number_format($sch['practical_final_pass'], 2) }}</th>@endif
+                                    <th>{{ $fmtMark($sch['practical_pass']) }}</th>
+                                @else
+                                    <th>{{ $fmtMark($sch['practical_pass']) }}</th>
+                                @endif
                             @endif
                         @endforeach
                     </tr>
@@ -473,7 +548,7 @@
                         <th style="min-width: 82px;">{{ __('Symbol No.') }}</th>
                         <th class="sticky-student-col text-left">{{ __("Student's Name") }}</th>
                         <th colspan="{{ $totalSubCols + 3 }}" class="text-left text-muted" style="font-size: 0.7rem; background: #f8fafc;">
-                            {{ __('I = Internal Assessment · F = Final Examination · T = Subject Component Total') }}
+                            {{ __('TH = Theory · PR = Practical · I = Internal · F = Final · T = Component Total') }}
                         </th>
                     </tr>
                 </thead>
@@ -489,63 +564,85 @@
 
                             @foreach($subjects as $sub)
                                 @php
-                                    $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme();
+                                    $lay = $subLayouts[$sub->id]['layout'];
                                     $c = $row['cells'][$sub->id] ?? null;
                                 @endphp
 
                                 @if(!$c || $c['missing'])
-                                    <td>—</td>
-                                    <td>—</td>
-                                    <td>—</td>
-                                    @if($sch['has_practical'])
+                                    @for($k = 0; $k < $lay['total_cols']; $k++)
                                         <td>—</td>
-                                        <td>—</td>
-                                        <td>—</td>
-                                    @endif
+                                    @endfor
                                 @elseif($c['is_exempt'])
-                                    <td class="text-muted">Exm</td>
-                                    <td class="text-muted">Exm</td>
-                                    <td class="text-muted">Exm</td>
-                                    @if($sch['has_practical'])
+                                    @for($k = 0; $k < $lay['total_cols']; $k++)
                                         <td class="text-muted">Exm</td>
-                                        <td class="text-muted">Exm</td>
-                                        <td class="text-muted">Exm</td>
-                                    @endif
+                                    @endfor
                                 @else
-                                    {{-- Theory I / F / T --}}
-                                    <td class="{{ $c['t_int_fail'] ? 'ledger-fail-cell' : '' }}">
-                                        {{ $c['is_absent'] ? ($c['t_int'] !== null ? $fmtMark($c['t_int']) : '—') : $fmtMark($c['t_int']) }}
-                                    </td>
-                                    <td class="{{ $c['t_fin_fail'] ? 'ledger-fail-cell' : '' }}">
-                                        @if($c['is_absent'])
-                                            Abs
-                                        @elseif($c['t_nq'])
-                                            NQ
-                                        @else
-                                            {{ $fmtMark($c['t_fin']) }}
-                                        @endif
-                                    </td>
-                                    <td class="{{ ($c['t_int'] === null && $c['t_fin'] === null && $c['t_tot_fail']) ? 'ledger-fail-cell' : '' }}">
-                                        {{ $c['is_absent'] ? '0' : $fmtMark($c['t_tot']) }}
-                                    </td>
-
-                                    {{-- Practical I / F / T --}}
-                                    @if($sch['has_practical'])
-                                        <td class="{{ $c['p_int_fail'] ? 'ledger-fail-cell' : '' }}">
-                                            {{ $c['is_absent'] ? ($c['p_int'] !== null ? $fmtMark($c['p_int']) : '—') : $fmtMark($c['p_int']) }}
-                                        </td>
-                                        <td class="{{ $c['p_fin_fail'] ? 'ledger-fail-cell' : '' }}">
-                                            @if($c['is_absent'])
-                                                Abs
-                                            @elseif($c['p_nq'])
-                                                NQ
-                                            @else
-                                                {{ $fmtMark($c['p_fin']) }}
+                                    @if($lay['has_theory'])
+                                        @if($lay['use_if'])
+                                            @if($lay['t_int'])
+                                                <td class="{{ $c['t_int_fail'] ? 'ledger-fail-cell' : '' }}">
+                                                    {{ $c['is_absent'] ? ($c['t_int'] !== null ? $fmtMark($c['t_int']) : '—') : $fmtMark($c['t_int']) }}
+                                                </td>
                                             @endif
-                                        </td>
-                                        <td class="{{ ($c['p_int'] === null && $c['p_fin'] === null && $c['p_tot_fail']) ? 'ledger-fail-cell' : '' }}">
-                                            {{ $c['is_absent'] ? '0' : $fmtMark($c['p_tot']) }}
-                                        </td>
+                                            @if($lay['t_fin'])
+                                                <td class="{{ $c['t_fin_fail'] ? 'ledger-fail-cell' : '' }}">
+                                                    @if($c['is_absent'])
+                                                        Abs
+                                                    @elseif($c['t_nq'])
+                                                        NQ
+                                                    @else
+                                                        {{ $fmtMark($c['t_fin']) }}
+                                                    @endif
+                                                </td>
+                                            @endif
+                                            <td class="{{ ($c['t_int'] === null && $c['t_fin'] === null && $c['t_tot_fail']) ? 'ledger-fail-cell' : '' }}">
+                                                {{ $c['is_absent'] ? '0' : $fmtMark($c['t_tot']) }}
+                                            </td>
+                                        @else
+                                            <td class="{{ ($c['t_tot_fail'] || $c['t_nq']) ? 'ledger-fail-cell' : '' }}">
+                                                @if($c['is_absent'])
+                                                    Abs
+                                                @elseif($c['t_nq'])
+                                                    NQ
+                                                @else
+                                                    {{ $fmtMark($c['t_tot']) }}
+                                                @endif
+                                            </td>
+                                        @endif
+                                    @endif
+
+                                    @if($lay['has_practical'])
+                                        @if($lay['use_if'])
+                                            @if($lay['p_int'])
+                                                <td class="{{ $c['p_int_fail'] ? 'ledger-fail-cell' : '' }}">
+                                                    {{ $c['is_absent'] ? ($c['p_int'] !== null ? $fmtMark($c['p_int']) : '—') : $fmtMark($c['p_int']) }}
+                                                </td>
+                                            @endif
+                                            @if($lay['p_fin'])
+                                                <td class="{{ $c['p_fin_fail'] ? 'ledger-fail-cell' : '' }}">
+                                                    @if($c['is_absent'])
+                                                        Abs
+                                                    @elseif($c['p_nq'])
+                                                        NQ
+                                                    @else
+                                                        {{ $fmtMark($c['p_fin']) }}
+                                                    @endif
+                                                </td>
+                                            @endif
+                                            <td class="{{ ($c['p_int'] === null && $c['p_fin'] === null && $c['p_tot_fail']) ? 'ledger-fail-cell' : '' }}">
+                                                {{ $c['is_absent'] ? '0' : $fmtMark($c['p_tot']) }}
+                                            </td>
+                                        @else
+                                            <td class="{{ ($c['p_tot_fail'] || $c['p_nq']) ? 'ledger-fail-cell' : '' }}">
+                                                @if($c['is_absent'])
+                                                    Abs
+                                                @elseif($c['p_nq'])
+                                                    NQ
+                                                @else
+                                                    {{ $fmtMark($c['p_tot']) }}
+                                                @endif
+                                            </td>
+                                        @endif
                                     @endif
                                 @endif
                             @endforeach
@@ -589,13 +686,16 @@
 
                     @foreach($subjects as $sub)
                         @php
-                            $sch = $subject_schemes[$sub->id] ?? $sub->getEffectiveScheme();
+                            $lay = $subLayouts[$sub->id]['layout'];
                             $c = $row['cells'][$sub->id] ?? null;
+                            $modeLabel = ($lay['has_theory'] && $lay['has_practical'])
+                                ? __('Theory + Practical')
+                                : ($lay['has_practical'] ? __('Practical Only') : __('Theory Only'));
                         @endphp
                         <div class="ctevt-card-sub">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="font-weight-bold text-dark font-size-xs">{{ $sub->name }}</span>
-                                <span class="font-size-xs text-muted">{{ $sch['has_practical'] ? __('Theory + Practical') : __('Theory Only') }}</span>
+                                <span class="font-size-xs text-muted">{{ $modeLabel }}</span>
                             </div>
 
                             @if(!$c || $c['missing'])
@@ -603,23 +703,45 @@
                             @elseif($c['is_exempt'])
                                 <div class="font-size-xs text-muted">{{ __('Exempt') }}</div>
                             @else
-                                <div class="d-flex flex-wrap align-items-center mt-1" style="gap: 0.35rem;">
-                                    <span class="font-size-xs font-weight-semibold text-muted mr-1">{{ __('TH') }}:</span>
-                                    <span class="ctevt-chip {{ $c['t_int_fail'] ? 'is-fail' : '' }}">I: {{ $fmtMark($c['t_int']) }}</span>
-                                    <span class="ctevt-chip {{ $c['t_fin_fail'] ? 'is-fail' : '' }}">
-                                        F: {{ $c['is_absent'] ? 'Abs' : ($c['t_nq'] ? 'NQ' : $fmtMark($c['t_fin'])) }}
-                                    </span>
-                                    <span class="ctevt-chip {{ ($c['t_int'] === null && $c['t_fin'] === null && $c['t_tot_fail']) ? 'is-fail' : '' }}">T: {{ $c['is_absent'] ? '0' : $fmtMark($c['t_tot']) }}</span>
-                                </div>
+                                @if($lay['has_theory'])
+                                    <div class="d-flex flex-wrap align-items-center mt-1" style="gap: 0.35rem;">
+                                        <span class="font-size-xs font-weight-semibold text-muted mr-1">{{ __('TH') }}:</span>
+                                        @if($lay['use_if'])
+                                            @if($lay['t_int'])
+                                                <span class="ctevt-chip {{ $c['t_int_fail'] ? 'is-fail' : '' }}">I: {{ $fmtMark($c['t_int']) }}</span>
+                                            @endif
+                                            @if($lay['t_fin'])
+                                                <span class="ctevt-chip {{ $c['t_fin_fail'] ? 'is-fail' : '' }}">
+                                                    F: {{ $c['is_absent'] ? 'Abs' : ($c['t_nq'] ? 'NQ' : $fmtMark($c['t_fin'])) }}
+                                                </span>
+                                            @endif
+                                            <span class="ctevt-chip {{ ($c['t_int'] === null && $c['t_fin'] === null && $c['t_tot_fail']) ? 'is-fail' : '' }}">T: {{ $c['is_absent'] ? '0' : $fmtMark($c['t_tot']) }}</span>
+                                        @else
+                                            <span class="ctevt-chip {{ ($c['t_tot_fail'] || $c['t_nq']) ? 'is-fail' : '' }}">
+                                                {{ $c['is_absent'] ? 'Abs' : ($c['t_nq'] ? 'NQ' : $fmtMark($c['t_tot'])) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
 
-                                @if($sch['has_practical'])
+                                @if($lay['has_practical'])
                                     <div class="d-flex flex-wrap align-items-center mt-2" style="gap: 0.35rem;">
                                         <span class="font-size-xs font-weight-semibold text-muted mr-1">{{ __('PR') }}:</span>
-                                        <span class="ctevt-chip {{ $c['p_int_fail'] ? 'is-fail' : '' }}">I: {{ $fmtMark($c['p_int']) }}</span>
-                                        <span class="ctevt-chip {{ $c['p_fin_fail'] ? 'is-fail' : '' }}">
-                                            F: {{ $c['is_absent'] ? 'Abs' : ($c['p_nq'] ? 'NQ' : $fmtMark($c['p_fin'])) }}
-                                        </span>
-                                        <span class="ctevt-chip {{ ($c['p_int'] === null && $c['p_fin'] === null && $c['p_tot_fail']) ? 'is-fail' : '' }}">T: {{ $c['is_absent'] ? '0' : $fmtMark($c['p_tot']) }}</span>
+                                        @if($lay['use_if'])
+                                            @if($lay['p_int'])
+                                                <span class="ctevt-chip {{ $c['p_int_fail'] ? 'is-fail' : '' }}">I: {{ $fmtMark($c['p_int']) }}</span>
+                                            @endif
+                                            @if($lay['p_fin'])
+                                                <span class="ctevt-chip {{ $c['p_fin_fail'] ? 'is-fail' : '' }}">
+                                                    F: {{ $c['is_absent'] ? 'Abs' : ($c['p_nq'] ? 'NQ' : $fmtMark($c['p_fin'])) }}
+                                                </span>
+                                            @endif
+                                            <span class="ctevt-chip {{ ($c['p_int'] === null && $c['p_fin'] === null && $c['p_tot_fail']) ? 'is-fail' : '' }}">T: {{ $c['is_absent'] ? '0' : $fmtMark($c['p_tot']) }}</span>
+                                        @else
+                                            <span class="ctevt-chip {{ ($c['p_tot_fail'] || $c['p_nq']) ? 'is-fail' : '' }}">
+                                                {{ $c['is_absent'] ? 'Abs' : ($c['p_nq'] ? 'NQ' : $fmtMark($c['p_tot'])) }}
+                                            </span>
+                                        @endif
                                     </div>
                                 @endif
                             @endif
