@@ -548,10 +548,6 @@ class MarkController extends Controller
                     'exm' => $theoryMark !== null ? (int) round($theoryMark) : null,
                     'theory_mark' => $isAbsent ? null : $theoryMark,
                     'practical_mark' => ($isAbsent || !$scheme['has_practical']) ? null : $practicalMark,
-                    'theory_internal_mark' => ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_internal_mark) : $theoryInternal,
-                    'theory_final_mark' => ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_final_mark) : $theoryFinal,
-                    'practical_internal_mark' => ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalInternal,
-                    'practical_final_mark' => ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalFinal,
                     'total_mark' => $total,
                     'gpa_point' => $gradeResult['gpa'],
                     'grade_name' => $gradeResult['grade'],
@@ -561,6 +557,12 @@ class MarkController extends Controller
                     'remarks' => $gradeResult['remark'],
                     'updated_by' => Auth::id(),
                 ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('marks', 'theory_internal_mark')) {
+                    $d['theory_internal_mark'] = ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_internal_mark) : $theoryInternal;
+                    $d['theory_final_mark'] = ($isAbsent || !$hasSplitTheory) ? ($hasSplitTheory ? null : $mk->theory_final_mark) : $theoryFinal;
+                    $d['practical_internal_mark'] = ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalInternal;
+                    $d['practical_final_mark'] = ($isAbsent || !$scheme['has_practical'] || !$hasSplitPractical) ? null : $practicalFinal;
+                }
                 if (in_array((int) $exam->term, [1, 2, 3], true)) {
                     $d['tex' . (int) $exam->term] = (int) round($total);
                 }
