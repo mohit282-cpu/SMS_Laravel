@@ -88,7 +88,7 @@ function smsCustomBoot() {
         });
     }
 
-    // Desktop Sidebar Hover: expand sub-options on hover in both normal and minimized (sidebar-xs) views
+    // Desktop Sidebar Hover: expand sub-options on hover in minimized (sidebar-xs) view only
     (function initDesktopSidebarHover() {
         var sidebar = document.querySelector('.sidebar-main.sms-sidebar');
         if (!sidebar) return;
@@ -99,33 +99,6 @@ function smsCustomBoot() {
         var isMini = function() {
             return document.body.classList.contains('sidebar-xs') && !document.body.classList.contains('sidebar-mobile-main');
         };
-
-        // 1. Expanded Desktop View: hover shows sub-options cleanly
-        var submenuItems = sidebar.querySelectorAll('.nav-item-submenu');
-        submenuItems.forEach(function(item) {
-            var leaveTimer = null;
-
-            item.addEventListener('mouseenter', function() {
-                if (!isDesktop() || isMini()) return;
-                clearTimeout(leaveTimer);
-                if (!item.classList.contains('nav-item-open')) {
-                    item.classList.add('sms-hover-open');
-                    var sub = item.querySelector(':scope > .nav-group-sub');
-                    if (sub) sub.style.display = 'block';
-                }
-            });
-
-            item.addEventListener('mouseleave', function() {
-                if (!isDesktop() || isMini()) return;
-                leaveTimer = setTimeout(function() {
-                    item.classList.remove('sms-hover-open');
-                    if (!item.classList.contains('nav-item-open')) {
-                        var sub = item.querySelector(':scope > .nav-group-sub');
-                        if (sub) sub.style.display = '';
-                    }
-                }, 120);
-            });
-        });
 
         // 2. Minimized Desktop View (sidebar-xs): floating fixed flyout showing sub-options on hover
         var flyout = null;
