@@ -184,20 +184,146 @@
             "owner": "Repository owner (mohit282-cpu)",
             "expires": "2026-12-31"
         },
-        {
-            "package": "symfony/routing",
-            "advisoryIds": [
-                "PKSA-PBTX-4QGH-MMKH",
-                "CVE-2026-133746",
-                "PKSA-2VY6-QCHN-F13R",
-                "CVE-2026-133754"
-            ],
-            "severity": "medium",
-            "scope": "runtime",
-            "reason": "UrlGenerator host placeholder and incomplete fix issues in symfony/routing. Transitive dependency of Laravel 8; no 8.x-compatible patch is available without upgrading Symfony components.",
-            "compensatingControl": "Route generation uses named routes with application-controlled parameters; user input is never passed directly to route() or URL generation without validation. URL generation for external redirects is restricted to allow-listed hosts.",
-            "owner": "Repository owner (mohit282-cpu)",
-            "expires": "2026-12-31"
-        }
-    ]
+{
+    "package": "symfony/routing",
+    "advisoryIds": [
+        "PKSA-PBTX-4QGH-MMKH",
+        "CVE-2026-133746",
+        "PKSA-2VY6-QCHN-F13R",
+        "CVE-2026-133754"
+    ],
+    "severity": "medium",
+    "scope": "runtime",
+    "reason": "UrlGenerator host placeholder and incomplete fix issues in symfony/routing. Transitive dependency of Laravel 8; no 8.x-compatible patch is available without upgrading Symfony components.",
+    "compensatingControl": "Route generation uses named routes with application-controlled parameters; user input is never passed directly to route() or URL generation without validation. URL generation for external redirects is restricted to allow-listed hosts.",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    },
+    {
+    "package": "laravel/framework",
+    "advisoryIds": [
+        "PKSA-7567-YPY7-F3YN",
+        "CVE-2026-142610",
+        "GHSA-C25C-X5R7-2V5M"
+    ],
+    "severity": "high",
+    "scope": "runtime",
+    "reason": "Numeric validation can exhaust resources via extreme exponent input. The installed laravel/framework line is 8.83.29, the final Laravel 8 release; no 8.x patch exists.",
+    "compensatingControl": "Numeric validation inputs are bounded by application-specific FormRequest rules with explicit min/max constraints. CI runs the full validation test suite on every change.",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    },
+    {
+    "package": "laravel/framework",
+    "advisoryIds": [
+        "PKSA-SGM8-1XCP-BJ7C",
+        "CVE-2026-142622",
+        "GHSA-WW2C-PQP9-RVRQ"
+    ],
+    "severity": "low",
+    "scope": "runtime",
+    "reason": "Cross-Origin Auth Token Leakage Through Broadcasting JSONP Callback. The installed laravel/framework line is 8.83.29; no 8.x patch exists.",
+    "compensatingControl": "The application does not use broadcasting channels or JSONP callbacks that echo user-controlled auth tokens. Tests/Feature/ApiGuardSecurityTest.php enforces that no token issuance path exists.",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    },
+    {
+    "package": "laravel/framework",
+    "advisoryIds": [
+        "PKSA-SR9T-NHYT-2GQS",
+        "CVE-2026-142637",
+        "GHSA-CH34-GJMH-C4HP",
+        "PKSA-16FM-TG19-KZ9F",
+        "CVE-2026-142644",
+        "GHSA-H84H-G58V-XG2H",
+        "PKSA-7FHC-D1T3-WCCC",
+        "CVE-2026-142649",
+        "GHSA-H2HG-MFJ4-RG7Q",
+        "PKSA-NRWF-DRGV-DTYN",
+        "CVE-2026-142643",
+        "GHSA-WWQ3-M3J5-WV66",
+        "PKSA-6GNV-ZB3X-X4NV",
+        "CVE-2026-142624",
+        "GHSA-F3PH-5P6J-34XR",
+        "PKSA-ZQV1-WB2K-M778",
+        "CVE-2026-142623",
+        "GHSA-CGWV-Q695-MJ8G"
+    ],
+    "severity": "medium",
+    "scope": "runtime",
+    "reason": "Multiple Laravel validation and JSON schema advisories: Rule::exists/unique where() reserved predicate interpretation, quadratic regex backtracking in decimal validation, `in`/Rule::in bypass via loose comparison, validation exists bypass with integer/boolean input, nested sometimes rules skipped on __missing__, unbounded $ref chain resolution in JsonSchema Deserializer. The installed laravel/framework line is 8.83.29; no 8.x patch exists.",
+    "compensatingControl": "All state-changing endpoints validate explicit scalar keys via FormRequest classes with strict type checks. Numeric and string validations use explicit min/max bounds. User input is never passed directly to schema deserialization without validation. Tests/Feature/StudyMaterialSecurityTest.php and the full validation test suite cover dangerous input rejection.",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    },
+    {
+    "package": "laravel/framework",
+    "advisoryIds": [
+        "PKSA-C3QV-PYJX-RN63",
+        "CVE-2026-142642",
+        "GHSA-HV67-WFQJ-W9XV",
+        "PKSA-4ZX3-V5Y3-4KD2",
+        "CVE-2026-142641",
+        "GHSA-HXC4-WVJF-R59P",
+        "PKSA-3X2Y-3RBT-8QTD",
+        "CVE-2026-142638",
+        "GHSA-9966-43CQ-4MPR",
+        "PKSA-ZZ6C-99QN-3HND",
+        "CVE-2026-142626",
+        "GHSA-5XC4-GPWG-P8WQ"
+    ],
+    "severity": "medium",
+    "scope": "runtime",
+    "reason": "Multiple Blade/XSS advisories: XSS via unescaped Stringable values in Blade component attribute bag, file validation bypass via empty input field colliding with upload, unescaped bound attributes on Blade dynamic components resolving to class-based components, markdown encoding bypass when Blade views are cached. The installed laravel/framework line is 8.83.29; no 8.x patch exists.",
+    "compensatingControl": "Production deployments set APP_DEBUG=false. User-supplied values rendered in Blade are escaped by default. File uploads are validated with extension and MIME checks; Tests/Feature/StudyMaterialSecurityTest.php covers dangerous extension rejection. No user-supplied HTML or SVG data-URIs are passed to rendering engines.",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    },
+    {
+    "package": "laravel/framework",
+    "advisoryIds": [
+        "PKSA-4WQJ-2K6D-ZYG3",
+        "CVE-2026-142648",
+        "GHSA-GVPQ-G4GW-8P4X",
+        "PKSA-TTJ4-387D-F4DG",
+        "CVE-2026-142645",
+        "GHSA-V5CH-G375-82R6",
+        "PKSA-Z7TC-RPN4-1CC2",
+        "CVE-2026-142647",
+        "GHSA-6RV8-QJ5V-P8CH"
+    ],
+    "severity": "medium",
+    "scope": "runtime",
+    "reason": "Multiple signed URL advisories: Storage Signed URL Mode Confusion, temporary signed URL expiration bypass, temporary signed URL expiration bypass via unencoded numeric-keyed route parameters. The installed laravel/framework line is 8.83.29; no 8.x patch exists.",
+    "compensatingControl": "No signed routes are registered: the codebase contains no signedRoute(), temporarySignedRoute(), or hasValidSignature() usage (enforced by Tests/Feature/ApiGuardSecurityTest.php).",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    },
+    {
+    "package": "laravel/framework",
+    "advisoryIds": [
+        "PKSA-XGGW-63VC-6CJZ",
+        "CVE-2026-142625",
+        "GHSA-CVFQ-F547-RV2G",
+        "PKSA-GZFY-JKC7-87GZ",
+        "CVE-2026-142650",
+        "GHSA-HMJ2-JGMW-V4M4",
+        "PKSA-2JM5-ZG8T-GMSK",
+        "CVE-2026-142635",
+        "GHSA-559M-V249-7QW2",
+        "PKSA-QVHS-RY2J-51W5",
+        "CVE-2026-142634",
+        "GHSA-6PXV-C29G-CC5H",
+        "PKSA-CKQV-7YZV-GVDP",
+        "CVE-2026-142636",
+        "GHSA-VFXR-R8F8-GFMP"
+    ],
+    "severity": "medium",
+    "scope": "runtime",
+    "reason": "Multiple security advisories: DoS in email validation via oversized Unicode domains, SQL injection in PostgreSQL query grammar, IP spoofing via Host header in TrustProxies middleware, Eloquent mass-assignment guard bypass via attribute-name normalization mismatch, Sanctum guard resolving lowest-ID user in eager-loaded relation. The installed laravel/framework line is 8.83.29; no 8.x patch exists.",
+    "compensatingControl": "The application sits behind a trusted reverse proxy that strips/validates Forwarded and Host headers; TrustProxies middleware is configured with deployment proxy IPs. Email inputs are length-limited and validated before use. Mass-assignment uses explicit $fillable arrays; Tests/Feature/StudyMaterialSecurityTest.php covers unauthorized field access. No Sanctum personal access tokens are issued.",
+    "owner": "Repository owner (mohit282-cpu)",
+    "expires": "2026-12-31"
+    }
+]
 }
