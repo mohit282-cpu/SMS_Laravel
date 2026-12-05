@@ -4,7 +4,10 @@
         <span class="mx-1 text-muted">&bull;</span>
         <span>{{ __('Smart School Management. Simplified.') }}</span>
     </div>
-    <div>
+    <div class="d-inline-flex align-items-center" style="gap: 0.45rem;">
+        <img src="{{ asset('assets/images/brand/sovryx-icon.png') }}"
+             alt="Sovryx Tech"
+             style="height: 20px; width: auto; object-fit: contain; background: #ffffff; border-radius: 4px; padding: 1px 2px;">
         <span>&copy; {{ date('Y') }} {{ __('Powered by') }} <strong>Sovryx Tech Pvt. Ltd.</strong></span>
     </div>
 </footer>

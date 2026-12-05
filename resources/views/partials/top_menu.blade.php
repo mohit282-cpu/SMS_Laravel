@@ -14,7 +14,7 @@
                 @if($_logo)
                     <img src="{{ asset($_logo) }}" alt="{{ Qs::getSystemName() }} Logo" class="sms-brand-logo" style="height: 2rem; width: auto; object-fit: contain;">
                 @else
-                    <i class="icon-graduation2"></i>
+                    <img src="{{ asset('assets/images/brand/sovryx-icon.png') }}" alt="Sovryx Tech" class="sms-brand-logo" style="height: 1.85rem; width: auto; object-fit: contain; background: #ffffff; border-radius: 6px; padding: 2px;">
                 @endif
             </span>
             <span class="sms-brand-title">
