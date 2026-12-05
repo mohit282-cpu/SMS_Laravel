@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Helpers\Qs;
 use App\Models\Section;
 use App\Models\StudentRecord;
 use App\User;
@@ -53,19 +54,24 @@ class StudentRecordsTableSeeder extends Seeder
     {
         $section = Section::first();
 
-        $user = User::factory()->create([
-            'name' => 'Student CJ',
-            'user_type' => 'student',
-            'username' => 'student',
-            'password' => Hash::make('cj'),
-            'email' => 'student@student.com',
+        $user = User::firstOrCreate(
+            ['username' => 'student'],
+            [
+                'name' => 'Student CJ',
+                'user_type' => 'student',
+                'password' => Hash::make('cj'),
+                'email' => 'student@student.com',
+                'code' => strtoupper(\Illuminate\Support\Str::random(10)),
+            ]
+        );
 
-        ]);
-
-        StudentRecord::factory()->create([
-            'my_class_id' => $section->my_class_id,
-            'user_id' => $user->id,
-            'section_id' => $section->id
-        ]);
+        StudentRecord::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'session' => Qs::getCurrentSession() ?: '2018-2019',
+                'my_class_id' => $section ? $section->my_class_id : null,
+                'section_id' => $section ? $section->id : null,
+            ]
+        );
     }
 }

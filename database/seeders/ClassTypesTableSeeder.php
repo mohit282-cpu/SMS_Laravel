@@ -14,8 +14,6 @@ class ClassTypesTableSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('class_types')->delete();
-
         $data = [
             ['name' => 'Creche', 'code' => 'C'],
             ['name' => 'Pre Nursery', 'code' => 'PN'],
@@ -25,7 +23,9 @@ class ClassTypesTableSeeder extends Seeder
             ['name' => 'Senior Secondary', 'code' => 'S'],
         ];
 
-        DB::table('class_types')->insert($data);
+        foreach ($data as $row) {
+            DB::table('class_types')->updateOrInsert(['code' => $row['code']], $row);
+        }
 
     }
 }

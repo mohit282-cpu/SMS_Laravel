@@ -25,15 +25,23 @@ class SectionController extends Controller
     public function index()
     {
         $d['my_classes'] = $this->my_class->all();
-        $d['sections'] = $this->my_class->getAllSections();
+        $sections = $this->my_class->getAllSections();
+        $sections->loadCount('student_record');
+
+        $d['sections'] = $sections;
         $d['teachers'] = $this->user->getUserByType('teacher');
+        $d['total_sections'] = \App\Models\Section::count();
+        $d['total_classes'] = \App\Models\MyClass::count();
+        $d['assigned_teachers'] = \App\Models\Section::whereNotNull('teacher_id')->count();
+        $d['total_students'] = \App\Models\StudentRecord::count();
 
         return view('pages.support_team.sections.index', $d);
     }
 
     public function store(SectionCreate $req)
     {
-        $data = $req->all();
+        $data = $req->validated();
+        $data['teacher_id'] = !empty($data['teacher_id']) ? (int) $data['teacher_id'] : null;
         $this->my_class->createSection($data);
 
         return Qs::jsonStoreOk();
@@ -49,7 +57,10 @@ class SectionController extends Controller
 
     public function update(SectionUpdate $req, $id)
     {
-        $data = $req->only(['name', 'teacher_id']);
+        $data = [
+            'name' => $req->validated()['name'],
+            'teacher_id' => !empty($req->validated()['teacher_id']) ? (int) $req->validated()['teacher_id'] : null,
+        ];
         $this->my_class->updateSection($id, $data);
 
         return Qs::jsonUpdateOk();
@@ -59,6 +70,13 @@ class SectionController extends Controller
     {
         if($this->my_class->isActiveSection($id)){
             return back()->with('pop_warning', 'Every class must have a default section, You Cannot Delete It');
+        }
+
+        if (\App\Models\StudentRecord::where('section_id', $id)->exists()
+            || \App\Models\Mark::where('section_id', $id)->exists()
+            || \App\Models\ExamRecord::where('section_id', $id)->exists()
+        ) {
+            return back()->with('flash_danger', __('Cannot delete section with existing students or examination records.'));
         }
 
         $this->my_class->deleteSection($id);

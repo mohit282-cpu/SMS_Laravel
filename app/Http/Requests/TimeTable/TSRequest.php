@@ -12,6 +12,30 @@ class TSRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $updates = [];
+        if ($this->filled('time_from_input')) {
+            $ts = strtotime('1970-01-01 ' . $this->input('time_from_input'));
+            if ($ts !== false) {
+                $updates['hour_from'] = (int) date('g', $ts);
+                $updates['min_from'] = date('i', $ts);
+                $updates['meridian_from'] = date('A', $ts);
+            }
+        }
+        if ($this->filled('time_to_input')) {
+            $ts = strtotime('1970-01-01 ' . $this->input('time_to_input'));
+            if ($ts !== false) {
+                $updates['hour_to'] = (int) date('g', $ts);
+                $updates['min_to'] = date('i', $ts);
+                $updates['meridian_to'] = date('A', $ts);
+            }
+        }
+        if (!empty($updates)) {
+            $this->merge($updates);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      * @return array

@@ -14,8 +14,6 @@ class GradesTableSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('grades')->delete();
-
         $this->createGrades();
     }
 
@@ -33,6 +31,11 @@ class GradesTableSeeder extends Seeder
 
 
         ];
-        DB::table('grades')->insert($d);
+        foreach ($d as $row) {
+            DB::table('grades')->updateOrInsert(
+                ['name' => $row['name'], 'class_type_id' => null],
+                $row
+            );
+        }
     }
 }

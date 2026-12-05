@@ -250,7 +250,7 @@ var App = function () {
             navItemOpenClass = 'nav-item-open',
             navLinkClass = 'nav-link',
             navSubmenuClass = 'nav-group-sub',
-            navSlidingSpeed = 250;
+            navSlidingSpeed = 90;
 
         // Configure collapsible functionality
         $('.' + navClass).each(function() {
@@ -377,7 +377,7 @@ var App = function () {
         // Collapse on click
         $('.card [data-action=collapse]:not(.disabled)').on('click', function (e) {
             var $target = $(this),
-                slidingSpeed = 150;
+                slidingSpeed = 90;
 
             e.preventDefault();
             $target.parents('.card').toggleClass('card-collapsed');
@@ -391,7 +391,7 @@ var App = function () {
         $('.card [data-action=remove]').on('click', function (e) {
             e.preventDefault();
             var $target = $(this),
-                slidingSpeed = 150;
+                slidingSpeed = 90;
 
             // If not disabled
             if(!$target.hasClass('disabled')) {

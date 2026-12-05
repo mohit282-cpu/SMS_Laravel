@@ -16,6 +16,7 @@
 @include('partials.login.header')
 @yield('content')
 @include('partials.login.footer')
+@yield('scripts')
 
 </body>
 

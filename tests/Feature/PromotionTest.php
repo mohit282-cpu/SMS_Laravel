@@ -11,11 +11,13 @@ use App\Models\Section;
 use App\Models\Setting;
 use App\Models\StudentRecord;
 use App\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class PromotionTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected $admin;
 
     protected function setUp(): void
@@ -36,7 +38,9 @@ class PromotionTest extends TestCase
 
     public function test_get_next_session_formats()
     {
-        // Standalone formats without DB constraint
+        // Standalone formats without DB constraint (isolated from leftover AcademicYear rows via DatabaseTransactions)
+        AcademicYear::whereIn('name', ['2083/84 BS', '2083-2084', '2083/2084', '2083', '2083 BS', '2018-2019'])->delete();
+
         $this->assertEquals('2084/85 BS', Qs::getNextSession('2083/84 BS'));
         $this->assertEquals('2084-2085', Qs::getNextSession('2083-2084'));
         $this->assertEquals('2084/2085', Qs::getNextSession('2083/2084'));
@@ -53,27 +57,27 @@ class PromotionTest extends TestCase
         }
 
         $ayCurrent = AcademicYear::create([
-            'name' => '2081/82 BS',
-            'year_bs' => 2081,
-            'start_date' => '2024-04-13',
-            'end_date' => '2025-04-13',
-            'start_date_bs' => '2081-01-01',
-            'end_date_bs' => '2081-12-30',
+            'name' => '2070/71 BS',
+            'year_bs' => 2070,
+            'start_date' => '2013-04-14',
+            'end_date' => '2014-04-13',
+            'start_date_bs' => '2070-01-01',
+            'end_date_bs' => '2070-12-30',
             'is_active' => true,
         ]);
 
         $ayNext = AcademicYear::create([
-            'name' => '2082/83 BS Target',
-            'year_bs' => 2082,
-            'start_date' => '2025-04-14',
-            'end_date' => '2026-04-13',
-            'start_date_bs' => '2082-01-01',
-            'end_date_bs' => '2082-12-30',
+            'name' => '2071/72 BS Target',
+            'year_bs' => 2071,
+            'start_date' => '2014-04-14',
+            'end_date' => '2015-04-13',
+            'start_date_bs' => '2071-01-01',
+            'end_date_bs' => '2071-12-30',
             'is_active' => false,
         ]);
 
-        $this->assertEquals('2081/82 BS', Qs::getCurrentSession());
-        $this->assertEquals('2082/83 BS Target', Qs::getNextSession());
+        $this->assertEquals('2070/71 BS', Qs::getCurrentSession());
+        $this->assertEquals('2071/72 BS Target', Qs::getNextSession());
 
         // Clean up test records
         $ayNext->delete();

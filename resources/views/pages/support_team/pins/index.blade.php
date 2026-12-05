@@ -2,9 +2,24 @@
 @section('page_title', 'Exam Pins')
 @section('content')
 
-    <div class="card">
-        <div class="card-header header-elements-inline">
-            <h6 class="card-title">Exam Pins</h6>
+    <div class="card sms-card mb-4">
+        <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem;">{{ __('Exam Pins Management') }}</h2>
+                <p class="text-muted mb-0 font-size-sm">{{ __('Monitor unused exam access pins and student pin redemptions') }}</p>
+            </div>
+            <a href="{{ route('pins.create') }}" class="btn btn-primary btn-sm"><i class="icon-plus2 mr-1"></i>{{ __('Generate Pins') }}</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3 mb-md-0"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Valid Pins') }}</span><h3 class="font-weight-bold text-success mb-0">{{ $pin_count }}</h3></div></div></div>
+        <div class="col-md-6"><div class="card sms-stat-card"><div class="card-body p-3"><span class="text-muted font-size-xs text-uppercase font-weight-bold">{{ __('Used Pins') }}</span><h3 class="font-weight-bold text-primary mb-0">{{ $used_pins->count() }}</h3></div></div></div>
+    </div>
+
+    <div class="card sms-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title font-weight-bold mb-0">{{ __('Pins Directory') }}</h5>
             {!! Qs::getPanelOptions() !!}
         </div>
 
@@ -56,6 +71,7 @@
 
                     <div class="row">
                         <div class="col-md-12">
+                            <div class="table-responsive">
                             <table class="table datatable-button-html5-columns">
                                 <thead>
                                 <tr>
@@ -69,17 +85,24 @@
                                 </thead>
                                 <tbody>
                                 @foreach($used_pins as $up)
+                                    @php
+                                        $userSr = ($up->user && $up->user->user_type == 'student') ? Qs::getSRByUserID($up->user->id) : null;
+                                        $userUrl = $userSr ? route('students.show', Qs::hash($userSr->id)) : ($up->user ? route('users.show', Qs::hash($up->user->id)) : '#');
+                                        $studentSr = $up->student ? Qs::getSRByUserID($up->student->id) : null;
+                                        $studentUrl = $studentSr ? route('students.show', Qs::hash($studentSr->id)) : ($up->student ? route('users.show', Qs::hash($up->student->id)) : '#');
+                                    @endphp
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $up->code }}</td>
-                                        <td><a href="{{ $up->user->user_type == 'student' ? route('students.show', Qs::hash(Qs::getSRByUserID($up->user->id)->id)) : route('users.show', Qs::hash($up->user->id)) }}">{{ $up->user->name }}</a></td>
-                                        <td>{{ $up->user->user_type }}</td>
-                                        <td><a href="{{ route('students.show', Qs::hash(Qs::getSRByUserID($up->student->id)->id))  }}">{{ $up->student->name }}</a></td>
+                                        <td><a href="{{ $userUrl }}">{{ $up->user->name ?? '-' }}</a></td>
+                                        <td>{{ $up->user->user_type ?? '-' }}</td>
+                                        <td><a href="{{ $studentUrl }}">{{ $up->student->name ?? '-' }}</a></td>
                                         <td>{{ $up->updated_at }}</td>
                                     </tr>
                                 @endforeach
                                 </tbody>
                             </table>
+                            </div>
                         </div>
                     </div>
                 </div>

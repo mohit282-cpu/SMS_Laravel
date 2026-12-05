@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '405')
+@section('title', __('Action Not Supported Here'))
+@section('message', __('This page cannot be opened directly in that way (for example, opening a form-submit link directly in the address bar).'))
+@section('help', __('Go back to the previous page and use the button or link provided on the screen.'))

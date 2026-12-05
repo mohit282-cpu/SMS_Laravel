@@ -47,37 +47,55 @@ class PinController extends Controller
             return redirect(route('dashboard'));
         }
 
-        if($this->checkPinVerified($student_id))
+        $decodedId = $this->resolveAuthorizedStudentId($student_id);
+        if (!$decodedId) {
+            abort(403, __('msg.denied'));
+        }
+
+        if($this->checkPinVerified($decodedId))
         {
             return Session::has('marks_url') ? redirect(Session::get('marks_url')) : redirect()->route('dashboard');
         }
-        $d['student'] = $this->user->find($student_id);
+        $d['student'] = $this->user->find($decodedId);
+        if (!$d['student']) {
+            return redirect()->route('dashboard')->with('flash_danger', __('msg.rnf'));
+        }
 
         return view('pages.support_team.pins.enter', $d);
     }
 
     public function verify(PinVerify $req, $student_id)
     {
+        $decodedId = $this->resolveAuthorizedStudentId($student_id);
+        if (!$decodedId) {
+            abort(403, __('msg.denied'));
+        }
+
         $user = Auth::user();
         $code = $this->pin->findValidCode($req->pin_code);
         if($code->count() < 1){
-            $code = $this->pin->getUserPin($req->pin_code, $user->id, $student_id);
+            $code = $this->pin->getUserPin($req->pin_code, $user->id, $decodedId);
         }
         if($code->count() > 0 && $code->first()->times_used < 6 ){
             $code = $code->first();
-            $d['times_used'] = $code->times_used + 1;
+            $d['times_used'] = (int)$code->times_used + 1;
             $d['user_id'] = $user->id;
-            $d['student_id'] = $student_id;
+            $d['student_id'] = $decodedId;
             $d['user_type'] = $user->user_type;
             $d['used'] = 1;
             $this->pin->update($code->id, $d);
 
-            Session::put('pin_verified', $student_id);
+            $verified = (array) Session::get('pin_verified_ids', []);
+            if (!in_array((int)$decodedId, $verified, true)) {
+                $verified[] = (int)$decodedId;
+            }
+            Session::put('pin_verified_ids', $verified);
+            Session::put('pin_verified', $decodedId);
 
             return Session::has('marks_url') ? redirect(Session::get('marks_url')) : redirect()->route('dashboard');
         }
 
-        return redirect()->route('pins.enter', Qs::hash($student_id))->with('flash_danger', __('msg.pin_fail'));
+        return redirect()->route('pins.enter', Qs::hash($decodedId))->with('flash_danger', __('msg.pin_fail'));
     }
 
     public function store(PinCreate $req)
@@ -101,7 +119,47 @@ class PinController extends Controller
 
     protected function checkPinVerified($st_id)
     {
-        return Session::has('pin_verified') && Session::get('pin_verified') == $st_id;
+        $verified = (array) Session::get('pin_verified_ids', []);
+        if (in_array((int)$st_id, $verified, true)) {
+            return true;
+        }
+        return Session::has('pin_verified') && (string) Session::get('pin_verified') === (string) $st_id;
+    }
+
+    protected function resolveAuthorizedStudentId($rawStudentId): ?int
+    {
+        $decoded = Qs::decodeHash((string) $rawStudentId);
+        $studentId = $decoded ? (int) $decoded : (is_numeric($rawStudentId) ? (int) $rawStudentId : 0);
+        if ($studentId <= 0) {
+            return null;
+        }
+
+        $user = Auth::user();
+        if (!$user) {
+            return null;
+        }
+
+        if (Qs::userIsTeamSA()) {
+            return $studentId;
+        }
+        if (Qs::userIsStudent() && (int) $user->id === $studentId) {
+            return $studentId;
+        }
+        if (Qs::userIsParent() && Qs::userIsMyChild($studentId, $user->id)) {
+            return $studentId;
+        }
+        if (Qs::userIsTeacher()) {
+            $sr = \App\Models\StudentRecord::where('user_id', $studentId)->first();
+            if ($sr) {
+                $isSectionTeacher = \App\Models\Section::where('id', $sr->section_id)->where('teacher_id', $user->id)->exists();
+                $teachesClassSubject = \App\Models\Subject::where('my_class_id', $sr->my_class_id)->where('teacher_id', $user->id)->exists();
+                if ($isSectionTeacher || $teachesClassSubject) {
+                    return $studentId;
+                }
+            }
+        }
+
+        return null;
     }
 
 }

@@ -45,6 +45,11 @@ class CompleteFeatureImplementationTest extends TestCase
 
     protected function getStudent(): User
     {
+        $sr = StudentRecord::where('grad', 0)->first();
+        if ($sr && $sr->user) {
+            return $sr->user;
+        }
+
         return User::where('user_type', 'student')->first();
     }
 
@@ -136,6 +141,7 @@ class CompleteFeatureImplementationTest extends TestCase
         $class = MyClass::first();
         $section = Section::where('my_class_id', $class->id)->first();
         $section->update(['teacher_id' => $teacher->id]);
+        StudyMaterial::where('title', 'Unit 1 Lecture Notes')->delete();
 
         // 1. Teacher uploads a valid PDF study material
         $file = UploadedFile::fake()->create('lecture_notes.pdf', 500, 'application/pdf');
@@ -184,11 +190,13 @@ class CompleteFeatureImplementationTest extends TestCase
         $subject = Subject::first();
         $subject->update(['teacher_id' => $teacher->id]);
 
-        $ttr = TimeTableRecord::firstOrCreate([
-            'name' => 'Regular Class Timetable',
-            'my_class_id' => $class->id,
-            'year' => Qs::getCurrentSession(),
-        ]);
+        $ttr = TimeTableRecord::firstOrCreate(
+            ['name' => 'Regular Class Timetable'],
+            [
+                'my_class_id' => $class->id,
+                'year' => Qs::getCurrentSession(),
+            ]
+        );
 
         $ts = TimeSlot::firstOrCreate([
             'ttr_id' => $ttr->id,
@@ -236,11 +244,13 @@ class CompleteFeatureImplementationTest extends TestCase
         $class = MyClass::first();
         StudentRecord::where('user_id', $student->id)->update(['my_class_id' => $class->id]);
 
-        $ttr = TimeTableRecord::firstOrCreate([
-            'name' => 'Class Timetable',
-            'my_class_id' => $class->id,
-            'year' => Qs::getCurrentSession(),
-        ]);
+        $ttr = TimeTableRecord::firstOrCreate(
+            ['name' => 'Class Timetable'],
+            [
+                'my_class_id' => $class->id,
+                'year' => Qs::getCurrentSession(),
+            ]
+        );
 
         // Student accessing own class timetable redirects to ttr.show
         $resStudent = $this->actingAs($student)->get(route('tt.my_timetable'));

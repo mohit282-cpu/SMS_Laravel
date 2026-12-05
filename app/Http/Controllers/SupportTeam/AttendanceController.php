@@ -231,8 +231,14 @@ class AttendanceController extends Controller
             throw $e;
         } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
             throw $e;
-        } catch (\Exception $e) {
-            return back()->with('flash_danger', __('Failed to record attendance: ') . $e->getMessage());
+        } catch (\Throwable $e) {
+            $correlationId = (string) \Illuminate\Support\Str::uuid();
+            Log::error("Failed to record student attendance [Ref: {$correlationId}]: " . $e->getMessage(), [
+                'correlation_id' => $correlationId,
+                'user_id' => Auth::id(),
+                'exception' => $e,
+            ]);
+            return back()->with('flash_danger', __('Failed to record attendance. Please try again. Reference ID: :id', ['id' => $correlationId]));
         }
     }
 
@@ -389,9 +395,21 @@ class AttendanceController extends Controller
      */
     public function studentHistory(Request $request, $student_id)
     {
-        $sr = StudentRecord::with(['user', 'my_class', 'section'])->findOrFail($student_id);
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
-        if (!$this->attendanceService->canUserViewStudentAttendance(Auth::user(), $sr->id)) {
+        $sr = StudentRecord::with(['user', 'my_class', 'section'])
+            ->where('id', $student_id)
+            ->orWhere('user_id', $student_id)
+            ->first();
+
+        if (!$sr) {
+            abort(404, __('Student record not found.'));
+        }
+
+        if (!$this->attendanceService->canUserViewStudentAttendance($user, $sr->id)) {
             abort(403, __('Access Denied: You do not have permission to view this student\'s attendance.'));
         }
 

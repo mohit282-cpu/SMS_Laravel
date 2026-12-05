@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '400')
+@section('title', __('We Could Not Understand That Request'))
+@section('message', __('The link or form you submitted was incomplete or formatted incorrectly.'))
+@section('help', __('Go back to the previous page, check the details you entered, and try submitting again.'))

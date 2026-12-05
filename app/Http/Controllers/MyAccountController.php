@@ -27,7 +27,12 @@ class MyAccountController extends Controller
 
     public function update_profile(UserUpdate $req)
     {
-        $fields = ['email', 'phone', 'phone2', 'address', 'locale'];
+        $user = Auth::user();
+        if (!$user) {
+            abort(401);
+        }
+
+        $fields = ['email', 'phone', 'phone2', 'address', 'locale', 'calendar_display'];
         if (!$user->username) {
             $fields[] = 'username';
         }
@@ -35,20 +40,29 @@ class MyAccountController extends Controller
 
         if ($req->filled('locale') && in_array($req->locale, ['ne', 'en'], true)) {
             session()->put('locale', $req->locale);
+            app()->setLocale($req->locale);
         }
 
-        if(!$user->username && !$req->username && !$req->email){
+        if ($req->filled('calendar_display') && in_array($req->calendar_display, ['default', 'bs', 'ad', 'both'], true)) {
+            if ($req->calendar_display === 'default') {
+                session()->forget('calendar_display');
+            } else {
+                session()->put('calendar_display', $req->calendar_display);
+            }
+        }
+
+        if (!$user->username && !$req->username && !$req->email) {
             return back()->with('pop_error', __('msg.user_invalid'));
         }
 
         $user_type = $user->user_type;
-        $code = $user->code;
+        $code = $user->code ?: strtoupper(\Illuminate\Support\Str::random(10));
 
-        if($req->hasFile('photo')) {
+        if ($req->hasFile('photo')) {
             $photo = $req->file('photo');
             $f = Qs::getFileMetaData($photo);
             $f['name'] = 'photo.' . $f['ext'];
-            $f['path'] = $photo->storeAs(Qs::getUploadPath($user_type).$code, $f['name']);
+            $f['path'] = $photo->storeAs(Qs::getUploadPath($user_type) . $code, $f['name']);
             $d['photo'] = asset('storage/' . $f['path']);
         }
 
@@ -66,8 +80,31 @@ class MyAccountController extends Controller
         if(password_verify($old_pass, $my_pass)){
             $data['password'] = Hash::make($new_pass);
             $this->user->update($user_id, $data);
+
+            app(\App\Services\AuditLogService::class)->log(
+                'auth.password_change',
+                'security',
+                "User '" . Auth::user()->name . "' changed their account password.",
+                Auth::user(),
+                [],
+                ['changed_at' => now()->toIso8601String()],
+                'success',
+                Auth::user()
+            );
+
             return back()->with('flash_success', __('msg.p_reset'));
         }
+
+        app(\App\Services\AuditLogService::class)->log(
+            'auth.password_change_failed',
+            'security',
+            "User '" . Auth::user()->name . "' attempted to change password with invalid current credentials.",
+            Auth::user(),
+            [],
+            ['failed_at' => now()->toIso8601String()],
+            'failure',
+            Auth::user()
+        );
 
         return back()->with('flash_danger', __('msg.p_reset_fail'));
     }

@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '504')
+@section('title', __('The Page Took Too Long'))
+@section('message', __('The server took longer than expected to finish your request, so the connection timed out.'))
+@section('help', __('Check your internet connection and click Try Again. For large reports, try filtering to a smaller class or date range.'))

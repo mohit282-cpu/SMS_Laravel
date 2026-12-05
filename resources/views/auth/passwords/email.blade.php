@@ -1,45 +1,62 @@
 @extends('layouts.login_master')
 
 @section('content')
-    <div class="page-content login-cover">
-
-        <div class="content-wrapper">
-    <div class="content d-flex justify-content-center align-items-center">
-
-        <!-- Password recovery form -->
-        <form class="login-form" method="POST" action="{{ route('password.email') }}">
-            @csrf
-            <div class="card mb-0">
-                <div class="card-body">
-
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
-                        @if ($errors->has('email'))
-                            <div class="alert alert-danger" role="alert">
-                                {{ $errors->first('email') }}
-                            </div>
-                        @endif
-
-                    <div class="text-center mb-3">
-                        <i class="icon-spinner11 icon-2x text-warning border-warning border-3 rounded-round p-3 mb-3 mt-1"></i>
-                        <h5 class="mb-0">Password recovery</h5>
-                        <span class="d-block text-muted">We'll send you instructions in email</span>
-                    </div>
-
-                    <div class="form-group ">
-                        <input name="email" required type="email" class="form-control" value="{{ old('email') }}" placeholder="Your email">
-                    </div>
-
-                    <button type="submit" class="btn bg-blue btn-block"><i class="icon-spinner11 mr-2"></i> Reset password</button>
-                </div>
+<div class="sms-auth-page">
+    <div class="sms-auth-card">
+        <div class="text-center mb-4">
+            <div class="sms-auth-icon" aria-hidden="true">
+                <i class="icon-key"></i>
             </div>
-        </form>
-        <!-- /password recovery form -->
+            <h1 class="h4 font-weight-bold text-dark mb-1">{{ __('Password Recovery') }}</h1>
+            <p class="text-muted mb-0" style="font-size: 0.84rem;">
+                {{ __('Enter your registered email to receive reset instructions') }}
+            </p>
+        </div>
 
+        @if (session('status'))
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                <i class="icon-checkmark-circle mr-2" aria-hidden="true"></i>
+                <span>{{ session('status') }}</span>
+            </div>
+        @endif
+
+        @if ($errors->has('email'))
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                <i class="icon-warning2 mr-2" aria-hidden="true"></i>
+                <span>{{ $errors->first('email') }}</span>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('password.email') }}">
+            @csrf
+
+            <div class="form-group mb-4">
+                <label for="email">
+                    {{ __('Email Address') }} <span class="sms-required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    class="form-control @error('email') is-invalid @enderror"
+                    value="{{ old('email') }}"
+                    placeholder="name@example.com"
+                    required
+                    autofocus
+                    autocomplete="email"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block font-weight-semibold py-2">
+                <i class="icon-mail5 mr-2" aria-hidden="true"></i> {{ __('Send Reset Link') }}
+            </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+            <a href="{{ route('login') }}" class="font-weight-semibold" style="font-size: 0.84rem;">
+                <i class="icon-arrow-left7 mr-1" aria-hidden="true"></i> {{ __('Back to Sign In') }}
+            </a>
+        </div>
     </div>
-    </div>
-    </div>
+</div>
 @endsection

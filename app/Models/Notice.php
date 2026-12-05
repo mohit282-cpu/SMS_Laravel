@@ -45,6 +45,11 @@ class Notice extends Model
         return $this->belongsTo(Section::class, 'section_id');
     }
 
+    public function scopePublished($query)
+    {
+        return $query->where('is_published', true);
+    }
+
     public function scopeVisibleTo($query, $user)
     {
         if (!$user) {
@@ -93,10 +98,7 @@ class Notice extends Model
         }
 
         if ($user->user_type === 'parent') {
-            $children = StudentRecord::where('my_parent_id', $user->id)->get();
-            if ($children->isEmpty()) {
-                return $query->whereRaw('0 = 1');
-            }
+            $children = StudentRecord::where('my_parent_id', $user->id)->where('grad', 0)->get();
 
             return $query->where(function ($q) {
                 $q->whereIn('role_visibility', ['all', 'parent'])

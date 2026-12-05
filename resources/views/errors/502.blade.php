@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '502')
+@section('title', __('Temporary Connection Problem'))
+@section('message', __('The school portal received an incomplete response from an internal service.'))
+@section('help', __('Wait a few seconds and click Try Again. If this continues, please contact your school IT administrator.'))

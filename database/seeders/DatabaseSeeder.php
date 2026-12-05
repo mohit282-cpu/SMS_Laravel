@@ -20,10 +20,15 @@ class DatabaseSeeder extends Seeder
         $this->call(UserTypesTableSeeder::class);
         $this->call(MyClassesTableSeeder::class);
         $this->call(NationalitiesTableSeeder::class);
+        $this->call(NepalGeographySeeder::class);
         $this->call(StatesTableSeeder::class);
         $this->call(LgasTableSeeder::class);
         $this->call(SettingsTableSeeder::class);
+        $this->call(AcademicYearsTableSeeder::class);
         $this->call(UsersTableSeeder::class);
+        if (app()->environment('local', 'testing')) {
+            $this->call(DemoUsersSeeder::class);
+        }
         $this->call(SubjectsTableSeeder::class);
         $this->call(SectionsTableSeeder::class);
         $this->call(StudentRecordsTableSeeder::class);

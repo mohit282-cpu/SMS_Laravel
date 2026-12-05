@@ -5,7 +5,7 @@
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": "^7.2||^8.0||^8.1||^8.2||^8.3",
+        "php": "^8.2",
         "barryvdh/laravel-dompdf": "^2.0",
         "ernilambar/nepali-date": "^1.0",
         "fakerphp/faker": "^1.14",
@@ -16,7 +16,8 @@
         "laravel/framework": "^8.40",
         "laravel/tinker": "^2.5",
         "laravel/ui": "^3.0",
-        "minishlink/web-push": "^11.0"
+        "minishlink/web-push": "^11.0",
+        "predis/predis": "^3.8"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^2.8",
@@ -45,11 +46,6 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "optimize-autoloader": true,
-        "policy": {
-            "advisories": {
-                "block": false
-            }
-        },
         "allow-plugins": {
             "php-http/discovery": true
         }

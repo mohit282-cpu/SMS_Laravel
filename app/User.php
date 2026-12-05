@@ -5,6 +5,9 @@ namespace App;
 use App\Models\BloodGroup;
 use App\Models\Lga;
 use App\Models\Nationality;
+use App\Models\NepalDistrict;
+use App\Models\NepalLocalLevel;
+use App\Models\NepalProvince;
 use App\Models\StaffRecord;
 use App\Models\State;
 use App\Models\StudentRecord;
@@ -23,7 +26,17 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'username', 'email', 'phone', 'phone2', 'dob', 'gender', 'photo', 'address', 'bg_id', 'password', 'nal_id', 'state_id', 'lga_id', 'code', 'user_type', 'email_verified_at', 'locale'
+        'name', 'username', 'email', 'phone', 'phone2', 'dob', 'gender', 'photo', 'address', 'bg_id', 'password', 'nal_id', 'state_id', 'lga_id', 'province_id', 'district_id', 'local_level_id', 'ward_no', 'tole', 'street', 'code', 'user_type', 'email_verified_at', 'locale', 'calendar_display', 'activation_token', 'activation_token_expires_at', 'is_active'
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'is_active' => 'boolean',
+        'activation_token_expires_at' => 'datetime',
     ];
 
     /**
@@ -32,7 +45,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $hidden = [
-        'password', 'remember_token',
+        'password', 'remember_token', 'activation_token',
     ];
 
     public function student_record()
@@ -40,9 +53,29 @@ class User extends Authenticatable
         return $this->hasOne(StudentRecord::class);
     }
 
+    public function children()
+    {
+        return $this->hasMany(StudentRecord::class, 'my_parent_id');
+    }
+
     public function lga()
     {
         return $this->belongsTo(Lga::class);
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(NepalProvince::class, 'province_id');
+    }
+
+    public function district()
+    {
+        return $this->belongsTo(NepalDistrict::class, 'district_id');
+    }
+
+    public function localLevel()
+    {
+        return $this->belongsTo(NepalLocalLevel::class, 'local_level_id');
     }
 
     public function state()

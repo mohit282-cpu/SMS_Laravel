@@ -1,6 +1,11 @@
 <div class="tab-pane fade" id="add-sub">
     <div class="col-md-8">
-        <form class="ajax-store" method="post" action="{{ route('tt.store') }}">
+        @if($time_slots->isEmpty())
+            <div class="alert alert-warning border-0">
+                No time slots have been configured for this timetable yet. Please add time slots in the <strong>Manage Time Slots</strong> tab first.
+            </div>
+        @endif
+        <form data-reload="page" class="ajax-store" method="post" action="{{ route('tt.store') }}">
             @csrf <input name="ttr_id" value="{{ $ttr->id }}" type="hidden">
 
             @if($ttr->exam_id)
@@ -14,19 +19,23 @@
                 </div>
 
             @else
-                {{--DAY--}}
+                {{--DAYS (Multi-day selection for fast routine building)--}}
                 <div class="form-group row">
-                    <label for="day" class="col-lg-3 col-form-label font-weight-semibold">Day <span class="text-danger">*</span></label>
+                    <label class="col-lg-3 col-form-label font-weight-semibold">Day(s) <span class="text-danger">*</span></label>
 
                     <div class="col-lg-9">
-                        <select id="day" name="day" required type="text" class="form-control select"
-                                data-placeholder="Select Day...">
-                            <option value=""></option>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                            <small class="text-muted">Check one or multiple days to assign this period at once.</small>
+                            <button type="button" id="tt-select-school-days" class="btn btn-sm btn-light border">Select Sun–Fri</button>
+                        </div>
+                        <div class="border rounded p-2 bg-light d-flex flex-wrap" style="gap: 0.75rem 1.25rem;">
                             @foreach(Qs::getDaysOfTheWeek() as $dw)
-                                <option {{ old('day') == $dw ? 'selected' : '' }} value="{{ $dw }}">{{ $dw }}</option>
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input tt-day-cb" id="tt-day-{{ $loop->index }}" name="days[]" value="{{ $dw }}" {{ in_array($dw, (array) old('days', [])) ? 'checked' : '' }}>
+                                    <label class="custom-control-label font-weight-medium" for="tt-day-{{ $loop->index }}">{{ $dw }}</label>
+                                </div>
                             @endforeach
-
-                        </select>
+                        </div>
                     </div>
                 </div>
 
@@ -59,7 +68,7 @@
 
                         <option value=""></option>
                         @foreach($time_slots as $tms)
-                            <option {{ old('ts_id') == $tms->full ? 'selected' : '' }} value="{{ $tms->id }}">{{ $tms->full}}</option>
+                            <option {{ old('ts_id') == $tms->id ? 'selected' : '' }} value="{{ $tms->id }}">{{ $tms->full }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -1,83 +1,34 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Tabulation Sheet - {{ $my_class->name.' '.$section->name.' - '.$ex->name.' ('.$year.')' }}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marks Ledger Statement - {{ $my_class->name.' '.$section->name.' - '.$ex->name.' ('.$year.')' }}</title>
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/print_tabulation.css') }}" />
+    <style>
+        body {
+            background: #ffffff;
+            margin: 0;
+            padding: 16px;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+        .print-ledger-shell {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+    </style>
 </head>
 <body>
-<div class="container">
-    <div id="print" xmlns:margin-top="http://www.w3.org/1999/xhtml">
-        {{--    Logo N School Details--}}
-        <table width="100%">
-            <tr>
-                {{--<td><img src="{{ $s['logo'] }}" style="max-height : 100px;"></td>--}}
-
-                <td >
-                    <strong><span style="color: #1b0c80; font-size: 25px;">{{ strtoupper(Qs::getSetting('system_name')) }}</span></strong><br/>
-                    {{-- <strong><span style="color: #1b0c80; font-size: 20px;">MINNA, NIGER STATE</span></strong><br/>--}}
-                    <strong><span
-                                style="color: #000; font-size: 15px;"><i>{{ ucwords($s['address']) }}</i></span></strong><br/>
-                    <strong><span style="color: #000; font-size: 15px;"> TABULATION SHEET FOR {{ strtoupper($my_class->name.' '.$section->name.' - '.$ex->name.' ('.$year.')' ) }}
-                    </span></strong>
-                </td>
-            </tr>
-        </table>
-        <br/>
-
-        {{--Background Logo--}}
-        <div style="position: relative;  text-align: center; ">
-            <img src="{{ $s['logo'] }}"
-                 style="max-width: 500px; max-height:600px; margin-top: 60px; position:absolute ; opacity: 0.2; margin-left: auto;margin-right: auto; left: 0; right: 0;" />
-        </div>
-
-        {{-- Tabulation Begins --}}
-        <table style="width:100%; border-collapse:collapse; border: 1px solid #000; margin: 10px auto;" border="1">
-            <thead>
-            <tr>
-                <th>#</th>
-                <th>NAMES_OF_STUDENTS_IN_CLASS</th>
-                @foreach($subjects as $sub)
-                    <th rowspan="2">{{ strtoupper($sub->slug ?: $sub->name) }}</th>
-                @endforeach
-             {{--   @if($ex->term == 3)
-                    <th>1ST TERM TOTAL</th>
-                    <th>2ND TERM TOTAL</th>
-                    <th>3RD TERM TOTAL</th>
-                    <th style="color: darkred">CUM Total</th>
-                    <th style="color: darkblue">CUM Average</th>
-                @endif--}}
-                <th style="color: darkred">Total</th>
-                <th style="color: darkblue">Percentage</th>
-                <th style="color: purple">GPA</th>
-                <th style="color: teal">Grade</th>
-                <th style="color: darkgreen">Result</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach($students as $s)
-                @php $record = $exr->where('student_id', $s->user_id)->first(); @endphp
-                <tr>
-                    <td>{{ $loop->iteration }}</td>
-                    <td style="text-align: left">{{ $s->user->name }}</td>
-                    @foreach($subjects as $sub)
-                        <td>{{ $marks->where('student_id', $s->user_id)->where('subject_id', $sub->id)->first()->$tex ?? '-' ?: '-' }}</td>
-                    @endforeach
-
-                    <td style="color: darkred">{{ $record->total ?? '-' }}</td>
-                    <td style="color: darkblue">{{ $record && $record->ave ? number_format($record->ave, 2).'%' : '-' }}</td>
-                    <td style="color: purple; font-weight: bold;">{{ $record && $record->gpa !== null ? number_format($record->gpa, 2) : '-' }}</td>
-                    <td style="color: teal; font-weight: bold;">{{ $record->grade ?? '-' }}</td>
-                    <td style="font-weight: bold; color: {{ ($record->result_status ?? '') === 'PASS' ? '#28a745' : (($record->result_status ?? '') === 'FAIL' ? '#dc3545' : '#6c757d') }}">
-                        {{ $record->result_status ?? '-' }}
-                    </td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
+<div class="print-ledger-shell" id="print">
+    @include('pages.support_team.marks.tabulation.partials._ledger_sheet', ['printMode' => true])
 </div>
-
 <script>
-    window.print();
+    window.addEventListener('load', function() {
+        if (!window.location.search.includes('noprt=1')) {
+            window.print();
+        }
+    });
 </script>
 </body>
 </html>

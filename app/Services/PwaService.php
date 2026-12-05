@@ -18,7 +18,7 @@ class PwaService
         $shortName = Qs::getSetting('system_title') ?: 'SMS Academy';
         $baseUrl = url('/');
         $basePath = parse_url($baseUrl, PHP_URL_PATH) ?: '';
-        $startUrl = rtrim($baseUrl, '/') . '/';
+        $startUrl = rtrim($baseUrl, '/') . '/dashboard?pwa=1';
         $scope = rtrim($baseUrl, '/') . '/';
 
         return [
@@ -257,6 +257,11 @@ class PwaService
         foreach ($subscriptions as $sub) {
             if (empty($sub->public_key) || empty($sub->auth_token)) {
                 $skippedCount++;
+            } elseif (!\App\Services\PushEndpointValidator::isValid($sub->endpoint)) {
+                $maskedHost = parse_url($sub->endpoint, PHP_URL_HOST) ?: 'unknown';
+                $hashPrefix = substr(hash('sha256', (string) $sub->endpoint), 0, 8);
+                Log::warning("Skipping push subscription with invalid or prohibited endpoint on host: {$maskedHost} (hash prefix: {$hashPrefix})");
+                $skippedCount++;
             } else {
                 $validSubscriptions[] = $sub;
             }
@@ -265,7 +270,7 @@ class PwaService
         if (empty($validSubscriptions)) {
             return [
                 'status' => 'failed',
-                'message' => 'All subscriptions are missing required encryption keys.',
+                'message' => 'All subscriptions are missing required encryption keys or have invalid endpoints.',
                 'total' => $subscriptions->count(),
                 'sent' => 0,
                 'expired' => 0,
@@ -287,8 +292,22 @@ class PwaService
                 ],
             ];
 
-            $webPush = new \Minishlink\WebPush\WebPush($auth);
-            $webPush->setReuseHttpClient(true);
+            $defaultOptions = [
+                'TTL' => 2419200,
+            ];
+
+            $clientConfig = [
+                'allow_redirects' => false,
+                'timeout' => 10,
+                'connect_timeout' => 5,
+            ];
+            $caBundle = $this->resolveCaBundlePath();
+            if ($caBundle !== null) {
+                $clientConfig['verify'] = $caBundle;
+            }
+
+            $httpClient = new \GuzzleHttp\Client($clientConfig);
+            $webPush = new \Minishlink\WebPush\WebPush($auth, $defaultOptions, $httpClient);
 
             foreach ($validSubscriptions as $sub) {
                 $pushSubscription = \Minishlink\WebPush\Subscription::create([
@@ -300,6 +319,7 @@ class PwaService
                 $webPush->queueNotification($pushSubscription, $payload);
             }
 
+            $lastFailureReason = null;
             foreach ($webPush->flush() as $report) {
                 $endpoint = $report->getEndpoint();
                 $hash = hash('sha256', $endpoint);
@@ -315,6 +335,9 @@ class PwaService
                         PushSubscription::where('endpoint_hash', $hash)->delete();
                     } else {
                         $failedCount++;
+                        if ($lastFailureReason === null && method_exists($report, 'getReason')) {
+                            $lastFailureReason = (string) $report->getReason();
+                        }
                     }
                 }
             }
@@ -368,11 +391,20 @@ class PwaService
             $status = ($expiredCount === 0 && $failedCount === 0 && $skippedCount === 0) ? 'success' : 'partial';
         }
 
+        $failureMessage = 'No notifications could be delivered to devices.';
+        if ($status === 'failed' && !empty($lastFailureReason)) {
+            if (stripos($lastFailureReason, 'cURL error 60') !== false || stripos($lastFailureReason, 'SSL certificate') !== false) {
+                $failureMessage = 'SSL certificate verification failed when contacting the push service. Configure curl.cainfo in php.ini with a valid CA bundle.';
+            } elseif (stripos($lastFailureReason, 'cURL error') !== false || stripos($lastFailureReason, 'Could not resolve') !== false || stripos($lastFailureReason, 'timed out') !== false) {
+                $failureMessage = 'Unable to reach the push notification service. Check server internet connectivity and try again.';
+            }
+        }
+
         return [
             'status' => $status,
             'message' => $status === 'success'
                 ? 'All notifications accepted by push service.'
-                : ($status === 'partial' ? 'Some notifications delivered with errors or skipped devices.' : 'No notifications could be delivered to devices.'),
+                : ($status === 'partial' ? 'Some notifications delivered with errors or skipped devices.' : $failureMessage),
             'total' => $subscriptions->count(),
             'sent' => $sentCount,
             'expired' => $expiredCount,
@@ -534,5 +566,30 @@ class PwaService
     public function getVapidPublicKey(): ?string
     {
         return config('services.pwa.vapid_public_key');
+    }
+
+    /**
+     * Resolve a valid CA certificate bundle path for Guzzle/cURL on Windows/XAMPP environments
+     * where php.ini curl.cainfo / openssl.cafile may be unconfigured.
+     */
+    protected function resolveCaBundlePath(): ?string
+    {
+        $candidates = array_filter([
+            ini_get('curl.cainfo') ?: null,
+            ini_get('openssl.cafile') ?: null,
+            base_path('vendor/composer/ca-bundle/res/cacert.pem'),
+            'C:\\Program Files\\Git\\mingw64\\etc\\ssl\\certs\\ca-bundle.crt',
+            'Z:\\Xampp\\apache\\bin\\curl-ca-bundle.crt',
+            'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt',
+            PHP_BINARY ? dirname(PHP_BINARY) . DIRECTORY_SEPARATOR . 'extras' . DIRECTORY_SEPARATOR . 'ssl' . DIRECTORY_SEPARATOR . 'cacert.pem' : null,
+        ]);
+
+        foreach ($candidates as $path) {
+            if (is_string($path) && $path !== '' && is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 }

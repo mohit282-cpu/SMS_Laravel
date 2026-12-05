@@ -35,10 +35,16 @@ class UserController extends Controller
 
         $d['user_types'] = Qs::userIsAdmin() ? $ut2 : $ut;
         $d['states'] = $this->loc->getStates();
+        $d['provinces'] = \App\Models\NepalProvince::where('is_active', true)->orderBy('id')->get();
         $d['users'] = $this->user->getPTAUsers();
         $d['nationals'] = $this->loc->getAllNationals();
         $d['blood_groups'] = $this->user->getBloodGroups();
         return view('pages.support_team.users.index', $d);
+    }
+
+    public function create()
+    {
+        return redirect()->route('users.index');
     }
 
     public function edit($id)
@@ -46,6 +52,7 @@ class UserController extends Controller
         $id = Qs::decodeHash($id);
         $d['user'] = $this->user->find($id);
         $d['states'] = $this->loc->getStates();
+        $d['provinces'] = \App\Models\NepalProvince::where('is_active', true)->orderBy('id')->get();
         $d['users'] = $this->user->getPTAUsers();
         $d['blood_groups'] = $this->user->getBloodGroups();
         $d['nationals'] = $this->loc->getAllNationals();
@@ -54,14 +61,47 @@ class UserController extends Controller
 
     public function reset_pass($id)
     {
+        if (!Qs::userIsSuperAdmin()) {
+            abort(403);
+        }
+
+        $id = Qs::decodeHash($id) ?: (is_numeric($id) ? (int)$id : null);
+        if (!$id) {
+            return back()->with('flash_danger', __('msg.rnf'));
+        }
+
+        $targetUser = $this->user->find($id);
+        if (!$targetUser) {
+            return back()->with('flash_danger', __('msg.rnf'));
+        }
+
         // Redirect if Making Changes to Head of Super Admins
         if(Qs::headSA($id)){
             return back()->with('flash_danger', __('msg.denied'));
         }
 
-        $data['password'] = Hash::make('user');
-        $this->user->update($id, $data);
-        return back()->with('flash_success', __('msg.pu_reset'));
+        // Prevent non-head super admin from resetting another super admin
+        if ($targetUser->user_type === 'super_admin' && !Qs::headSA(Auth::id()) && Auth::id() != $id) {
+            abort(403, __('Unauthorized to reset super admin accounts.'));
+        }
+
+        $tempPass = Str::random(10);
+        $this->user->update($id, ['password' => Hash::make($tempPass)]);
+
+        \Illuminate\Support\Facades\Log::info("Password reset for user ID {$id} ({$targetUser->user_type}) by admin " . Auth::id());
+
+        app(\App\Services\AuditLogService::class)->log(
+            'auth.password_reset',
+            'security',
+            "Administrator reset password for user '{$targetUser->name}' ({$targetUser->user_type}, ID: {$id})",
+            $targetUser,
+            [],
+            ['target_user_id' => $id, 'role' => $targetUser->user_type],
+            'success'
+        );
+
+        return back()->with('flash_success', __('msg.pu_reset'))
+            ->with('temp_password', $tempPass);
     }
 
     public function store(UserRequest $req)
@@ -77,11 +117,13 @@ class UserController extends Controller
         $user_is_staff = in_array($user_type, Qs::getStaff());
         $user_is_teamSA = in_array($user_type, Qs::getTeamSA());
 
-        $staff_id = Qs::getAppCode().'/STAFF/'.date('Y/m', strtotime($req->emp_date)).'/'.mt_rand(1000, 9999);
-        $data['username'] = $uname = ($user_is_teamSA) ? $req->username : $staff_id;
+        $emp_time = $req->emp_date ? strtotime($req->emp_date) : time();
+        $staff_id = Qs::getAppCode().'/STAFF/'.date('Y/m', $emp_time).'/'.mt_rand(1000, 9999);
+        $data['username'] = $uname = ($user_is_teamSA) ? $req->username : ($req->username ?: $staff_id);
 
-        $pass = $req->password ?: $user_type;
+        $pass = $req->password ?: Str::random(10);
         $data['password'] = Hash::make($pass);
+        session()->flash('temp_password', $pass);
 
         if($req->hasFile('photo')) {
             $photo = $req->file('photo');
@@ -106,6 +148,16 @@ class UserController extends Controller
             $this->user->createStaffRecord($d2);
         }
 
+        app(\App\Services\AuditLogService::class)->log(
+            'user.create',
+            'administration',
+            "Created user account '{$user->name}' ({$user->user_type}, Username: {$user->username})",
+            $user,
+            [],
+            ['name' => $user->name, 'username' => $user->username, 'user_type' => $user->user_type],
+            'success'
+        );
+
         return Qs::jsonStoreOk();
     }
 
@@ -119,21 +171,17 @@ class UserController extends Controller
         }
 
         $user = $this->user->find($id);
+        if (!$user) {
+            return Qs::json(__('msg.rnf'), FALSE);
+        }
 
         $user_type = $user->user_type;
         $user_is_staff = in_array($user_type, Qs::getStaff());
-        $user_is_teamSA = in_array($user_type, Qs::getTeamSA());
 
         $data = $req->except(Qs::getStaffRecord());
         $data['name'] = ucwords($req->name);
         $data['user_type'] = $user_type;
-
-        if($user_is_staff && !$user_is_teamSA){
-            $data['username'] = Qs::getAppCode().'/STAFF/'.date('Y/m', strtotime($req->emp_date)).'/'.mt_rand(1000, 9999);
-        }
-        else {
-            $data['username'] = $user->username;
-        }
+        $data['username'] = $user->username;
 
         if($req->hasFile('photo')) {
             $photo = $req->file('photo');
@@ -152,6 +200,16 @@ class UserController extends Controller
             $this->user->updateStaffRecord(['user_id' => $id], $d2);
         }
 
+        app(\App\Services\AuditLogService::class)->log(
+            'user.update',
+            'administration',
+            "Updated user account '{$user->name}' ({$user->user_type}, ID: {$id})",
+            $user,
+            [],
+            $data,
+            'success'
+        );
+
         return Qs::jsonUpdateOk();
     }
 
@@ -160,11 +218,19 @@ class UserController extends Controller
         $user_id = Qs::decodeHash($user_id);
         if(!$user_id){return back();}
 
-        $data['user'] = $this->user->find($user_id);
+        $data['user'] = $user = $this->user->find($user_id);
+        if (!$user) {
+            return back()->with('pop_error', __('msg.rnf'));
+        }
 
-        /* Prevent Other Students from viewing Profile of others*/
-        if(Auth::user()->id != $user_id && !Qs::userIsTeamSAT() && !Qs::userIsMyChild($user_id, Auth::user()->id)){
-            return redirect(route('dashboard'))->with('pop_error', __('msg.denied'));
+        /* Prevent unauthorized profile access (including teachers viewing Admin/Super Admin profiles) */
+        if (Auth::user()->id != $user_id) {
+            if (in_array($user->user_type, Qs::getTeamSA(), true) && !Qs::userIsTeamSA()) {
+                return redirect(route('dashboard'))->with('pop_error', __('msg.denied'));
+            }
+            if (!Qs::userIsTeamSAT() && !Qs::userIsMyChild($user_id, Auth::user()->id)) {
+                return redirect(route('dashboard'))->with('pop_error', __('msg.denied'));
+            }
         }
 
         return view('pages.support_team.users.show', $data);
@@ -180,14 +246,43 @@ class UserController extends Controller
         }
 
         $user = $this->user->find($id);
+        if (!$user) {
+            return back()->with('pop_error', __('msg.rnf'));
+        }
+        $deletedName = $user->name;
+        $deletedRole = $user->user_type;
 
-        if($user->user_type == 'teacher' && $this->userTeachesSubject($user)) {
+        if($user->user_type == 'teacher' && ($this->userTeachesSubject($user) || \App\Models\Section::where('teacher_id', $user->id)->exists())) {
             return back()->with('pop_error', __('msg.del_teacher'));
+        }
+
+        if ($user->user_type === 'parent' && \App\Models\StudentRecord::where('my_parent_id', $user->id)->exists()) {
+            return back()->with('pop_error', __('Cannot delete parent account with linked student records.'));
+        }
+
+        if ($user->user_type === 'student' && (
+            \App\Models\StudentRecord::where('user_id', $user->id)->exists()
+            || \App\Models\PaymentRecord::where('student_id', $user->id)->exists()
+            || \App\Models\Mark::where('student_id', $user->id)->exists()
+            || \App\Models\ExamRecord::where('student_id', $user->id)->exists()
+            || \App\Models\StudentAttendance::where('user_id', $user->id)->exists()
+        )) {
+            return back()->with('pop_error', __('Cannot delete student user with existing academic, financial, or attendance records.'));
         }
 
         $path = Qs::getUploadPath($user->user_type).$user->code;
         Storage::exists($path) ? Storage::deleteDirectory($path) : true;
         $this->user->delete($user->id);
+
+        app(\App\Services\AuditLogService::class)->log(
+            'user.delete',
+            'administration',
+            "Deleted user account '{$deletedName}' ({$deletedRole}, ID: {$id})",
+            null,
+            ['user_id' => $id, 'name' => $deletedName, 'user_type' => $deletedRole],
+            [],
+            'success'
+        );
 
         return back()->with('flash_success', __('msg.del_ok'));
     }

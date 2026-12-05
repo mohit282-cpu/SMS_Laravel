@@ -34,6 +34,34 @@ class Qs
         return asset('global_assets/images/user.png');
     }
 
+    public static function getSchoolLogo(?string $logo = null): string
+    {
+        $value = $logo ?? self::getSetting('logo');
+        $default = asset('landing_assets/images/logo.png');
+
+        if (empty($value)) {
+            return $default;
+        }
+
+        if (str_contains($value, 'storage/')) {
+            $subPath = substr($value, strpos($value, 'storage/') + 8);
+            if (file_exists(storage_path('app/public/' . $subPath))) {
+                return asset('storage/' . $subPath);
+            }
+            return $default;
+        }
+
+        if (file_exists(public_path(ltrim($value, '/')))) {
+            return asset(ltrim($value, '/'));
+        }
+
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            return $value;
+        }
+
+        return $default;
+    }
+
     public static function getPanelOptions()
     {
         return '    <div class="header-elements">
@@ -85,14 +113,14 @@ class Qs
 
     public static function hash($id)
     {
-        $date = date('dMY').'CJ';
-        $hash = new Hashids($date, 14);
+        $salt = hash_hmac('sha256', 'sms_hash_id', (string) config('app.key', 'sms_fallback_key'));
+        $hash = new Hashids($salt, 14);
         return $hash->encode($id);
     }
 
     public static function getUserRecord($remove = [])
     {
-        $data = ['name', 'email', 'phone', 'phone2', 'dob', 'gender', 'address', 'bg_id', 'nal_id', 'state_id', 'lga_id'];
+        $data = ['name', 'email', 'phone', 'phone2', 'dob', 'gender', 'address', 'bg_id', 'nal_id', 'state_id', 'lga_id', 'province_id', 'district_id', 'local_level_id', 'ward_no', 'tole', 'street'];
 
         return $remove ? array_values(array_diff($data, $remove)) : $data;
     }
@@ -106,7 +134,11 @@ class Qs
 
     public static function getStudentData($remove = [])
     {
-        $data = ['my_class_id', 'section_id', 'my_parent_id', 'dorm_id', 'dorm_room_no', 'year_admitted', 'house', 'age'];
+        $data = [
+            'my_class_id', 'section_id', 'my_parent_id', 'parent_relationship',
+            'dorm_id', 'dorm_room_no', 'year_admitted', 'roll_no', 'house', 'age',
+            'province_id', 'district_id', 'local_level_id', 'municipality', 'ward_no', 'tole', 'street',
+        ];
 
         return $remove ? array_values(array_diff($data, $remove)) : $data;
 
@@ -114,25 +146,30 @@ class Qs
 
     public static function decodeHash($str, $toString = true)
     {
-        $date = date('dMY').'CJ';
-        $hash = new Hashids($date, 14);
-        $decoded = $hash->decode($str);
+        $salt = hash_hmac('sha256', 'sms_hash_id', (string) config('app.key', 'sms_fallback_key'));
+        $hash = new Hashids($salt, 14);
+        $decoded = $hash->decode((string) $str);
+        if (empty($decoded)) {
+            // Backward compatibility fallback for legacy daily-salted links opened before upgrade
+            $legacyHash = new Hashids(date('dMY') . 'CJ', 14);
+            $decoded = $legacyHash->decode((string) $str);
+        }
         return $toString ? implode(',', $decoded) : $decoded;
     }
 
     public static function userIsTeamAccount()
     {
-        return in_array(Auth::user()->user_type, self::getTeamAccount());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamAccount());
     }
 
     public static function userIsTeamSA()
     {
-        return in_array(Auth::user()->user_type, self::getTeamSA());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamSA());
     }
 
     public static function userIsTeamSAT()
     {
-        return in_array(Auth::user()->user_type, self::getTeamSAT());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamSAT());
     }
 
     public static function userIsTeamLibrary()
@@ -152,47 +189,47 @@ class Qs
 
     public static function userIsAcademic()
     {
-        return in_array(Auth::user()->user_type, self::getTeamAcademic());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamAcademic());
     }
 
     public static function userIsAdministrative()
     {
-        return in_array(Auth::user()->user_type, self::getTeamAdministrative());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getTeamAdministrative());
     }
 
     public static function userIsAdmin()
     {
-        return Auth::user()->user_type == 'admin';
+        return Auth::check() && Auth::user()->user_type == 'admin';
     }
 
     public static function getUserType()
     {
-        return Auth::user()->user_type;
+        return Auth::check() ? Auth::user()->user_type : null;
     }
 
     public static function userIsSuperAdmin()
     {
-        return Auth::user()->user_type == 'super_admin';
+        return Auth::check() && Auth::user()->user_type == 'super_admin';
     }
 
     public static function userIsStudent()
     {
-        return Auth::user()->user_type == 'student';
+        return Auth::check() && Auth::user()->user_type == 'student';
     }
 
     public static function userIsTeacher()
     {
-        return Auth::user()->user_type == 'teacher';
+        return Auth::check() && Auth::user()->user_type == 'teacher';
     }
 
     public static function userIsParent()
     {
-        return Auth::user()->user_type == 'parent';
+        return Auth::check() && Auth::user()->user_type == 'parent';
     }
 
     public static function userIsStaff()
     {
-        return in_array(Auth::user()->user_type, self::getStaff());
+        return Auth::check() && in_array(Auth::user()->user_type, self::getStaff());
     }
 
     public static function getStaff($remove=[])
@@ -256,9 +293,11 @@ class Qs
 
     public static function getFileMetaData($file)
     {
-        //$dataFile['name'] = $file->getClientOriginalName();
-        $dataFile['ext'] = $file->getClientOriginalExtension();
-        $dataFile['type'] = $file->getClientMimeType();
+        // Guess extension based on server-verified MIME inspection first, fallback to safe sanitized extension
+        $guessed = method_exists($file, 'extension') ? $file->extension() : null;
+        $clientExt = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string)$file->getClientOriginalExtension()));
+        $dataFile['ext'] = $guessed ?: ($clientExt ?: 'bin');
+        $dataFile['type'] = method_exists($file, 'getMimeType') ? $file->getMimeType() : $file->getClientMimeType();
         $dataFile['size'] = self::formatBytes($file->getSize());
         return $dataFile;
     }
@@ -278,21 +317,57 @@ class Qs
 
     public static function getSetting($type)
     {
-        return Setting::where('type', $type)->first()->description;
+        try {
+            $setting = Setting::where('type', $type)->first();
+            return $setting ? $setting->description : null;
+        } catch (\Illuminate\Database\QueryException $e) {
+            // SQLSTATE 42S02: Base table or view not found (e.g. during route:list before migrations)
+            if ($e->getCode() === '42S02' || str_contains($e->getMessage(), 'Base table or view not found') || str_contains($e->getMessage(), "doesn't exist")) {
+                return null;
+            }
+            throw $e;
+        } catch (\PDOException $e) {
+            if ($e->getCode() === '42S02' || str_contains($e->getMessage(), 'Base table or view not found') || str_contains($e->getMessage(), "doesn't exist")) {
+                return null;
+            }
+            throw $e;
+        }
     }
 
     public static function getCurrentSession()
     {
         try {
-            $activeYear = \App\Models\AcademicYear::where('is_active', true)->first();
+            $activeYear = \App\Models\AcademicYear::current();
             if ($activeYear) {
                 return $activeYear->name;
+            }
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() !== '42S02' && !str_contains($e->getMessage(), 'Base table or view not found') && !str_contains($e->getMessage(), "doesn't exist")) {
+                throw $e;
+            }
+        } catch (\PDOException $e) {
+            if ($e->getCode() !== '42S02' && !str_contains($e->getMessage(), 'Base table or view not found') && !str_contains($e->getMessage(), "doesn't exist")) {
+                throw $e;
             }
         } catch (\Exception $e) {
             // fallback if table does not exist or error occurs
         }
 
-        return self::getSetting('current_session');
+        $configured = trim((string) self::getSetting('current_session'));
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        try {
+            $todayBs = app(\App\Services\BikramSambatService::class)->adToBs(date('Y-m-d'));
+            if (!empty($todayBs['bs_year'])) {
+                return (string) $todayBs['bs_year'];
+            }
+        } catch (\Throwable $e) {
+            // fallback below
+        }
+
+        return (string) ((int) date('Y') + 57);
     }
 
     public static function getNextSession($session = null)
@@ -301,31 +376,34 @@ class Qs
 
         // 1. Try to find the next active or configured AcademicYear in the database
         try {
-            $activeYear = \App\Models\AcademicYear::where('is_active', true)->first();
-            if ($activeYear) {
-                $baseYearBs = null;
-                if ($session) {
-                    $yearRec = \App\Models\AcademicYear::where('name', $session)->first();
-                    if ($yearRec) {
-                        $baseYearBs = $yearRec->year_bs;
+            if ($session) {
+                $yearRec = \App\Models\AcademicYear::where('name', $session)->first();
+                if ($yearRec) {
+                    $nextYear = \App\Models\AcademicYear::where('year_bs', '>', $yearRec->year_bs)
+                        ->orderBy('year_bs', 'asc')
+                        ->first();
+                    if ($nextYear) {
+                        return $nextYear->name;
                     }
                 }
-                if (!$baseYearBs) {
-                    $baseYearBs = $activeYear->year_bs;
-                }
+            } else {
+                $activeYear = \App\Models\AcademicYear::current();
+                if ($activeYear) {
+                    $nextYear = \App\Models\AcademicYear::where('year_bs', '>', $activeYear->year_bs)
+                        ->orderBy('year_bs', 'asc')
+                        ->first();
 
-                $nextYear = \App\Models\AcademicYear::where('year_bs', '>', $baseYearBs)
-                    ->orderBy('year_bs', 'asc')
-                    ->first();
+                    if ($nextYear) {
+                        return $nextYear->name;
+                    }
 
-                if ($nextYear) {
-                    return $nextYear->name;
-                }
-
-                $nextYearBs = $baseYearBs + 1;
-                $nextShort = ($nextYearBs + 1) % 100;
-                if (stripos($current, 'BS') !== false || stripos($activeYear->name, 'BS') !== false) {
-                    return sprintf('%04d/%02d BS', $nextYearBs, $nextShort);
+                    $nextYearBs = $activeYear->year_bs + 1;
+                    if (strpos($activeYear->name, '/') !== false) {
+                        $nextShort = ($nextYearBs + 1) % 100;
+                        $suffix = stripos($activeYear->name, 'BS') !== false ? ' BS' : '';
+                        return sprintf('%04d/%02d%s', $nextYearBs, $nextShort, $suffix);
+                    }
+                    return (string) $nextYearBs;
                 }
             }
         } catch (\Exception $e) {
@@ -481,6 +559,39 @@ class Qs
     public static function getLocale()
     {
         return app()->getLocale();
+    }
+
+    /**
+     * Normalize a phone or mobile number for consistent comparison and storage.
+     * Strips whitespace, non-digits, and handles country code (+977) and trunk prefixes.
+     *
+     * @param string|null $phone
+     * @return string|null
+     */
+    public static function normalizePhone(?string $phone): ?string
+    {
+        if (empty($phone)) {
+            return null;
+        }
+
+        $clean = trim($phone);
+        $digits = preg_replace('/[^0-9]/', '', $clean);
+
+        if (empty($digits)) {
+            return null;
+        }
+
+        // Nepal country code prefix (977) followed by 10-digit mobile number (total 13 digits)
+        if (strlen($digits) === 13 && str_starts_with($digits, '977')) {
+            $digits = substr($digits, 3);
+        }
+
+        // Trunk prefix (0) followed by 10-digit mobile number (total 11 digits starting with 09)
+        if (strlen($digits) === 11 && str_starts_with($digits, '09')) {
+            $digits = substr($digits, 1);
+        }
+
+        return $digits;
     }
 
 }

@@ -42,8 +42,11 @@ class HomeController extends Controller
 
         if (Qs::userIsTeamSA()) {
             $d['users'] = $this->user->getAll();
+            $d['total_students'] = \App\Models\StudentRecord::where('grad', 0)->count();
             $d['total_classes'] = \App\Models\MyClass::count();
             $d['total_sections'] = \App\Models\Section::count();
+            $d['total_books'] = \App\Models\Book::count();
+            $d['total_exams'] = \App\Models\Exam::count();
         } elseif (Qs::userIsTeacher()) {
             $d['my_sections'] = \App\Models\Section::where('teacher_id', $user->id)->with('my_class')->get();
             $d['my_subjects'] = \App\Models\Subject::where('teacher_id', $user->id)->with('my_class')->get();
@@ -65,8 +68,52 @@ class HomeController extends Controller
             $d['my_books'] = \App\Models\BookRequest::where('user_id', $user->id)->where('returned', 0)->with('book')->get();
             $d['my_materials_count'] = \App\Models\StudyMaterial::visibleTo($user)->count();
         } elseif (Qs::userIsParent()) {
-            $d['children'] = \App\Models\StudentRecord::where('my_parent_id', $user->id)->with(['user', 'my_class', 'section'])->get();
+            $children = \App\Models\StudentRecord::where('my_parent_id', $user->id)
+                ->with(['user', 'my_class', 'section'])
+                ->get();
+
+            $session = Qs::getCurrentSession();
+
+            foreach ($children as $ch) {
+                // Outstanding fee balance for current session
+                $ch->outstanding_fees = (float) \App\Models\PaymentRecord::where('student_id', $ch->user_id)
+                    ->where('year', $session)
+                    ->where('paid', 0)
+                    ->sum('balance');
+
+                // Attendance summary
+                $attRecords = \App\Models\StudentAttendance::where('student_record_id', $ch->id)->get();
+                $totalAtt = $attRecords->count();
+                $presentAtt = $attRecords->whereIn('status', ['present', 'late'])->count();
+                $ch->attendance_pct = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100, 1) : null;
+                $ch->attendance_total = $totalAtt;
+                $ch->attendance_present = $presentAtt;
+
+                // Latest published exam result
+                $latestExamRecord = \App\Models\ExamRecord::where('student_id', $ch->user_id)
+                    ->where('year', $session)
+                    ->orderBy('id', 'desc')
+                    ->first();
+                $ch->latest_gpa = $latestExamRecord ? $latestExamRecord->gpa : null;
+                $ch->latest_grade = $latestExamRecord ? $latestExamRecord->grade : null;
+            }
+
+            $d['children'] = $children;
         }
+
+        $d['recent_notices'] = \App\Models\Notice::visibleTo($user)->orderBy('notice_date', 'desc')->take(5)->get();
+        $d['upcoming_events'] = \App\Models\Event::visibleTo($user)->where('end_date', '>=', now()->toDateString())->orderBy('start_date', 'asc')->take(5)->get();
+
+        // Digital Nepal & Veda ERP live dashboard pulse counters
+        $d['unread_messages_count'] = \App\Models\PortalMessage::where('recipient_id', $user->id)->whereNull('read_at')->count();
+        $d['pending_leaves_count'] = Qs::userIsTeamSAT()
+            ? \App\Models\LeaveRequest::where('status', 'pending')->count()
+            : \App\Models\LeaveRequest::where('user_id', $user->id)->where('status', 'pending')->count();
+        $d['today_birthdays'] = \App\User::whereNotNull('dob')
+            ->where('dob', 'like', '%' . now()->format('-m-d'))
+            ->orderBy('name')
+            ->take(6)
+            ->get();
 
         return view('pages.support_team.dashboard', $d);
     }

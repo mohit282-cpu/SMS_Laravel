@@ -1,0 +1,341 @@
+/**
+ * Unified Official Lucide Webfont Icon Pack Bridge (lucide-static v1.84.0).
+ * Loaded directly from packaged /assets/vendor/lucide/font/lucide.woff2.
+ */
+
+.sms-lucide-icon,
+[class^="icon-"].lucide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "lucide" !important;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[class^="icon-"], [class*=" icon-"] {
+  font-family: "lucide" !important;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Non-glyph wrapper/color utilities containing "icon-" preserve UI text font */
+.stat-icon-wrapper, .sms-task-icon, .sms-empty-state-icon, .sms-auth-icon {
+  font-family: var(--sms-font-sans, inherit) !important;
+}
+
+.icon-2x { font-size: 1.45em; }
+.icon-3x { font-size: 1.9em; }
+.icon-4x { font-size: 2.35em; }
+
+@keyframes smsIconSpin { to { transform: rotate(360deg); } }
+.spinner { animation: smsIconSpin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* Legacy Limitless IcoMoon class aliases mapped to official Lucide font glyphs */
+.icon-address-book::before { content: "\e54d"; }
+.icon-alarm::before { content: "\e087"; }
+.icon-alarm-check::before { content: "\e1ec"; }
+.icon-archive::before { content: "\e041"; }
+.icon-arrow-down22::before { content: "\e06d"; }
+.icon-arrow-down5::before { content: "\e06d"; }
+.icon-arrow-down7::before { content: "\e06d"; }
+.icon-arrow-left12::before { content: "\e048"; }
+.icon-arrow-left13::before { content: "\e048"; }
+.icon-arrow-left32::before { content: "\e048"; }
+.icon-arrow-left52::before { content: "\e048"; }
+.icon-arrow-left7::before { content: "\e048"; }
+.icon-arrow-right13::before { content: "\e049"; }
+.icon-arrow-right14::before { content: "\e049"; }
+.icon-arrow-right32::before { content: "\e049"; }
+.icon-arrow-right5::before { content: "\e06f"; }
+.icon-arrow-right7::before { content: "\e049"; }
+.icon-arrow-up22::before { content: "\e070"; }
+.icon-bed2::before { content: "\e2c2"; }
+.icon-bell::before { content: "\e059"; }
+.icon-bell-cross::before { content: "\e05a"; }
+.icon-bell2::before { content: "\e059"; }
+.icon-bin::before { content: "\e18e"; }
+.icon-blocked::before { content: "\e051"; }
+.icon-book::before { content: "\e05e"; }
+.icon-book2::before { content: "\e05f"; }
+.icon-book3::before { content: "\e3f1"; }
+.icon-books::before { content: "\e100"; }
+.icon-browser::before { content: "\e0e8"; }
+.icon-bubbles4::before { content: "\e40d"; }
+.icon-bus::before { content: "\e1d4"; }
+.icon-calculator::before { content: "\e1bc"; }
+.icon-calculator2::before { content: "\e1bc"; }
+.icon-calendar::before { content: "\e063"; }
+.icon-calendar-cross::before { content: "\e2be"; }
+.icon-calendar-empty::before { content: "\e063"; }
+.icon-calendar-plus::before { content: "\e2bc"; }
+.icon-calendar2::before { content: "\e2b7"; }
+.icon-calendar22::before { content: "\e2b9"; }
+.icon-calendar3::before { content: "\e2bd"; }
+.icon-calendar5::before { content: "\e304"; }
+.icon-calendar52::before { content: "\e2b9"; }
+.icon-cancel-square::before { content: "\e1b2"; }
+.icon-cash::before { content: "\e052"; }
+.icon-cash2::before { content: "\e204"; }
+.icon-cash3::before { content: "\e3d3"; }
+.icon-certificate::before { content: "\e04f"; }
+.icon-chart::before { content: "\e2a3"; }
+.icon-check::before { content: "\e06c"; }
+.icon-check2::before { content: "\e06c"; }
+.icon-checkmark::before { content: "\e06c"; }
+.icon-checkmark-circle::before { content: "\e226"; }
+.icon-checkmark-circle2::before { content: "\e07c"; }
+.icon-checkmark2::before { content: "\e06c"; }
+.icon-checkmark3::before { content: "\e06c"; }
+.icon-checkmark4::before { content: "\e38e"; }
+.icon-checkmark5::before { content: "\e06c"; }
+.icon-circle-left2::before { content: "\e079"; }
+.icon-circle-right2::before { content: "\e07a"; }
+.icon-city::before { content: "\e290"; }
+.icon-clipboard3::before { content: "\e086"; }
+.icon-clock2::before { content: "\e087"; }
+.icon-cloud-check::before { content: "\e66e"; }
+.icon-cog3::before { content: "\e154"; }
+.icon-cog5::before { content: "\e154"; }
+.icon-coins::before { content: "\e097"; }
+.icon-comment-discussion::before { content: "\e117"; }
+.icon-copy::before { content: "\e09e"; }
+.icon-copy3::before { content: "\e09e"; }
+.icon-cross2::before { content: "\e1b2"; }
+.icon-cross3::before { content: "\e1b2"; }
+.icon-cube::before { content: "\e061"; }
+.icon-database::before { content: "\e0ad"; }
+.icon-diff::before { content: "\e317"; }
+.icon-download::before { content: "\e0b2"; }
+.icon-download4::before { content: "\e0b2"; }
+.icon-drawer-empty::before { content: "\e0f7"; }
+.icon-earth::before { content: "\e0e8"; }
+.icon-enquiry::before { content: "\e082"; }
+.icon-envelop::before { content: "\e10f"; }
+.icon-eye::before { content: "\e0ba"; }
+.icon-eye-blocked::before { content: "\e0bb"; }
+.icon-fence::before { content: "\e0ff"; }
+.icon-file-check::before { content: "\e0c1"; }
+.icon-file-empty::before { content: "\e0c0"; }
+.icon-file-pdf::before { content: "\e0cc"; }
+.icon-file-plus::before { content: "\e0c9"; }
+.icon-file-spreadsheet::before { content: "\e326"; }
+.icon-file-stats::before { content: "\e312"; }
+.icon-file-text::before { content: "\e0cc"; }
+.icon-file-text2::before { content: "\e326"; }
+.icon-file-upload::before { content: "\e19e"; }
+.icon-file-upload2::before { content: "\e19e"; }
+.icon-filter3::before { content: "\e460"; }
+.icon-flag3::before { content: "\e0d1"; }
+.icon-floppy-disk::before { content: "\e14d"; }
+.icon-folder-open::before { content: "\e247"; }
+.icon-folder-open2::before { content: "\e247"; }
+.icon-folder-plus::before { content: "\e0d9"; }
+.icon-gear::before { content: "\e154"; }
+.icon-gift::before { content: "\e0e1"; }
+.icon-globe::before { content: "\e0e8"; }
+.icon-graduation::before { content: "\e234"; }
+.icon-graduation2::before { content: "\e234"; }
+.icon-grid::before { content: "\e0e9"; }
+.icon-grid3::before { content: "\e0ff"; }
+.icon-grid5::before { content: "\e0ff"; }
+.icon-grid6::before { content: "\e1c1"; }
+.icon-grid7::before { content: "\e0ff"; }
+.icon-heart5::before { content: "\e0f2"; }
+.icon-heart6::before { content: "\e36e"; }
+.icon-history::before { content: "\e1f5"; }
+.icon-home2::before { content: "\e0f5"; }
+.icon-home4::before { content: "\e0f5"; }
+.icon-home9::before { content: "\e1cc"; }
+.icon-hour-glass2::before { content: "\e296"; }
+.icon-image2::before { content: "\e0f6"; }
+.icon-info22::before { content: "\e0f9"; }
+.icon-key::before { content: "\e0fd"; }
+.icon-lab::before { content: "\e0d5"; }
+.icon-lan2::before { content: "\e125"; }
+.icon-law::before { content: "\e212"; }
+.icon-lifebuoy::before { content: "\e101"; }
+.icon-link::before { content: "\e102"; }
+.icon-list::before { content: "\e106"; }
+.icon-list3::before { content: "\e1d1"; }
+.icon-location4::before { content: "\e111"; }
+.icon-lock::before { content: "\e10b"; }
+.icon-lock2::before { content: "\e10b"; }
+.icon-lock5::before { content: "\e1fe"; }
+.icon-mail5::before { content: "\e10f"; }
+.icon-make-group::before { content: "\e529"; }
+.icon-map5::before { content: "\e110"; }
+.icon-megaphone::before { content: "\e235"; }
+.icon-menu-open::before { content: "\e115"; }
+.icon-menu7::before { content: "\e115"; }
+.icon-menu9::before { content: "\e0b7"; }
+.icon-more2::before { content: "\e0b7"; }
+.icon-newspaper::before { content: "\e348"; }
+.icon-notebook::before { content: "\e596"; }
+.icon-notification2::before { content: "\e224"; }
+.icon-office::before { content: "\e290"; }
+.icon-paperplane::before { content: "\e152"; }
+.icon-paragraph-justify2::before { content: "\e115"; }
+.icon-paragraph-justify3::before { content: "\e12a"; }
+.icon-pencil::before { content: "\e1f9"; }
+.icon-pencil5::before { content: "\e1f9"; }
+.icon-pencil7::before { content: "\e172"; }
+.icon-phone::before { content: "\e133"; }
+.icon-phone2::before { content: "\e133"; }
+.icon-pie-chart5::before { content: "\e06b"; }
+.icon-pin::before { content: "\e060"; }
+.icon-plus-circle2::before { content: "\e081"; }
+.icon-plus2::before { content: "\e13d"; }
+.icon-primitive-dot::before { content: "\e345"; }
+.icon-printer::before { content: "\e141"; }
+.icon-question4::before { content: "\e082"; }
+.icon-reading::before { content: "\e54a"; }
+.icon-reset::before { content: "\e148"; }
+.icon-rocket::before { content: "\e09b"; }
+.icon-screen-full::before { content: "\e113"; }
+.icon-search4::before { content: "\e151"; }
+.icon-share4::before { content: "\e156"; }
+.icon-shield-check::before { content: "\e1ff"; }
+.icon-shield-notice::before { content: "\e1fe"; }
+.icon-spinner::before { content: "\e10a"; }
+.icon-spinner10::before { content: "\e10a"; }
+.icon-spinner11::before { content: "\e10a"; }
+.icon-spinner2::before { content: "\e10a"; }
+.icon-spinner3::before { content: "\e10a"; }
+.icon-spinner4::before { content: "\e10a"; }
+.icon-spinner6::before { content: "\e10a"; }
+.icon-spinner9::before { content: "\e10a"; }
+.icon-stack::before { content: "\e529"; }
+.icon-stack2::before { content: "\e529"; }
+.icon-stairs-down::before { content: "\e190"; }
+.icon-stairs-up::before { content: "\e191"; }
+.icon-star-full2::before { content: "\e176"; }
+.icon-stats-bars2::before { content: "\e068"; }
+.icon-stats-growth::before { content: "\e2a5"; }
+.icon-switch::before { content: "\e18c"; }
+.icon-switch2::before { content: "\e10e"; }
+.icon-sync::before { content: "\e145"; }
+.icon-table2::before { content: "\e17d"; }
+.icon-three-bars::before { content: "\e115"; }
+.icon-ticket::before { content: "\e20f"; }
+.icon-trash::before { content: "\e18e"; }
+.icon-tree7::before { content: "\e0e2"; }
+.icon-trophy3::before { content: "\e373"; }
+.icon-truck::before { content: "\e194"; }
+.icon-undo::before { content: "\e2a1"; }
+.icon-unfold::before { content: "\e211"; }
+.icon-unlink::before { content: "\e19c"; }
+.icon-unlocked::before { content: "\e10c"; }
+.icon-unlocked2::before { content: "\e10c"; }
+.icon-upload::before { content: "\e19e"; }
+.icon-user::before { content: "\e19f"; }
+.icon-user-cancel::before { content: "\e1a3"; }
+.icon-user-check::before { content: "\e1a0"; }
+.icon-user-lock::before { content: "\e342"; }
+.icon-user-plus::before { content: "\e1a2"; }
+.icon-user-tie::before { content: "\e468"; }
+.icon-users::before { content: "\e1a4"; }
+.icon-users4::before { content: "\e1a4"; }
+.icon-vcard::before { content: "\e617"; }
+.icon-video-camera::before { content: "\e1a5"; }
+.icon-wallet::before { content: "\e204"; }
+.icon-warning::before { content: "\e193"; }
+.icon-warning2::before { content: "\e193"; }
+.icon-warning22::before { content: "\e077"; }
+.icon-watch::before { content: "\e087"; }
+.icon-windows2::before { content: "\e529"; }
+.icon-wrench::before { content: "\e1b1"; }
+.icon-wrench2::before { content: "\e1b1"; }
+.icon-zoomin3::before { content: "\e1b6"; }
+
+/* Bootstrap / Limitless / Select2 / DataTables Pseudo-Element Glyphs */
+.dataTable thead .sorting::after,
+.dataTable thead .sorting::before,
+.dataTable thead .sorting_asc::after,
+.dataTable thead .sorting_desc::after,
+.dataTables_filter > label::after,
+.dropdown-menu > .dropdown-submenu > .dropdown-item::after,
+.dropdown-toggle::after,
+.dropleft .dropdown-toggle::before,
+.dropright .dropdown-toggle::after,
+.dropup .dropdown-toggle::after,
+.fc-icon-left-single-arrow::after,
+.fc-icon-right-single-arrow::after,
+.fc-icon-x::after,
+.nav-item-submenu > .nav-link::after,
+.select2-search--dropdown::after,
+.select2-selection--single .select2-selection__arrow::after,
+.select2-selection--single .select2-selection__clear::after,
+.uniform-checker span::after,
+.uniform-select span::after,
+.validation-invalid-label::before,
+.validation-valid-label::before,
+.wizard > .steps > ul > li.current .number::after,
+.wizard > .steps > ul > li.done .number::after,
+/* Additional Limitless / DataTables legacy class bridges */
+.icon-arrow-down12::before,
+[data-action="collapse"]::after,
+[data-action="fullscreen"]::after,
+[data-action="fullscreen"][data-fullscreen="active"]::after,
+[data-action="reload"]::after,
+[data-action="remove"]::after {
+  font-family: "lucide" !important;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  border: 0 !important;
+  background: none !important;
+  display: inline-block;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dataTable thead .sorting::after { content: "\e06d" !important; }
+.dataTable thead .sorting::before { content: "\e070" !important; }
+.dataTable thead .sorting_asc::after { content: "\e070" !important; }
+.dataTable thead .sorting_desc::after { content: "\e06d" !important; }
+.dataTables_filter > label::after { content: "\e151" !important; }
+.dropdown-menu > .dropdown-submenu > .dropdown-item::after { content: "\e06f" !important; }
+.dropdown-toggle::after { content: "\e06d" !important; }
+.dropleft .dropdown-toggle::before { content: "\e06e" !important; }
+.dropright .dropdown-toggle::after { content: "\e06f" !important; }
+.dropup .dropdown-toggle::after { content: "\e070" !important; }
+.fc-icon-left-single-arrow::after { content: "\e06e" !important; }
+.fc-icon-right-single-arrow::after { content: "\e06f" !important; }
+.fc-icon-x::after { content: "\e1b2" !important; }
+.nav-item-submenu > .nav-link::after { content: "\e06f" !important; }
+.select2-search--dropdown::after { content: "\e151" !important; }
+.select2-selection--single .select2-selection__arrow::after { content: "\e06d" !important; }
+.select2-selection--single .select2-selection__clear::after { content: "\e1b2" !important; }
+.uniform-checker span::after { content: "\e06c" !important; }
+.uniform-select span::after { content: "\e06d" !important; }
+.validation-invalid-label::before { content: "\e077" !important; }
+.validation-valid-label::before { content: "\e226" !important; }
+.wizard > .steps > ul > li.current .number::after { content: "\e1f9" !important; }
+.wizard > .steps > ul > li.done .number::after { content: "\e06c" !important; }
+/* Additional Limitless / DataTables legacy class bridges */
+.icon-arrow-down12::before { content: "\e06d" !important; }
+[data-action="collapse"]::after { content: "\e070" !important; }
+[data-action="fullscreen"]::after { content: "\e113" !important; }
+[data-action="fullscreen"][data-fullscreen="active"]::after { content: "\e11b" !important; }
+[data-action="reload"]::after { content: "\e145" !important; }
+[data-action="remove"]::after { content: "\e1b2" !important; }
+
+.nav-item-submenu > .nav-link::after { font-size: 0.95rem; transition: transform 90ms ease-out !important; }
+.dropdown-toggle::after { font-size: 0.88em; margin-left: 0.35rem; vertical-align: -0.12em; }
+.dataTable thead .sorting::before,
+.dataTable thead .sorting::after,
+.dataTable thead .sorting_asc::after,
+.dataTable thead .sorting_desc::after { font-size: 0.72rem; }
+.dataTables_filter > label::after { font-size: 0.85rem; }

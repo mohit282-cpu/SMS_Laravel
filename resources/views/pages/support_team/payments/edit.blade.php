@@ -4,7 +4,7 @@
 
     <div class="card">
         <div class="card-header header-elements-inline">
-            <h6 class="card-title">Edit Payment</h6>
+            <h2 class="card-title font-weight-bold mb-0" style="font-size: 1.1rem;"><i class="icon-cash2 mr-2" style="color: #1A3D63;"></i>{{ __('Edit Payment') }} &bull; {{ $payment->title }}</h2>
             {!! Qs::getPanelOptions() !!}
         </div>
 
@@ -28,14 +28,22 @@
                         </div>
 
                         <div class="form-group row">
-                            <label for="method" class="col-lg-3 col-form-label font-weight-semibold">Payment Method</label>
+                            <label class="col-lg-3 col-form-label font-weight-semibold">{{ __('Target Audience') }}</label>
                             <div class="col-lg-9">
-                                <input title="method" value="{{ ucwords($payment->method) }}" disabled class="form-control" type="text">
+                                @php
+                                    $scopeLabels = [
+                                        'all' => __('All Students'),
+                                        'bus' => __('Bus / Transport Students'),
+                                        'hostel' => __('Hostel / Dorm Students'),
+                                        'specific' => __('Specific Students'),
+                                    ];
+                                @endphp
+                                <input value="{{ $scopeLabels[$payment->target_scope ?? 'all'] ?? __('All Students') }}" disabled class="form-control" type="text">
                             </div>
                         </div>
 
                         <div class="form-group row">
-                            <label for="amount" class="col-lg-3 col-form-label font-weight-semibold">Amount (<del style="text-decoration-style: double">N</del>) </label>
+                            <label for="amount" class="col-lg-3 col-form-label font-weight-semibold">Amount (NPR)</label>
                             <div class="col-lg-9">
                                 <input disabled class="form-control" value="{{ $payment->amount }}" id="amount" type="text">
                             </div>

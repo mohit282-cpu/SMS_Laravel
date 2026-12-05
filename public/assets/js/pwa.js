@@ -328,7 +328,7 @@
         if (navigator.onLine) {
             if (indicator.style.display === 'block') {
                 indicator.className = 'online-restored';
-                indicator.textContent = '● ' + (window.PWA_I18N_ONLINE || 'Connection Restored');
+                indicator.textContent = (window.PWA_I18N_ONLINE || 'Connection Restored');
                 setTimeout(function () {
                     indicator.style.display = 'none';
                     indicator.className = '';
@@ -336,7 +336,7 @@
             }
         } else {
             indicator.className = '';
-            indicator.textContent = '● ' + (window.PWA_I18N_OFFLINE || 'Offline Mode - Live actions require connection');
+            indicator.textContent = (window.PWA_I18N_OFFLINE || 'Offline Mode - Live actions require connection');
             indicator.style.display = 'block';
         }
     }
@@ -407,9 +407,13 @@
                     throw new Error('VAPID public key is not configured on the server.');
                 }
 
+                if (Notification.permission === 'denied') {
+                    throw new Error('Notifications are blocked in your browser. Please allow them in site settings and reload.');
+                }
+
                 return Notification.requestPermission().then(function (permission) {
                     if (permission !== 'granted') {
-                        throw new Error('Notification permission was ' + permission);
+                        throw new Error('Notification permission was ' + permission + '.');
                     }
 
                     return navigator.serviceWorker.ready;
@@ -484,7 +488,16 @@
                                 data = { status: 'error', message: 'Unexpected server response (HTTP ' + res.status + ')' };
                             }
                             if (!res.ok) {
-                                throw new Error(data.message || 'Server rejected push subscription (HTTP ' + res.status + ')');
+                                var errMsg = data.message;
+                                if (!errMsg && data.errors) {
+                                    var firstKey = Object.keys(data.errors)[0];
+                                    if (firstKey && Array.isArray(data.errors[firstKey])) {
+                                        errMsg = data.errors[firstKey][0];
+                                    }
+                                }
+                                if (res.status === 429) errMsg = errMsg || 'Too many requests. Please wait a moment before trying again.';
+                                if (res.status === 503) errMsg = errMsg || 'Push notification service is not configured on the server.';
+                                throw new Error(errMsg || 'Server rejected push subscription (HTTP ' + res.status + ')');
                             }
                             return data;
                         });
@@ -520,6 +533,12 @@
                                 data = JSON.parse(text);
                             } catch (e) {
                                 data = { status: 'error', message: 'HTTP ' + res.status };
+                            }
+                            if (!res.ok) {
+                                if (res.status >= 500) {
+                                    throw new Error(data.message || 'Server error (' + res.status + ')');
+                                }
+                                throw new Error(data.message || 'Failed to remove push subscription (HTTP ' + res.status + ')');
                             }
                             return data;
                         });
@@ -614,6 +633,18 @@
      * UI Controller for Web Push settings in Account views
      */
     window.PwaPushUI = {
+        showFeedback: function (type, message) {
+            var fb = document.getElementById('pwa-push-feedback');
+            if (fb) {
+                var alertClass = type === 'success' ? 'alert-success' : (type === 'warning' ? 'alert-warning' : 'alert-danger');
+                fb.className = 'alert border-0 pwa-push-feedback mb-3 ' + alertClass;
+                fb.textContent = message;
+                fb.style.display = 'block';
+            }
+            if (typeof PNotify !== 'undefined') {
+                new PNotify({ text: message, type: type === 'warning' ? 'notice' : type, hide: type !== 'danger' });
+            }
+        },
         init: function () {
             if (window.PwaPush && window.PwaPush.reconcilePendingUnsubscribes) {
                 window.PwaPush.reconcilePendingUnsubscribes();
@@ -635,12 +666,12 @@
                     btnEnable.innerHTML = '<i class="icon-spinner2 spinner mr-1"></i> Enabling...';
                     window.PwaPush.subscribe().then(function () {
                         self.updateCard();
-                        alert('Push notifications enabled successfully for this device!');
+                        self.showFeedback('success', 'Push notifications enabled for this device.');
                     }).catch(function (err) {
                         btnEnable.disabled = false;
                         btnEnable.innerHTML = '<i class="icon-bell mr-1"></i> Enable Notifications';
                         self.updateCard();
-                        alert('Failed to enable push notifications: ' + err.message);
+                        self.showFeedback('danger', 'Failed to enable push notifications: ' + err.message);
                     });
                 });
             }
@@ -651,12 +682,12 @@
                     btnDisable.innerHTML = '<i class="icon-spinner2 spinner mr-1"></i> Disabling...';
                     window.PwaPush.unsubscribe().then(function () {
                         self.updateCard();
-                        alert('Push notifications disabled for this device.');
+                        self.showFeedback('success', 'Push notifications disabled for this device.');
                     }).catch(function (err) {
                         btnDisable.disabled = false;
-                        btnDisable.innerHTML = '<i class="icon-bell-cross mr-1"></i> Disable Notifications';
+                        btnDisable.innerHTML = '<i class="icon-bell-cross mr-1"></i> Disable';
                         self.updateCard();
-                        alert('Failed to disable: ' + err.message);
+                        self.showFeedback('danger', 'Failed to disable: ' + err.message);
                     });
                 });
             }
@@ -667,22 +698,22 @@
                     btnTest.innerHTML = '<i class="icon-spinner2 spinner mr-1"></i> Sending...';
                     window.PwaPush.sendTestNotification().then(function (res) {
                         btnTest.disabled = false;
-                        btnTest.innerHTML = '<i class="icon-paperplane mr-1"></i> Send Test Notification';
+                        btnTest.innerHTML = '<i class="icon-paperplane mr-1"></i> Send Test';
                         if (res && res.status === 'success') {
-                            alert('Test notification accepted by push service! Check your device notifications.');
+                            self.showFeedback('success', 'Test notification sent! Check your device notifications.');
                         } else if (res && res.http_status === 429) {
-                            alert('Rate limit exceeded: Please wait a moment before sending another test notification.');
+                            self.showFeedback('warning', 'Rate limit exceeded: Please wait a moment before sending another test.');
                         } else if (res && res.status === 'no_subscriptions') {
-                            alert('No active push subscriptions found on this device. Please enable notifications first.');
+                            self.showFeedback('warning', 'No active push subscription found. Please enable notifications first.');
                         } else if (res && res.status === 'vapid_keys_missing') {
-                            alert('VAPID keys not configured on server.');
+                            self.showFeedback('danger', 'VAPID keys are not configured on the server.');
                         } else {
-                            alert('Test notification: ' + (res.message || 'Delivery could not be completed.'));
+                            self.showFeedback('danger', 'Test notification: ' + (res.message || 'Delivery could not be completed.'));
                         }
                     }).catch(function (err) {
                         btnTest.disabled = false;
-                        btnTest.innerHTML = '<i class="icon-paperplane mr-1"></i> Send Test Notification';
-                        alert('Error sending test notification: ' + (err.message || 'Network error'));
+                        btnTest.innerHTML = '<i class="icon-paperplane mr-1"></i> Send Test';
+                        self.showFeedback('danger', 'Error sending test notification: ' + (err.message || 'Network error'));
                     });
                 });
             }
@@ -695,34 +726,36 @@
             var btnDisable = document.getElementById('pwa-btn-disable-push');
             var btnTest = document.getElementById('pwa-btn-test-push');
             var msgEl = document.getElementById('pwa-push-msg');
+            var guideEl = document.getElementById('pwa-push-blocked-guide');
 
             if (!window.PwaPush.isSupported()) {
                 if (badgePermission) {
-                    badgePermission.className = 'badge badge-secondary';
+                    badgePermission.className = 'badge badge-secondary mr-1';
                     badgePermission.textContent = 'Unsupported';
                 }
                 if (badgeStatus) {
                     badgeStatus.className = 'badge badge-secondary';
-                    badgeStatus.textContent = 'Not Available';
+                    badgeStatus.textContent = 'Unsupported';
                 }
                 if (btnEnable) btnEnable.style.display = 'none';
                 if (btnDisable) btnDisable.style.display = 'none';
                 if (btnTest) btnTest.style.display = 'none';
-                if (msgEl) msgEl.textContent = 'Web Push notifications are not supported by this browser.';
+                if (guideEl) guideEl.style.display = 'none';
+                if (msgEl) msgEl.textContent = 'Web Push notifications are not supported by this browser (requires HTTPS or localhost).';
                 return;
             }
 
             var perm = window.PwaPush.getPermissionState();
             if (badgePermission) {
                 if (perm === 'granted') {
-                    badgePermission.className = 'badge badge-success';
-                    badgePermission.textContent = 'Granted';
+                    badgePermission.className = 'badge badge-success mr-1';
+                    badgePermission.textContent = 'Permission: Granted';
                 } else if (perm === 'denied') {
-                    badgePermission.className = 'badge badge-danger';
-                    badgePermission.textContent = 'Blocked / Denied';
+                    badgePermission.className = 'badge badge-danger mr-1';
+                    badgePermission.textContent = 'Permission: Blocked';
                 } else {
-                    badgePermission.className = 'badge badge-warning';
-                    badgePermission.textContent = 'Prompt Required';
+                    badgePermission.className = 'badge badge-warning mr-1';
+                    badgePermission.textContent = 'Permission: Prompt';
                 }
             }
 
@@ -730,38 +763,38 @@
                 if (sub) {
                     if (badgeStatus) {
                         badgeStatus.className = 'badge badge-success';
-                        badgeStatus.textContent = 'Subscribed (Active)';
+                        badgeStatus.textContent = 'Subscribed';
                     }
                     if (btnEnable) btnEnable.style.display = 'none';
                     if (btnDisable) {
                         btnDisable.style.display = 'inline-block';
                         btnDisable.disabled = false;
-                        btnDisable.innerHTML = '<i class="icon-bell-cross mr-1"></i> Disable Notifications';
+                        btnDisable.innerHTML = '<i class="icon-bell-cross mr-1"></i> Disable';
                     }
                     if (btnTest) {
                         btnTest.style.display = 'inline-block';
                         btnTest.disabled = false;
-                        btnTest.innerHTML = '<i class="icon-paperplane mr-1"></i> Send Test Notification';
+                        btnTest.innerHTML = '<i class="icon-paperplane mr-1"></i> Send Test';
                     }
+                    if (guideEl) guideEl.style.display = 'none';
                     if (msgEl) msgEl.textContent = 'This browser is registered to receive school updates and alerts.';
                 } else {
                     if (badgeStatus) {
-                        badgeStatus.className = 'badge badge-secondary';
-                        badgeStatus.textContent = 'Not Subscribed';
+                        badgeStatus.className = perm === 'denied' ? 'badge badge-danger' : 'badge badge-secondary';
+                        badgeStatus.textContent = perm === 'denied' ? 'Blocked' : 'Not Subscribed';
                     }
                     if (btnEnable) {
-                        btnEnable.style.display = 'inline-block';
-                        btnEnable.disabled = false;
+                        btnEnable.style.display = perm === 'denied' ? 'none' : 'inline-block';
+                        btnEnable.disabled = perm === 'denied';
                         btnEnable.innerHTML = '<i class="icon-bell mr-1"></i> Enable Notifications';
                     }
                     if (btnDisable) btnDisable.style.display = 'none';
                     if (btnTest) btnTest.style.display = 'none';
+                    if (guideEl) guideEl.style.display = perm === 'denied' ? 'block' : 'none';
                     if (msgEl) {
-                        if (perm === 'denied') {
-                            msgEl.textContent = 'Notifications are blocked in your browser settings. Please allow notifications in site permissions to receive alerts.';
-                        } else {
-                            msgEl.textContent = 'Click "Enable Notifications" to receive school alerts on this device.';
-                        }
+                        msgEl.textContent = perm === 'denied'
+                            ? 'Notifications are blocked for this site.'
+                            : 'Click "Enable Notifications" to receive school alerts on this device.';
                     }
                 }
             });
@@ -1010,10 +1043,29 @@
         }
     };
 
-    function purgeAllAttendanceDrafts() {
-        PwaAttendanceStore.clearAll(function () {
-            console.log('[PWA Attendance] Session drafts purged for shared-device isolation.');
-        });
+    function purgeAllAttendanceDrafts(callback) {
+        PwaAttendanceStore.clearAll(callback);
+    }
+
+    function postSwMessage(payload) {
+        if (!('serviceWorker' in navigator)) return;
+        if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage(payload);
+        } else {
+            navigator.serviceWorker.ready.then(function (reg) {
+                if (reg && reg.active) {
+                    reg.active.postMessage(payload);
+                }
+            }).catch(function () {});
+        }
+    }
+
+    function purgeUserOfflineStorage(uid) {
+        if (!uid) return;
+        try {
+            localStorage.removeItem('lav_sms_offline_queue_uid_' + uid);
+            sessionStorage.removeItem('lav_sms_prewarm_uid_' + uid);
+        } catch (e) {}
     }
 
     function enforceUserSessionIsolation() {
@@ -1021,7 +1073,11 @@
         var lastKnownUser = localStorage.getItem('lav_sms_active_uid');
 
         if (lastKnownUser !== currentUserId) {
-            purgeAllAttendanceDrafts();
+            if (lastKnownUser) {
+                purgeAllAttendanceDrafts();
+                purgeUserOfflineStorage(lastKnownUser);
+                postSwMessage({ action: 'PURGE_USER_CACHES' });
+            }
             if (currentUserId) {
                 localStorage.setItem('lav_sms_active_uid', currentUserId);
             } else {
@@ -1029,20 +1085,6 @@
             }
         }
     }
-
-    // Purge drafts on explicit logout click or logout form submission
-    document.addEventListener('click', function (e) {
-        var target = e.target && e.target.closest ? e.target.closest('a[href*="logout"]') : null;
-        if (target) {
-            purgeAllAttendanceDrafts();
-        }
-    });
-
-    document.addEventListener('submit', function (e) {
-        if (e.target && (e.target.id === 'logout-form' || (e.target.action && e.target.action.indexOf('logout') !== -1))) {
-            purgeAllAttendanceDrafts();
-        }
-    });
 
     /**
      * Public PwaAttendance API
@@ -1116,7 +1158,17 @@
         },
 
         getDrafts: function (callback) {
-            PwaAttendanceStore.getAll(callback);
+            var userId = window.PWA_USER_ID;
+            PwaAttendanceStore.getAll(function (err, drafts) {
+                if (err) return callback && callback(err, null);
+                if (!userId) {
+                    return callback && callback(null, []);
+                }
+                var userDrafts = (drafts || []).filter(function (d) {
+                    return String(d.user_id) === String(userId);
+                });
+                return callback && callback(null, userDrafts);
+            });
         },
 
         deleteDraft: function (clientUuid, callback) {
@@ -1173,7 +1225,13 @@
                         body: JSON.stringify(payload)
                     })
                     .then(function (response) {
-                        return response.json().then(function (data) {
+                        return response.text().then(function (text) {
+                            var data = {};
+                            try {
+                                data = text ? JSON.parse(text) : {};
+                            } catch (e) {
+                                data = { status: 'error', message: 'Invalid server response (' + response.status + ').' };
+                            }
                             return { status: response.status, body: data };
                         });
                     })
@@ -1182,7 +1240,7 @@
                             draft.sync_status = 'synced';
                             draft.last_sync_error = null;
                             draft.synced_at = res.body.data && res.body.data.synced_at ? res.body.data.synced_at : new Date().toISOString();
-                            PwaAttendanceStore.put(draft, function () {
+                            PwaAttendanceStore.delete(draft.client_uuid, function () {
                                 if (callback) callback(null, { status: 'success', draft: draft, response: res.body });
                             });
                         } else if (res.status === 409 || res.body.status === 'conflict') {
@@ -1212,16 +1270,25 @@
             });
         },
 
+        isSyncingAll: false,
         syncAllPending: function (callback) {
             var self = this;
+            if (self.isSyncingAll) {
+                return callback && callback(null, { total: 0, synced: 0, skipped: true });
+            }
+            self.isSyncingAll = true;
             this.getDrafts(function (err, drafts) {
-                if (err) return callback && callback(err);
+                if (err) {
+                    self.isSyncingAll = false;
+                    return callback && callback(err);
+                }
 
                 var pending = drafts.filter(function (d) {
                     return d.sync_status === 'pending' || d.sync_status === 'failed';
                 });
 
                 if (pending.length === 0) {
+                    self.isSyncingAll = false;
                     return callback && callback(null, { total: 0, synced: 0 });
                 }
 
@@ -1230,6 +1297,7 @@
 
                 function processNext() {
                     if (index >= pending.length) {
+                        self.isSyncingAll = false;
                         return callback && callback(null, results);
                     }
                     var current = pending[index++];
@@ -1290,7 +1358,7 @@
                         statusText = 'Syncing...';
                     } else if (d.sync_status === 'synced') {
                         badgeClass = 'badge-success';
-                        statusText = 'Synced ✓';
+                        statusText = 'Synced';
                     } else if (d.sync_status === 'conflict') {
                         badgeClass = 'badge-danger';
                         statusText = 'Conflict !';
@@ -1400,26 +1468,253 @@
     // Run session isolation check immediately
     enforceUserSessionIsolation();
 
+    // Role-Scoped Offline App Mode & Background Sync for Teacher, Student & Parent
+    var OFFLINE_ROLES = ['teacher', 'student', 'parent'];
+
+    function isOfflineRoleUser() {
+        return Boolean(
+            window.PWA_USER_ID &&
+            OFFLINE_ROLES.indexOf(String(window.PWA_USER_ROLE || '')) !== -1
+        );
+    }
+
+    function getRolePrewarmUrls() {
+        var role = String(window.PWA_USER_ROLE || '');
+
+        if (role === 'teacher') {
+            return ['/dashboard', '/timetables/my_timetable', '/attendance', '/homework', '/notices', '/study_materials'];
+        }
+        if (role === 'student') {
+            return ['/dashboard', '/timetables/my_timetable', '/homework', '/study_materials', '/notices'];
+        }
+        if (role === 'parent') {
+            return ['/dashboard', '/my_children', '/timetables/my_timetable', '/notices'];
+        }
+        return [];
+    }
+
+    function syncRoleSessionAndPrewarm(force) {
+        if (!('serviceWorker' in navigator)) return;
+        if (!window.PWA_USER_ID) {
+            postSwMessage({ action: 'PURGE_USER_CACHES' });
+            return;
+        }
+
+        postSwMessage({
+            action: 'SET_PWA_SESSION',
+            userId: window.PWA_USER_ID,
+            role: window.PWA_USER_ROLE || ''
+        });
+
+        if (isOfflineRoleUser() && navigator.onLine) {
+            var prewarmKey = 'lav_sms_prewarm_uid_' + window.PWA_USER_ID;
+            var lastWarm = parseInt(sessionStorage.getItem(prewarmKey) || '0', 10);
+            var isLandingDashboard = window.location.pathname === '/dashboard' || window.location.pathname === '/home';
+            if (force === true || isLandingDashboard || !lastWarm || (Date.now() - lastWarm) > 15 * 60 * 1000) {
+                var triggerWarm = function () {
+                    sessionStorage.setItem(prewarmKey, String(Date.now()));
+                    postSwMessage({
+                        action: 'SET_PWA_SESSION',
+                        userId: window.PWA_USER_ID,
+                        role: window.PWA_USER_ROLE || ''
+                    });
+                    postSwMessage({
+                        action: 'PREWARM_ROLE_PAGES',
+                        userId: window.PWA_USER_ID,
+                        role: window.PWA_USER_ROLE || '',
+                        urls: getRolePrewarmUrls()
+                    });
+                };
+                if (navigator.serviceWorker.controller) {
+                    setTimeout(triggerWarm, 400);
+                } else {
+                    navigator.serviceWorker.ready.then(function () {
+                        setTimeout(triggerWarm, 400);
+                    }).catch(function () {});
+                }
+            }
+        }
+    }
+
+    var PwaOfflineQueue = {
+        getKey: function () {
+            return window.PWA_USER_ID ? 'lav_sms_offline_queue_uid_' + window.PWA_USER_ID : null;
+        },
+        list: function () {
+            var k = this.getKey();
+            if (!k) return [];
+            try {
+                return JSON.parse(localStorage.getItem(k) || '[]');
+            } catch (e) {
+                return [];
+            }
+        },
+        saveList: function (items) {
+            var k = this.getKey();
+            if (!k) return;
+            localStorage.setItem(k, JSON.stringify(items));
+        },
+        enqueue: function (item) {
+            var items = this.list();
+            items.push(item);
+            this.saveList(items);
+            if ('serviceWorker' in navigator && 'SyncManager' in window) {
+                navigator.serviceWorker.ready.then(function (reg) {
+                    if (reg && reg.sync) {
+                        reg.sync.register('sms-offline-sync').catch(function () {});
+                    }
+                });
+            }
+            updateOfflinePill();
+        },
+        isFlushing: false,
+        flush: function () {
+            if (this.isFlushing || !navigator.onLine || !isOfflineRoleUser()) return;
+            var items = this.list();
+            if (!items.length) return;
+
+            this.isFlushing = true;
+            var self = this;
+            var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            var remaining = [];
+            var chain = Promise.resolve();
+
+            items.forEach(function (entry) {
+                chain = chain.then(function () {
+                    var body = new URLSearchParams(entry.fields || {});
+                    if (csrf && body.has('_token')) {
+                        body.set('_token', csrf);
+                    }
+                    return fetch(entry.url, {
+                        method: entry.method || 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': csrf
+                        },
+                        body: body.toString()
+                    }).then(function (res) {
+                        if (!res.ok && (res.status >= 500 || res.status === 419)) {
+                            remaining.push(entry);
+                        }
+                    }).catch(function () {
+                        remaining.push(entry);
+                    });
+                });
+            });
+
+            return chain.then(function () {
+                self.isFlushing = false;
+                PwaOfflineQueue.saveList(remaining);
+                updateOfflinePill();
+                if (remaining.length === 0) {
+                    syncRoleSessionAndPrewarm(true);
+                }
+            });
+        }
+    };
+
+    function updateOfflinePill() {
+        if (!isOfflineRoleUser()) return;
+        var pill = document.getElementById('sms-pwa-offline-pill');
+        var pending = PwaOfflineQueue.list().length;
+        if (navigator.onLine && pending === 0) {
+            if (pill) pill.remove();
+            return;
+        }
+        if (!pill) {
+            pill = document.createElement('div');
+            pill.id = 'sms-pwa-offline-pill';
+            document.body.appendChild(pill);
+        }
+        pill.className = navigator.onLine ? 'is-syncing' : '';
+        pill.textContent = navigator.onLine
+            ? ('Syncing ' + pending + ' offline action(s)...')
+            : ('Offline Mode' + (pending ? ' • ' + pending + ' queued' : ' • Cached access'));
+    }
+
+    function runAllOfflineSyncs() {
+        if (!navigator.onLine) return;
+        if (window.PwaAttendance && typeof window.PwaAttendance.syncAllPending === 'function' && window.PWA_USER_ROLE === 'teacher') {
+            window.PwaAttendance.syncAllPending(function (err, results) {
+                if (window.PwaAttendanceUI && typeof window.PwaAttendanceUI.refreshWidget === 'function') {
+                    window.PwaAttendanceUI.refreshWidget();
+                }
+                if (results && results.succeeded > 0) {
+                    syncRoleSessionAndPrewarm(true);
+                }
+            });
+        }
+        PwaOfflineQueue.flush();
+    }
+
+    // Intercept safe offline-capable form submissions for Teacher, Student, Parent when offline
+    document.addEventListener('submit', function (e) {
+        if (!isOfflineRoleUser() || navigator.onLine) return;
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        var action = String(form.getAttribute('action') || '');
+        var method = String(form.getAttribute('method') || 'GET').toUpperCase();
+        if (method === 'GET' || !action) return;
+        if (/\/(login|logout|password|payments|delete|destroy|reset)/i.test(action)) return;
+        if (!/\/(leaves|feedback|homework|messages|surveys)/i.test(action) && form.dataset.offlineQueue !== '1') return;
+
+        e.preventDefault();
+        var fd = new FormData(form);
+        var fields = {};
+        fd.forEach(function (v, k) {
+            if (typeof v === 'string') fields[k] = v;
+        });
+        PwaOfflineQueue.enqueue({
+            id: generateUUID(),
+            url: action,
+            method: method,
+            fields: fields,
+            queued_at: Date.now()
+        });
+        alert('You are offline. Your submission has been saved to the offline queue and will sync automatically when back online.');
+    }, true);
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (event) {
+            if (event.data && event.data.action === 'RUN_OFFLINE_SYNC') {
+                runAllOfflineSyncs();
+            }
+        });
+    }
+
+    window.PwaOfflineQueue = PwaOfflineQueue;
+
     // Export state machine for testing and monitoring
     window.PwaUpdateStateMachine = PwaUpdateStateMachine;
 
     // Background reconciliation when connectivity is restored
     window.addEventListener('online', function () {
+        updateOfflinePill();
+        runAllOfflineSyncs();
+        syncRoleSessionAndPrewarm(true);
         if (window.PwaPush && window.PwaPush.reconcilePendingUnsubscribes) {
             window.PwaPush.reconcilePendingUnsubscribes();
         }
     });
+    window.addEventListener('offline', updateOfflinePill);
 
     // Initialize on DOM load
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            registerServiceWorker();
-            window.PwaAttendanceUI.init();
-            window.PwaPushUI.init();
-        });
-    } else {
+    function initPwaApp() {
         registerServiceWorker();
+        syncRoleSessionAndPrewarm();
+        updateOfflinePill();
         window.PwaAttendanceUI.init();
         window.PwaPushUI.init();
+        if (navigator.onLine && isOfflineRoleUser()) {
+            setTimeout(runAllOfflineSyncs, 600);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPwaApp);
+    } else {
+        initPwaApp();
     }
 })();

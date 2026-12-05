@@ -27,6 +27,8 @@ class PwaPushNotificationTest extends TestCase
     {
         parent::setUp();
 
+        \Illuminate\Support\Facades\Cache::flush();
+
         $this->admin = User::where('user_type', 'admin')->first()
             ?? User::where('user_type', 'super_admin')->first();
         $this->student = User::where('user_type', 'student')->first();
@@ -329,6 +331,8 @@ class PwaPushNotificationTest extends TestCase
         $response->assertStatus(200);
 
         $response->assertSee('pwa-push-card');
+        $response->assertSee('pwa-push-feedback');
+        $response->assertSee('pwa-push-blocked-guide');
         $response->assertSee('pwa-btn-enable-push');
         $response->assertSee('pwa-btn-disable-push');
         $response->assertSee('pwa-btn-test-push');

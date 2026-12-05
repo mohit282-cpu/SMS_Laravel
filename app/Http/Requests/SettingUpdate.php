@@ -21,10 +21,15 @@ class SettingUpdate extends FormRequest
     {
         return [
             'system_name' => 'required|string|min:10',
-            'current_session' => 'required|string',
+            'current_session' => 'required|string|max:50',
+            'system_title' => 'sometimes|nullable|string|max:50',
+            'phone' => 'sometimes|nullable|string|max:40',
             'address' => 'required|string|min:15',
             'system_email' => 'sometimes|nullable|email',
-            'lock_exam' => 'required',
+            'term_ends' => 'sometimes|nullable|string|max:40',
+            'term_begins' => 'sometimes|nullable|string|max:40',
+            'lock_exam' => 'required|in:0,1',
+            'calendar_display' => 'sometimes|nullable|in:bs,ad,both',
             'logo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg|max:2048',
 
         ];

@@ -22,9 +22,28 @@ class TimeTableController extends Controller
         $this->tt = $tt;
         $this->my_class = $mc;
         $this->exam = $exam;
-        $this->year = Qs::getCurrentSession();
 
         $this->middleware('super_admin', ['only' => ['delete', 'delete_record']]);
+        $this->middleware(function ($request, $next) {
+            $this->year = $this->getYear();
+            return $next($request);
+        });
+    }
+
+    public function getYear()
+    {
+        if (!$this->year) {
+            $this->year = Qs::getCurrentSession();
+        }
+        return $this->year;
+    }
+
+    public function __get($name)
+    {
+        if ($name === 'year') {
+            return $this->getYear();
+        }
+        return null;
     }
 
     public function my_timetable()
@@ -92,7 +111,40 @@ class TimeTableController extends Controller
 
     public function index()
     {
-        $d['exams'] = $this->exam->getExam(['year' => $this->year]);
+        if (Qs::userIsStudent() || Qs::userIsParent()) {
+            return redirect()->route('tt.my_timetable');
+        }
+
+        if (Qs::userIsTeacher()) {
+            $user = auth()->user();
+            $assignedClassIds = \App\Models\Section::where('teacher_id', $user->id)->pluck('my_class_id')
+                ->merge(\App\Models\Subject::where('teacher_id', $user->id)->pluck('my_class_id'))
+                ->unique();
+
+            $d['my_classes'] = $this->my_class->all()->whereIn('id', $assignedClassIds);
+            $d['exams'] = $this->exam->getExam(['year' => $this->getYear()])->filter(function($ex) {
+                return $ex->isPublished();
+            });
+
+            $d['tt_records'] = $this->tt->getAllRecords()->filter(function($rec) use ($assignedClassIds) {
+                if (!$assignedClassIds->contains($rec->my_class_id)) {
+                    return false;
+                }
+                if ($rec->exam_id) {
+                    $ex = $this->exam->find($rec->exam_id);
+                    return $ex && $ex->isPublished();
+                }
+                return true;
+            });
+
+            return view('pages.support_team.timetables.index', $d);
+        }
+
+        if (!Qs::userIsTeamSA()) {
+            abort(403);
+        }
+
+        $d['exams'] = $this->exam->getExam(['year' => $this->getYear()]);
         $d['my_classes'] = $this->my_class->all();
         $d['tt_records'] = $this->tt->getAllRecords();
 
@@ -107,15 +159,8 @@ class TimeTableController extends Controller
             return Qs::goWithDanger('tt.index');
         }
 
-        if (!Qs::userIsTeamSA()) {
-            if (Qs::userIsTeacher()) {
-                $isClassTeacher = \App\Models\Section::where('my_class_id', $ttr->my_class_id)->where('teacher_id', auth()->id())->exists();
-                if (!$isClassTeacher) {
-                    abort(403, __('Only assigned class teachers can manage class timetable.'));
-                }
-            } else {
-                abort(403);
-            }
+        if (!$this->canManageTimeTableRecord($ttr)) {
+            abort(403, __('Only assigned class teachers can manage class timetable.'));
         }
 
         $d['time_slots'] = $this->tt->getTimeSlotByTTR($ttr_id);
@@ -141,56 +186,103 @@ class TimeTableController extends Controller
             return response()->json(['msg' => __('Record not found.'), 'ok' => false], 404);
         }
 
-        if (!Qs::userIsTeamSA()) {
-            if (Qs::userIsTeacher()) {
-                $isClassTeacher = \App\Models\Section::where('my_class_id', $ttr->my_class_id)->where('teacher_id', auth()->id())->exists();
-                if (!$isClassTeacher) {
-                    return response()->json(['msg' => __('Only assigned class teachers can manage class timetable.'), 'ok' => false], 403);
-                }
-            } else {
-                return response()->json(['msg' => __('Unauthorized.'), 'ok' => false], 403);
-            }
+        if (!$this->canManageTimeTableRecord($ttr)) {
+            return response()->json(['msg' => __('Only assigned class teachers can manage class timetable.'), 'ok' => false], 403);
         }
 
         $tms = $this->tt->findTimeSlot($req->ts_id);
-        $d_date = $req->exam_date ?? $req->day;
-        $day_col = $req->exam_date ? 'exam_date' : 'day';
-
-        // Conflict check 1: Class already has a subject scheduled in this slot
-        $classConflict = \App\Models\TimeTable::where('ttr_id', $req->ttr_id)
-            ->where('ts_id', $req->ts_id)
-            ->where($day_col, $d_date)
-            ->exists();
-        if ($classConflict) {
-            return response()->json(['msg' => __('This class already has a subject scheduled for this time slot.'), 'ok' => false], 422);
+        if (!$tms) {
+            return response()->json(['msg' => __('Time slot not found.'), 'ok' => false], 404);
         }
 
-        // Conflict check 2: Teacher scheduling conflict across all classes
         $subject = \App\Models\Subject::find($req->subject_id);
-        if ($subject && $subject->teacher_id) {
-            $teacherId = $subject->teacher_id;
-            $teacherConflict = \App\Models\TimeTable::where($day_col, $d_date)
-                ->whereHas('subject', function($q) use ($teacherId) {
-                    $q->where('teacher_id', $teacherId);
-                })
-                ->where(function($q) use ($req, $tms) {
-                    $q->where('ts_id', $req->ts_id)
-                      ->orWhere(function($sub) use ($tms) {
-                          $sub->where('timestamp_from', '<', $tms->timestamp_to)
-                              ->where('timestamp_to', '>', $tms->timestamp_from);
-                      });
-                })
-                ->exists();
-
-            if ($teacherConflict) {
-                return response()->json(['msg' => __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'), 'ok' => false], 422);
-            }
+        if (!$subject || (int) $subject->my_class_id !== (int) $ttr->my_class_id) {
+            return response()->json(['msg' => __('Selected subject does not belong to this class.'), 'ok' => false], 422);
         }
 
-        $data['timestamp_from'] = strtotime($d_date.' '.$tms->time_from);
-        $data['timestamp_to'] = strtotime($d_date.' '.$tms->time_to);
+        $day_col = $req->exam_date ? 'exam_date' : 'day';
+        $targets = $req->exam_date
+            ? [$req->exam_date]
+            : ($req->filled('days') && is_array($req->days) ? array_values(array_unique($req->days)) : [$req->day]);
 
-        $this->tt->create($data);
+        $targets = array_filter($targets);
+        if (empty($targets)) {
+            return response()->json(['msg' => __('Please select at least one day or exam date.'), 'ok' => false], 422);
+        }
+
+        $slotStart = strtotime('1970-01-01 ' . $tms->time_from);
+        $slotEnd = strtotime('1970-01-01 ' . $tms->time_to);
+        $created = 0;
+        $conflicts = [];
+        $hasClassConflict = false;
+
+        foreach ($targets as $d_date) {
+            // Conflict check 1: Class already has a subject scheduled in this slot
+            $classConflict = \App\Models\TimeTable::where('ttr_id', $req->ttr_id)
+                ->where('ts_id', $req->ts_id)
+                ->where($day_col, $d_date)
+                ->exists();
+            if ($classConflict) {
+                $hasClassConflict = true;
+                $conflicts[] = $d_date . ' (' . __('slot already filled') . ')';
+                continue;
+            }
+
+            // Conflict check 2: Teacher scheduling conflict across all classes in same academic year
+            $teacherConflictMsg = null;
+            if ($subject->teacher_id) {
+                $teacherId = $subject->teacher_id;
+                $teacherEntries = \App\Models\TimeTable::with('time_slot')
+                    ->where($day_col, $d_date)
+                    ->whereHas('tt_record', function ($q) use ($ttr) {
+                        $q->where('year', $ttr->year);
+                    })
+                    ->whereHas('subject', function($q) use ($teacherId) {
+                        $q->where('teacher_id', $teacherId);
+                    })
+                    ->get();
+
+                foreach ($teacherEntries as $entry) {
+                    if ((int) $entry->ts_id === (int) $req->ts_id) {
+                        $teacherConflictMsg = $d_date . ' (' . __('teacher busy') . ')';
+                        break;
+                    }
+                    if ($entry->time_slot && $slotStart !== false && $slotEnd !== false) {
+                        $eStart = strtotime('1970-01-01 ' . $entry->time_slot->time_from);
+                        $eEnd = strtotime('1970-01-01 ' . $entry->time_slot->time_to);
+                        if ($eStart !== false && $eEnd !== false && $eStart < $slotEnd && $eEnd > $slotStart) {
+                            $teacherConflictMsg = $d_date . ' (' . __('teacher busy') . ')';
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if ($teacherConflictMsg) {
+                $conflicts[] = $teacherConflictMsg;
+                continue;
+            }
+
+            $entryData = $data;
+            unset($entryData['days']);
+            $entryData[$day_col] = $d_date;
+            $entryData['timestamp_from'] = (string) ($slotStart ?: time());
+            $entryData['timestamp_to'] = (string) ($slotEnd ?: time());
+
+            $this->tt->create($entryData);
+            $created++;
+        }
+
+        if ($created === 0) {
+            $msg = (count($targets) === 1 && $hasClassConflict)
+                ? __('This class already has a subject scheduled for this time slot.')
+                : __('Could not schedule subject: ') . implode(', ', $conflicts);
+
+            return response()->json([
+                'msg' => $msg,
+                'ok' => false,
+            ], 422);
+        }
 
         return Qs::jsonStoreOk();
     }
@@ -203,20 +295,21 @@ class TimeTableController extends Controller
             return back()->with('flash_danger', __('Record not found.'));
         }
 
-        if (!Qs::userIsTeamSA()) {
-            if (Qs::userIsTeacher()) {
-                $isClassTeacher = \App\Models\Section::where('my_class_id', $ttr->my_class_id)->where('teacher_id', auth()->id())->exists();
-                if (!$isClassTeacher) {
-                    return back()->with('flash_danger', __('Only assigned class teachers can manage class timetable.'));
-                }
-            } else {
-                abort(403);
-            }
+        if (!$this->canManageTimeTableRecord($ttr)) {
+            return back()->with('flash_danger', __('Only assigned class teachers can manage class timetable.'));
         }
 
         $tms = $this->tt->findTimeSlot($req->ts_id);
+        if (!$tms) {
+            return back()->with('flash_danger', __('Time slot not found.'));
+        }
         $d_date = $req->exam_date ?? $req->day;
         $day_col = $req->exam_date ? 'exam_date' : 'day';
+
+        $subject = \App\Models\Subject::find($req->subject_id);
+        if (!$subject || (int) $subject->my_class_id !== (int) $ttr->my_class_id) {
+            return back()->with('flash_danger', __('Selected subject does not belong to this class.'));
+        }
 
         // Conflict check 1: Class conflict
         $classConflict = \App\Models\TimeTable::where('ttr_id', $req->ttr_id)
@@ -228,31 +321,39 @@ class TimeTableController extends Controller
             return back()->with('flash_danger', __('This class already has a subject scheduled for this time slot.'));
         }
 
-        // Conflict check 2: Teacher conflict
-        $subject = \App\Models\Subject::find($req->subject_id);
-        if ($subject && $subject->teacher_id) {
+        // Conflict check 2: Teacher conflict across all classes in same academic year
+        if ($subject->teacher_id) {
             $teacherId = $subject->teacher_id;
-            $teacherConflict = \App\Models\TimeTable::where($day_col, $d_date)
+            $slotStart = strtotime('1970-01-01 ' . $tms->time_from);
+            $slotEnd = strtotime('1970-01-01 ' . $tms->time_to);
+
+            $teacherEntries = \App\Models\TimeTable::with('time_slot')
+                ->where($day_col, $d_date)
                 ->where('id', '!=', $tt_id)
+                ->whereHas('tt_record', function ($q) use ($ttr) {
+                    $q->where('year', $ttr->year);
+                })
                 ->whereHas('subject', function($q) use ($teacherId) {
                     $q->where('teacher_id', $teacherId);
                 })
-                ->where(function($q) use ($req, $tms) {
-                    $q->where('ts_id', $req->ts_id)
-                      ->orWhere(function($sub) use ($tms) {
-                          $sub->where('timestamp_from', '<', $tms->timestamp_to)
-                              ->where('timestamp_to', '>', $tms->timestamp_from);
-                      });
-                })
-                ->exists();
+                ->get();
 
-            if ($teacherConflict) {
-                return back()->with('flash_danger', __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'));
+            foreach ($teacherEntries as $entry) {
+                if ((int) $entry->ts_id === (int) $req->ts_id) {
+                    return back()->with('flash_danger', __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'));
+                }
+                if ($entry->time_slot && $slotStart !== false && $slotEnd !== false) {
+                    $eStart = strtotime('1970-01-01 ' . $entry->time_slot->time_from);
+                    $eEnd = strtotime('1970-01-01 ' . $entry->time_slot->time_to);
+                    if ($eStart !== false && $eEnd !== false && $eStart < $slotEnd && $eEnd > $slotStart) {
+                        return back()->with('flash_danger', __('Teacher scheduling conflict: The assigned teacher is already scheduled in another class during this time period.'));
+                    }
+                }
             }
         }
 
-        $data['timestamp_from'] = strtotime($d_date.' '.$tms->time_from);
-        $data['timestamp_to'] = strtotime($d_date.' '.$tms->time_to);
+        $data['timestamp_from'] = (string) (strtotime('1970-01-01 ' . $tms->time_from) ?: time());
+        $data['timestamp_to'] = (string) (strtotime('1970-01-01 ' . $tms->time_to) ?: time());
 
         $this->tt->update($tt_id, $data);
 
@@ -261,6 +362,9 @@ class TimeTableController extends Controller
 
     public function delete($tt_id)
     {
+        if (!\App\Models\TimeTable::find($tt_id)) {
+            return back()->with('flash_danger', __('Record not found.'));
+        }
         $this->tt->delete($tt_id);
         return back()->with('flash_success', __('msg.delete_ok'));
     }
@@ -270,15 +374,18 @@ class TimeTableController extends Controller
     public function store_time_slot(TSRequest $req)
     {
         $data = $req->all();
-        $data['time_from'] = $tf =$req->hour_from.':'.$req->min_from.' '.$req->meridian_from;
+        $data['time_from'] = $tf = $req->hour_from.':'.$req->min_from.' '.$req->meridian_from;
         $data['time_to'] = $tt = $req->hour_to.':'.$req->min_to.' '.$req->meridian_to;
-        $data['timestamp_from'] = strtotime($tf);
-        $data['timestamp_to'] = strtotime($tt);
-        $data['full'] = $tf.' - '.$tt;
+        $tsFrom = strtotime('1970-01-01 ' . $tf);
+        $tsTo = strtotime('1970-01-01 ' . $tt);
 
-        if($tf == $tt){
-            return response()->json(['msg' => __('msg.invalid_time_slot'), 'ok' => FALSE]);
+        if ($tsFrom === false || $tsTo === false || $tsFrom >= $tsTo) {
+            return response()->json(['msg' => __('msg.invalid_time_slot'), 'ok' => FALSE], 422);
         }
+
+        $data['timestamp_from'] = (string) $tsFrom;
+        $data['timestamp_to'] = (string) $tsTo;
+        $data['full'] = $tf.' - '.$tt;
 
         $this->tt->createTimeSlot($data);
         return Qs::jsonStoreOk();
@@ -287,12 +394,18 @@ class TimeTableController extends Controller
     public function use_time_slot(Request $req, $ttr_id)
     {
         $this->validate($req, ['ttr_id' => 'required'], [], ['ttr_id' => 'TimeTable Record']);
+        if ((int) $req->ttr_id === (int) $ttr_id) {
+            return back()->with('flash_danger', __('Cannot copy time slots from the same timetable record.'));
+        }
 
-        $d = [];  //  Empty Current Time Slot Before Adding New
+        $sourceSlots = $this->tt->getTimeSlotByTTR($req->ttr_id)->toArray();
+        if (empty($sourceSlots)) {
+            return back()->with('flash_danger', __('Selected timetable record has no time slots to copy.'));
+        }
+
         $this->tt->deleteTimeSlots(['ttr_id' => $ttr_id]);
-        $time_slots = $this->tt->getTimeSlotByTTR($req->ttr_id)->toArray();
 
-        foreach($time_slots as $ts){
+        foreach($sourceSlots as $ts){
             $ts['ttr_id'] = $ttr_id;
             $this->tt->createTimeSlot($ts);
         }
@@ -304,21 +417,30 @@ class TimeTableController extends Controller
     public function edit_time_slot($ts_id)
     {
         $d['tms'] = $this->tt->findTimeSlot($ts_id);
+        if (!$d['tms']) {
+            abort(404, __('Time slot not found.'));
+        }
         return view('pages.support_team.timetables.time_slots.edit', $d);
     }
 
     public function update_time_slot(TSRequest $req, $ts_id)
     {
+        if (!$this->tt->findTimeSlot($ts_id)) {
+            return back()->with('flash_danger', __('Time slot not found.'));
+        }
         $data = $req->all();
-        $data['time_from'] = $tf =$req->hour_from.':'.$req->min_from.' '.$req->meridian_from;
+        $data['time_from'] = $tf = $req->hour_from.':'.$req->min_from.' '.$req->meridian_from;
         $data['time_to'] = $tt = $req->hour_to.':'.$req->min_to.' '.$req->meridian_to;
-        $data['timestamp_from'] = strtotime($tf);
-        $data['timestamp_to'] = strtotime($tt);
-        $data['full'] = $tf.' - '.$tt;
+        $tsFrom = strtotime('1970-01-01 ' . $tf);
+        $tsTo = strtotime('1970-01-01 ' . $tt);
 
-        if($tf == $tt){
+        if ($tsFrom === false || $tsTo === false || $tsFrom >= $tsTo) {
             return back()->with('flash_danger', __('msg.invalid_time_slot'));
         }
+
+        $data['timestamp_from'] = (string) $tsFrom;
+        $data['timestamp_to'] = (string) $tsTo;
+        $data['full'] = $tf.' - '.$tt;
 
         $this->tt->updateTimeSlot($ts_id, $data);
         return redirect()->route('ttr.manage', $req->ttr_id)->with('flash_success', __('msg.update_ok'));
@@ -326,6 +448,9 @@ class TimeTableController extends Controller
 
     public function delete_time_slot($ts_id)
     {
+        if (!$this->tt->findTimeSlot($ts_id)) {
+            return back()->with('flash_danger', __('Time slot not found.'));
+        }
         $this->tt->deleteTimeSlot($ts_id);
         return back()->with('flash_success', __('msg.delete_ok'));
     }
@@ -333,9 +458,67 @@ class TimeTableController extends Controller
 
     /*********** RECORDS *************/
 
+    protected function authorizeViewRecord($ttr_id)
+    {
+        $ttr = $this->tt->findRecord($ttr_id);
+        if (!$ttr) {
+            abort(404, __('Timetable record not found.'));
+        }
+
+        if (Qs::userIsTeamSA()) {
+            return $ttr;
+        }
+
+        // Non-administrators must not view unpublished examination timetables
+        if ($ttr->exam_id) {
+            $exam = $this->exam->find($ttr->exam_id);
+            if (!$exam || !$exam->isPublished()) {
+                abort(403, __('Unpublished examination timetables are not accessible.'));
+            }
+        }
+
+        $user = auth()->user();
+
+        if (Qs::userIsStudent()) {
+            $sr = \App\Models\StudentRecord::where('user_id', $user->id)->first();
+            if (!$sr || $sr->my_class_id != $ttr->my_class_id) {
+                abort(403, __('You are not authorized to view timetables of other classes.'));
+            }
+            return $ttr;
+        }
+
+        if (Qs::userIsParent()) {
+            $hasChildInClass = \App\Models\StudentRecord::where('my_parent_id', $user->id)
+                ->where('my_class_id', $ttr->my_class_id)
+                ->exists();
+            if (!$hasChildInClass) {
+                abort(403, __('You are not authorized to view this timetable.'));
+            }
+            return $ttr;
+        }
+
+        if (Qs::userIsTeacher()) {
+            $teachesClass = \App\Models\Section::where('my_class_id', $ttr->my_class_id)->where('teacher_id', $user->id)->exists()
+                || \App\Models\Subject::where('my_class_id', $ttr->my_class_id)->where('teacher_id', $user->id)->exists()
+                || \App\Models\TimeTable::where('ttr_id', $ttr->id)->whereHas('subject', function($q) use ($user) {
+                    $q->where('teacher_id', $user->id);
+                })->exists();
+
+            if (!$teachesClass) {
+                abort(403, __('You are not assigned to this class or timetable.'));
+            }
+            return $ttr;
+        }
+
+        abort(403);
+    }
+
     public function edit_record($ttr_id)
     {
         $d['ttr'] = $ttr = $this->tt->findRecord($ttr_id);
+        if (!$ttr) {
+            abort(404, __('Timetable record not found.'));
+        }
         $d['exams'] = $this->exam->getExam(['year' => $ttr->year]);
         $d['my_classes'] = $this->my_class->all();
 
@@ -344,13 +527,15 @@ class TimeTableController extends Controller
 
     public function show_record($ttr_id)
     {
+        $ttr = $this->authorizeViewRecord($ttr_id);
+
         $d_time = [];
-        $d['ttr'] = $ttr = $this->tt->findRecord($ttr_id);
-        $d['ttr_id'] = $ttr_id;
+        $d['ttr'] = $ttr;
+        $d['ttr_id'] = $ttr->id;
         $d['my_class'] = $this->my_class->find($ttr->my_class_id);
 
-        $d['time_slots'] = $tms = $this->tt->getTimeSlotByTTR($ttr_id);
-        $d['tts'] = $tts = $this->tt->getTimeTable(['ttr_id' => $ttr_id]);
+        $d['time_slots'] = $tms = $this->tt->getTimeSlotByTTR($ttr->id);
+        $d['tts'] = $tts = $this->tt->getTimeTable(['ttr_id' => $ttr->id]);
 
         if($ttr->exam_id){
             $d['exam_id'] = $ttr->exam_id;
@@ -374,15 +559,18 @@ class TimeTableController extends Controller
 
         return view('pages.support_team.timetables.show', $d);
     }
+
     public function print_record($ttr_id)
     {
+        $ttr = $this->authorizeViewRecord($ttr_id);
+
         $d_time = [];
-        $d['ttr'] = $ttr = $this->tt->findRecord($ttr_id);
-        $d['ttr_id'] = $ttr_id;
+        $d['ttr'] = $ttr;
+        $d['ttr_id'] = $ttr->id;
         $d['my_class'] = $this->my_class->find($ttr->my_class_id);
 
-        $d['time_slots'] = $tms = $this->tt->getTimeSlotByTTR($ttr_id);
-        $d['tts'] = $tts = $this->tt->getTimeTable(['ttr_id' => $ttr_id]);
+        $d['time_slots'] = $tms = $this->tt->getTimeSlotByTTR($ttr->id);
+        $d['tts'] = $tts = $this->tt->getTimeTable(['ttr_id' => $ttr->id]);
 
         if($ttr->exam_id){
             $d['exam_id'] = $ttr->exam_id;
@@ -412,8 +600,12 @@ class TimeTableController extends Controller
 
     public function store_record(TTRecordRequest $req)
     {
+        $year = $this->getYear();
+        if (!$year) {
+            return response()->json(['msg' => __('No active academic session found. Please configure an academic year first.')], 422);
+        }
         $data = $req->all();
-        $data['year'] = $this->year;
+        $data['year'] = $year;
         $this->tt->createRecord($data);
 
         return Qs::jsonStoreOk();
@@ -431,5 +623,23 @@ class TimeTableController extends Controller
     {
         $this->tt->deleteRecord($ttr_id);
         return back()->with('flash_success', __('msg.delete_ok'));
+    }
+
+    /**
+     * Check if authenticated user is authorized to manage the given timetable record.
+     */
+    protected function canManageTimeTableRecord($ttr): bool
+    {
+        if (Qs::userIsTeamSA()) {
+            return true;
+        }
+
+        if (Qs::userIsTeacher() && $ttr) {
+            return \App\Models\Section::where('my_class_id', $ttr->my_class_id)
+                ->where('teacher_id', auth()->id())
+                ->exists();
+        }
+
+        return false;
     }
 }

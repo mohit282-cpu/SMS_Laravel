@@ -9,7 +9,7 @@
 </li>
 
 @php
-    $studentRec = App\Models\StudentRecord::where('user_id', Auth::user()->id)->first();
+    $studentRec = $shellStudentRecord ?? null;
 @endphp
 @if($studentRec)
 <li class="nav-item">
@@ -19,7 +19,7 @@
 
 {{--Fees & Invoices--}}
 <li class="nav-item">
-    <a href="{{ route('payments.invoice', [Qs::hash(Auth::user()->id), Qs::getCurrentSession()]) }}" class="nav-link {{ in_array(Route::currentRouteName(), ['payments.invoice', 'payments.receipts']) ? 'active' : '' }}"><i class="icon-cash"></i> <span>{{ __('Fees & Payments') }}</span></a>
+    <a href="{{ route('billing.student.portal') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['billing.student.portal', 'billing.ledger', 'billing.receipt.show', 'payments.invoice', 'payments.receipts']) ? 'active' : '' }}"><i class="icon-cash"></i> <span>{{ __('Fees & Dues') }}</span></a>
 </li>
 
 {{--Library--}}

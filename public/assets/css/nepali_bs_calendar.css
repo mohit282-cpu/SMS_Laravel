@@ -1,0 +1,329 @@
+/**
+ * Nepali Bikram Sambat (BS) Calendar Component Styles
+ * Palette: #0A1931 | #1A3D63 | #4A7FA7 | #B3CFE5 | #F6FAFD
+ */
+
+.nepali-calendar-wrapper {
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid #D8E2EB;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.card-body .nepali-calendar-wrapper,
+.card .nepali-calendar-wrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.nepali-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 1.25rem;
+}
+
+.nepali-calendar-nav-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.nepali-calendar-heading {
+  color: #111827;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.nepali-desktop-select {
+  min-height: 34px;
+  border-radius: 8px;
+  border-color: #BCCAD7;
+  color: #0A1931;
+  background-color: #FFFFFF;
+  font-weight: 500;
+}
+
+.select-bs-month {
+  min-width: 145px;
+}
+
+.select-bs-year {
+  min-width: 118px;
+}
+
+.select-bs-category {
+  min-width: 210px;
+}
+
+.nepali-calendar-weekdays-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: #EAF0F5;
+  border-radius: 8px;
+  padding: 0.6rem 0;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.nepali-calendar-weekday-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: #0A1931;
+}
+
+.nepali-calendar-weekday-col.is-saturday {
+  color: #A33A42;
+}
+
+.nepali-calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.nepali-calendar-day-cell {
+  min-width: 0;
+  min-height: 110px;
+  background: #FFFFFF;
+  border: 1px solid #D8E2EB;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 90ms ease-out;
+  cursor: pointer;
+  outline: none;
+}
+
+.nepali-calendar-day-cell:hover,
+.nepali-calendar-day-cell:focus-visible {
+  border-color: #4A7FA7;
+  box-shadow: 0 0 0 2px rgba(74, 127, 167, 0.22);
+}
+
+.nepali-calendar-day-cell.is-empty {
+  background: #F6FAFD;
+  border: 1px dashed #D8E2EB;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.nepali-calendar-day-cell.is-saturday {
+  background: rgba(163, 58, 66, 0.03);
+}
+
+.nepali-calendar-day-cell.is-saturday .day-num-ne {
+  color: #A33A42;
+  font-weight: 700;
+}
+
+.nepali-calendar-day-cell.is-today {
+  border-color: #1A3D63 !important;
+  background: rgba(179, 207, 229, 0.22) !important;
+  box-shadow: inset 0 0 0 1px #1A3D63;
+}
+
+.nepali-calendar-day-cell.is-today .day-num-ne {
+  background: #0A1931 !important;
+  color: #FFFFFF !important;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700 !important;
+}
+
+.nepali-day-cell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.day-num-ne {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.day-num-en {
+  font-size: 0.72rem;
+  color: #9CA3AF;
+}
+
+.nepali-day-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.nepali-event-pill {
+  border-left: 3px solid #4A7FA7;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.nepali-event-pill:hover {
+  background-color: rgba(179, 207, 229, 0.25);
+}
+
+.nepali-calendar-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(246, 250, 253, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  border-radius: 12px;
+}
+
+.nepali-cal-mobile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nepali-cal-mobile-top .btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.nepali-calendar-heading-m {
+  font-size: 1.08rem;
+  color: #0A1931;
+  line-height: 1.2;
+}
+
+.nepali-cal-mobile-selectors-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.nepali-cal-mobile-view-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #EAF0F5;
+  border: 1px solid #D8E2EB;
+  border-radius: 12px;
+}
+
+.nepali-cal-seg-btn {
+  border: 0;
+  background: transparent;
+  color: #526579;
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-height: 40px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 90ms ease-out, color 90ms ease-out;
+}
+
+.nepali-cal-seg-btn.active {
+  background: #FFFFFF;
+  color: #0A1931;
+  box-shadow: 0 1px 3px rgba(10, 25, 49, 0.12);
+}
+
+@media (max-width: 767.98px) {
+  .nepali-calendar-wrapper {
+    padding: 0.25rem 0;
+    overflow-x: hidden;
+  }
+
+  .nepali-calendar-header {
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .nepali-calendar-day-cell {
+    min-height: 64px;
+    padding: 4px;
+  }
+
+  .nepali-event-pill {
+    padding: 2px 3px;
+    font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nepali-calendar-weekdays-grid {
+    padding: 0.45rem 0;
+    gap: 2px;
+  }
+
+  .nepali-calendar-weekday-col .weekday-name-en {
+    display: none;
+  }
+
+  .nepali-calendar-days-grid {
+    gap: 3px;
+    width: 100%;
+  }
+
+  .nepali-calendar-day-cell {
+    min-height: 50px;
+    padding: 3px;
+    border-radius: 6px;
+  }
+
+  .day-num-ne {
+    font-size: 0.78rem;
+  }
+
+  .day-num-en {
+    font-size: 0.6rem;
+  }
+
+  .nepali-event-pill {
+    font-size: 0;
+    line-height: 0;
+    height: 5px;
+    padding: 0;
+    border-left: 0;
+    background-color: #1A3D63 !important;
+    border-radius: 9999px;
+  }
+}

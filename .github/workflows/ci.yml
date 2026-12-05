@@ -1,0 +1,284 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, testing ]
+  pull_request:
+    branches: [ main, testing ]
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch/PR, but never cancel a run on the
+# default branch that may already be reporting a protection-gate result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  COMPOSER_NO_INTERACTION: "1"
+
+jobs:
+  php-tests:
+    name: PHP 8.2 / Tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: sms_laravel_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+          --health-start-period=30s
+
+    env:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql_test
+      DB_TEST_HOST: 127.0.0.1
+      DB_TEST_PORT: "3306"
+      DB_TEST_DATABASE: sms_laravel_test
+      DB_TEST_USERNAME: root
+      DB_TEST_PASSWORD: ci_root_password
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_DATABASE: sms_laravel_test
+      DB_USERNAME: root
+      DB_PASSWORD: ci_root_password
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Log evaluated commit SHA
+        run: |
+          echo "Event: ${{ github.event_name }}"
+          echo "Checked-out SHA (github.sha): ${{ github.sha }}"
+          echo "PR Head SHA: ${{ github.event.pull_request.head.sha || github.sha }}"
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # v2.36.0
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, json, bcmath, gd, zip, pdo_mysql, mysqli, sqlite, pdo_sqlite, gmp
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate Composer manifest
+        run: composer validate --strict
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: PHP syntax lint
+        run: |
+          set -euo pipefail
+          errors=0
+          while IFS= read -r -d '' file; do
+            if ! php -l "$file" > /dev/null 2>&1; then
+              echo "::error file=$file::PHP syntax error"
+              php -l "$file"
+              errors=$((errors + 1))
+            fi
+          done < <(find app bootstrap config database routes tests -type f -name '*.php' -print0)
+
+          if [ "$errors" -ne 0 ]; then
+            echo "::error::$errors PHP file(s) failed syntax linting."
+            exit 1
+          fi
+          echo "All PHP files passed syntax linting."
+
+      - name: Prepare application environment
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          php artisan key:generate --ansi
+          php artisan config:clear
+
+      - name: Verify configuration can be cached
+        run: |
+          set -euo pipefail
+          php artisan config:cache
+          php artisan config:clear
+
+      - name: Verify routes load before migrations (zero database schema dependency)
+        run: |
+          set -euo pipefail
+          php artisan route:list
+          php artisan route:list --json > /dev/null
+
+      - name: Verify disposable CI database
+        run: php .github/scripts/verify-ci-database.php --connection=mysql_test
+
+      - name: Check expand-and-contract migration safety
+        run: php .github/scripts/check-migration-safety.php --strict
+
+      - name: Verify migration rollback and re-apply
+        run: |
+          set -euo pipefail
+          php artisan migrate:fresh --force --database=mysql_test
+          php artisan migrate:rollback --force --database=mysql_test
+          php artisan migrate --force --database=mysql_test
+          php artisan db:seed --force --database=mysql_test
+
+      - name: Verify routes load after migrations and seeders
+        run: php artisan route:list
+
+      - name: Run test suite
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports
+          vendor/bin/phpunit --verbose --log-junit build/reports/junit.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: php-test-reports
+          path: |
+            build/reports/junit.xml
+            storage/logs/laravel.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Diagnostic output on failure
+        if: failure()
+        run: |
+          echo "::group::PHP version"
+          php -v || true
+          echo "::group::Composer audit"
+          composer audit --locked --format=plain || true
+          echo "::group::Migration status"
+          php artisan migrate:status --database=mysql_test || true
+          echo "::group::Laravel log"
+          tail -n 200 storage/logs/laravel.log || true
+
+  frontend-build:
+    name: Frontend build (Node 14)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js 14
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          # Legacy Laravel Mix 2 / Webpack 3 / node-sass 4 stack. Do not bump
+          # this until the Vue 3 + Vite migration in docs/frontend-modernization.md.
+          node-version: '14'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Compile production assets
+        run: npm run prod
+
+      - name: Verify compiled assets
+        run: |
+          set -euo pipefail
+          test -f public/js/app.js || { echo "::error::public/js/app.js is missing"; exit 1; }
+          test -f public/css/app.css || { echo "::error::public/css/app.css is missing"; exit 1; }
+          test -f public/mix-manifest.json || { echo "::error::public/mix-manifest.json is missing"; exit 1; }
+          node -e "const m = require('./public/mix-manifest.json'); if (!m['/js/app.js'] || !m['/css/app.css']) { console.error('mix-manifest.json missing expected entries'); process.exit(1); }"
+          ls -lh public/js/app.js public/css/app.css public/mix-manifest.json
+
+      - name: Upload compiled assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-assets
+          path: |
+            public/js/app.js
+            public/css/app.css
+            public/mix-manifest.json
+          if-no-files-found: error
+          retention-days: 7
+
+  npm-audit:
+    name: npm audit gate (Node 22)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          # The audit gate runs on a current npm because npm 6 does not emit
+          # stable machine-readable audit output. This job does not build
+          # assets; the Node 14 build job above owns compilation.
+          node-version: '22'
+
+      - name: Run npm audit gate
+        run: |
+          node --version
+          npm --version
+          node .github/scripts/npm-audit-checker.js
+
+  composer-audit:
+    name: Composer security audit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Log evaluated commit SHA
+        run: |
+          echo "Event: ${{ github.event_name }}"
+          echo "Checked-out SHA (github.sha): ${{ github.sha }}"
+          echo "PR Head SHA: ${{ github.event.pull_request.head.sha || github.sha }}"
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # v2.36.0
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, json, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate Composer manifest
+        run: composer validate --strict
+
+      - name: Run Composer security audit gate
+        run: php .github/scripts/audit-checker.php
+
+      - name: Composer diagnostic output on failure
+        if: failure()
+        run: composer audit --locked --format=plain || true
+
+  integration-gate:
+    name: CI Integration Gate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    needs: [php-tests, frontend-build, composer-audit, npm-audit]
+    if: always()
+    steps:
+      - name: Verify mandatory CI checks succeeded
+        run: |
+          if [ "${{ needs.php-tests.result }}" != "success" ] || \
+             [ "${{ needs.frontend-build.result }}" != "success" ] || \
+             [ "${{ needs.composer-audit.result }}" != "success" ] || \
+             [ "${{ needs.npm-audit.result }}" != "success" ]; then
+            echo "::error::One or more mandatory CI checks failed or were skipped."
+            echo "php-tests: ${{ needs.php-tests.result }}"
+            echo "frontend-build: ${{ needs.frontend-build.result }}"
+            echo "composer-audit: ${{ needs.composer-audit.result }}"
+            echo "npm-audit: ${{ needs.npm-audit.result }}"
+            exit 1
+          fi
+          echo "All mandatory CI checks passed successfully."

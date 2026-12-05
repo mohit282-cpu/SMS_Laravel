@@ -44,6 +44,7 @@
     @foreach($subjects as $sub)
         @php
             $mk = $marks->where('subject_id', $sub->id)->where('exam_id', $ex->id)->first();
+            $sch = $sub->getEffectiveScheme();
             $cr = $sub->credit_hour ?: 4.0;
             $gpaPoint = $mk ? ($mk->gpa_point ?? 0.0) : 0.0;
             $totalCredits += $cr;
@@ -53,15 +54,23 @@
             <td style="font-weight: bold; text-align: left;">{{ $sub->name }}</td>
             <td style="text-align: center;">{{ number_format($cr, 2) }}</td>
             <td style="text-align: center;">
-                @if($mk)
-                    {{ $mk->is_absent ? 'ABS' : ($mk->is_exempt ? 'EXM' : ($mk->theory_mark ?? $mk->exm ?? '-')) }}
+                @if($sch['has_theory'])
+                    @if($mk)
+                        {{ $mk->is_absent ? 'ABS' : ($mk->is_exempt ? 'EXM' : ($mk->theory_mark ?? $mk->exm ?? '-')) }}
+                    @else
+                        -
+                    @endif
                 @else
                     -
                 @endif
             </td>
             <td style="text-align: center;">
-                @if($mk)
-                    {{ $mk->is_absent ? 'ABS' : ($mk->is_exempt ? 'EXM' : ($mk->practical_mark ?? $mk->t1 ?? '-')) }}
+                @if($sch['has_practical'])
+                    @if($mk)
+                        {{ $mk->is_absent ? 'ABS' : ($mk->is_exempt ? 'EXM' : ($mk->practical_mark ?? $mk->t1 ?? '-')) }}
+                    @else
+                        -
+                    @endif
                 @else
                     -
                 @endif
@@ -87,10 +96,10 @@
     <tr style="background-color: #f2f2f2; font-weight: bold;">
         <td colspan="4" style="text-align: right; padding-right: 10px;">{{ __('GRADE POINT AVERAGE (GPA)') }}:</td>
         <td colspan="2" style="text-align: center; font-size: 16px; color: #1b0c80;">
-            {{ $exr->gpa ? number_format($exr->gpa, 2) : ($totalCredits > 0 ? number_format(round($totalWeightedGpa / $totalCredits, 2), 2) : '-') }}
+            {{ $exr->gpa !== null ? number_format($exr->gpa, 2) : ($totalCredits > 0 ? number_format(round($totalWeightedGpa / $totalCredits, 2), 2) : '-') }}
         </td>
         <td colspan="2" style="text-align: center; font-size: 16px; color: {{ ($exr->result_status === 'FAIL') ? '#d9534f' : '#28a745' }};">
-            {{ $exr->grade ?: '-' }} ({{ $exr->result_status ?: 'PASS' }})
+            {{ $exr->grade ?: '-' }} ({{ $exr->result_status ?: '-' }})
         </td>
     </tr>
     </tbody>

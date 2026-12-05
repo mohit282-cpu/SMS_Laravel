@@ -32,7 +32,7 @@
 <script src="{{ asset('global_assets/js/plugins/ui/fullcalendar/fullcalendar.min.js') }}"></script>
 
 
-<script src=" {{ asset('assets/js/app.js') }} "></script>
+<script src="{{ asset('assets/js/app.js') }}"></script>
 <script src="{{ asset('global_assets/js/demo_pages/form_wizard.js') }}"></script>
 <script src="{{ asset('global_assets/js/demo_pages/form_select2.js') }}"></script>
 <script src="{{ asset('global_assets/js/demo_pages/datatables_extension_buttons_html5.js') }}"></script>
@@ -41,13 +41,20 @@
 
 <!-- /theme JS files -->
 
-<script src=" {{ asset('assets/js/custom.js') }} "></script>
-<script src=" {{ asset('assets/js/nepali_datepicker.js') }} "></script>
+<script src="{{ asset('assets/js/liquid_glass.js') }}?v={{ @filemtime(public_path('assets/js/liquid_glass.js')) }}"></script>
+<script src="{{ asset('assets/js/custom.js') }}?v={{ @filemtime(public_path('assets/js/custom.js')) }}"></script>
+<script src="{{ asset('assets/js/smart-search.js') }}?v={{ @filemtime(public_path('assets/js/smart-search.js')) }}"></script>
+<script>window.SMS_SEARCH_PEOPLE_URL = "{{ route('ajax.search_people') }}";</script>
+<script src="{{ asset('assets/js/nepali_datepicker.js') }}"></script>
+<script src="{{ asset('assets/js/nepali_bs_calendar.js') }}"></script>
 
 {{-- PWA Scripts and Configuration --}}
 <script>
     window.PWA_SW_PATH = "{{ route('pwa.sw') }}";
     window.PWA_USER_ID = {{ Auth::check() ? Auth::id() : 'null' }};
+    window.PWA_USER_ROLE = "{{ Auth::check() ? Auth::user()->user_type : '' }}";
+    window.PWA_USER_HASH = "{{ Auth::check() ? Qs::hash(Auth::id()) : '' }}";
+    window.PWA_CURRENT_SESSION = "{{ Qs::getCurrentSession() }}";
     window.PWA_ATTENDANCE_SYNC_URL = "{{ route('attendance.sync') }}";
     window.PWA_ICON_PATH = "{{ asset('assets/images/icons/icon-192x192.png') }}";
     window.PWA_APP_NAME = "{{ Qs::getSystemName() }}";
@@ -63,6 +70,6 @@
     window.PWA_PUSH_UNSUBSCRIBE_URL = "{{ route('pwa.push.unsubscribe') }}";
     window.PWA_PUSH_TEST_URL = "{{ route('pwa.push.test') }}";
 </script>
-<script src="{{ asset('assets/js/pwa.js') }}"></script>
+<script src="{{ asset('assets/js/pwa.js') }}?v={{ @filemtime(public_path('assets/js/pwa.js')) }}"></script>
 
 @include('partials.js.custom_js')
