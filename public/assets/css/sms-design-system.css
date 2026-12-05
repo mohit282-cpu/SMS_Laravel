@@ -440,6 +440,12 @@ a:hover {
     min-height: calc(100dvh - 64px);
   }
 
+  .content-wrapper {
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+    align-self: stretch;
+  }
+
   .sidebar-expand-md.sidebar-main.sms-sidebar {
     position: -webkit-sticky !important;
     position: sticky !important;
@@ -1420,6 +1426,8 @@ a:hover {
   padding: 0.85rem 1.5rem;
   font-size: 0.78rem;
   color: var(--color-slate-600);
+  gap: 0.45rem 1rem;
+  flex-wrap: wrap;
 }
 
 /* ==========================================================================
@@ -1799,7 +1807,9 @@ a:hover {
   }
 
   .sms-footer {
-    padding-bottom: 5.75rem;
+    padding: 0.85rem 1rem 5.75rem;
+    text-align: center;
+    justify-content: center !important;
   }
 }
 

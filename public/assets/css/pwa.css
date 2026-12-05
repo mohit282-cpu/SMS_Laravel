@@ -140,6 +140,16 @@ h1, h2, h3, h4, h5, h6,
     border-left: 4px solid var(--pwa-accent);
 }
 
+@media (min-width: 768px) {
+    #pwa-install-banner {
+        bottom: 62px;
+        right: 20px;
+        left: auto;
+        max-width: 390px;
+        margin: 0;
+    }
+}
+
 body.modal-open #pwa-install-banner {
     display: none !important;
 }
