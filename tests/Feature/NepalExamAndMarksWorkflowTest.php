@@ -110,7 +110,14 @@ class NepalExamAndMarksWorkflowTest extends TestCase
         $myClass = MyClass::first();
         $section = Section::first();
         $subject = Subject::first();
-        $subject->update(['has_practical' => true, 'theory_max' => 75, 'practical_max' => 25, 'total_max' => 100]);
+        $subject->update([
+            'has_theory' => true,
+            'has_practical' => true,
+            'use_internal_final' => false,
+            'theory_max' => 75,
+            'practical_max' => 25,
+            'total_max' => 100,
+        ]);
         $student = $this->getStudent();
 
         $mark = Mark::firstOrCreate([

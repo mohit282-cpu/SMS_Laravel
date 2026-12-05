@@ -354,6 +354,9 @@
             "severity": "high",
             "advisories": [],
             "via": [
+                "glob",
+                "move-concurrently",
+                "rimraf",
                 "ssri"
             ]
         },
@@ -383,7 +386,9 @@
             "severity": "critical",
             "advisories": [
                 "GHSA-3XGQ-45JJ-V275",
-                "GHSA-GHV9-86VM-4V8M"
+                "GHSA-GHV9-86VM-4V8M",
+                "GHSA-M6QR-M48X-3XHH",
+                "GHSA-W3GC-668G-RF8F"
             ],
             "via": []
         },
@@ -458,20 +463,12 @@
             "via": []
         },
         {
-            "package": "gaze",
-            "version": "1.1.3",
-            "severity": "high",
-            "advisories": [],
-            "via": [
-                "globule"
-            ]
-        },
-        {
             "package": "globule",
             "version": "1.3.4",
             "severity": "high",
             "advisories": [],
             "via": [
+                "glob",
                 "minimatch"
             ]
         },
@@ -560,8 +557,10 @@
                 "babel-core",
                 "babel-preset-env",
                 "chokidar",
+                "concatenate",
                 "css-loader",
                 "extract-text-webpack-plugin",
+                "glob",
                 "html-loader",
                 "node-sass",
                 "postcss-loader",
@@ -656,6 +655,7 @@
             "severity": "high",
             "advisories": [],
             "via": [
+                "glob",
                 "request",
                 "semver",
                 "tar"
@@ -671,10 +671,12 @@
             "via": [
                 "cross-spawn",
                 "gaze",
+                "glob",
                 "meow",
                 "node-gyp",
                 "request",
-                "sass-graph"
+                "sass-graph",
+                "true-case-path"
             ]
         },
         {
@@ -744,6 +746,7 @@
             "severity": "high",
             "advisories": [],
             "via": [
+                "glob",
                 "scss-tokenizer"
             ]
         },
@@ -826,6 +829,7 @@
                 "GHSA-83G3-92JG-28CX",
                 "GHSA-8QQ5-RM4J-MR97",
                 "GHSA-8X88-C5MF-7J5W",
+                "GHSA-9239-V992-P74F",
                 "GHSA-9HMX-4F52-V64X",
                 "GHSA-9PPJ-QMQM-Q256",
                 "GHSA-F5X3-32G6-XQ36",
@@ -920,6 +924,7 @@
             "via": [
                 "ansi-html",
                 "chokidar",
+                "del",
                 "http-proxy-middleware",
                 "ip",
                 "selfsigned",
@@ -938,6 +943,8 @@
                 "GHSA-9G4R-F5GQ-QJRR",
                 "GHSA-C4GV-FWW2-JP3R",
                 "GHSA-J7R2-XPPQ-M353",
+                "GHSA-MXFR-RG9V-VP3C",
+                "GHSA-PGMR-8H6H-X8VV",
                 "GHSA-V36F-RJG3-3V46",
                 "GHSA-V674-7268-HVQH"
             ],
