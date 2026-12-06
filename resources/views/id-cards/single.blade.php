@@ -24,12 +24,9 @@
                 <a href="{{ route('documents.id_cards.single', ['student' => $card['student_id'], 'card_size' => 'cr80']) }}" class="btn {{ $sizeSpec['key'] === 'cr80' ? 'btn-dark' : 'btn-outline-secondary' }}">CR80 (54&times;85.6mm)</a>
                 <a href="{{ route('documents.id_cards.single', ['student' => $card['student_id'], 'card_size' => 'cr100']) }}" class="btn {{ $sizeSpec['key'] === 'cr100' ? 'btn-dark' : 'btn-outline-secondary' }}">CR100 (66.8&times;98.6mm)</a>
             </div>
-            <a href="{{ route('documents.id_cards.pdf', ['student_id' => $card['student_id'], 'card_size' => $sizeSpec['key']]) }}" class="btn btn-primary btn-sm">
-                <i class="icon-file-pdf mr-1"></i>{{ __('Download PDF') }}
+            <a href="{{ route('documents.id_cards.pdf', ['student_id' => $card['student_id'], 'card_size' => $sizeSpec['key']]) }}" target="_blank" class="btn btn-primary btn-sm">
+                <i class="icon-file-pdf mr-1"></i>{{ __('Print / Download PDF') }}
             </a>
-            <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">
-                <i class="icon-printer mr-1"></i>{{ __('Print') }}
-            </button>
             <a href="{{ route('documents.id_cards', ['card_size' => $sizeSpec['key']]) }}" class="btn btn-light btn-sm">{{ __('Back') }}</a>
         </div>
     </div>

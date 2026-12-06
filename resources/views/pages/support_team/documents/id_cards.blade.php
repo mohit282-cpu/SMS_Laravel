@@ -10,11 +10,10 @@
             </div>
             <div class="d-flex flex-wrap" style="gap: 0.5rem;">
                 @if($cardMode !== 'staff')
-                    <a href="{{ route('documents.id_cards.pdf', request()->only(['my_class_id', 'section_id', 'academic_year_id', 'admitted_from', 'admitted_to', 'card_size'])) }}" class="btn btn-success btn-sm">
-                        <i class="icon-file-pdf mr-1"></i>{{ __('Download A4 PDF') }} ({{ strtoupper($cardSize['key'] ?? 'CR80') }})
+                    <a href="{{ route('documents.id_cards.pdf', request()->only(['my_class_id', 'section_id', 'academic_year_id', 'admitted_from', 'admitted_to', 'card_size'])) }}" target="_blank" class="btn btn-success btn-sm">
+                        <i class="icon-file-pdf mr-1"></i>{{ __('Print / Download A4 PDF') }} ({{ strtoupper($cardSize['key'] ?? 'CR80') }})
                     </a>
                 @endif
-                <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="icon-printer mr-1"></i>{{ __('Print Cards') }}</button>
             </div>
         </div>
         <div class="card-footer bg-transparent border-top pt-3">

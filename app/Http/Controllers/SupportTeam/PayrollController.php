@@ -14,6 +14,7 @@ use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use PDF;
 
 class PayrollController extends Controller
 {
@@ -162,7 +163,7 @@ class PayrollController extends Controller
         return back()->with('flash_success', __('Salary marked paid and posted to Accounting Day Book.'));
     }
 
-    public function payslip($id)
+    public function payslip(Request $request, $id)
     {
         $payroll = StaffPayroll::with(['staff', 'fiscalYear'])->findOrFail($id);
         if (!Qs::userIsTeamAccount() && (int) $payroll->user_id !== (int) Auth::id()) {
@@ -170,6 +171,16 @@ class PayrollController extends Controller
         }
 
         $school = SchoolProfile::current();
-        return view('pages.support_team.payroll.payslip', compact('payroll', 'school'));
+        $isPdf = $request->boolean('pdf');
+
+        if ($isPdf) {
+            $pdf = PDF::loadView('pages.support_team.payroll.payslip', compact('payroll', 'school', 'isPdf'))
+                ->setPaper('A4', 'portrait')
+                ->setOptions(['defaultFont' => 'DejaVu Sans', 'isHtml5ParserEnabled' => true]);
+
+            return $pdf->stream("payslip-{$payroll->id}.pdf");
+        }
+
+        return view('pages.support_team.payroll.payslip', compact('payroll', 'school', 'isPdf'));
     }
 }

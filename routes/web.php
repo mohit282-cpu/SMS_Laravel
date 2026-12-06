@@ -373,6 +373,7 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::get('documents/id-cards/pdf', 'CertificateDocumentController@generateIdCards')->name('documents.id_cards.pdf');
         Route::get('documents/id-cards/{student}/single', 'CertificateDocumentController@generateSingleIdCard')->where('student', '[0-9]+')->name('documents.id_cards.single');
         Route::get('documents/admit-cards', 'CertificateDocumentController@admitCards')->name('documents.admit_cards');
+        Route::get('documents/admit-cards/pdf', 'CertificateDocumentController@admitCardsPdf')->name('documents.admit_cards.pdf');
 
         /* Accounting Ledger, Concessions, Payroll & Inventory */
         Route::get('accounting', 'AccountingController@index')->name('accounting.index');

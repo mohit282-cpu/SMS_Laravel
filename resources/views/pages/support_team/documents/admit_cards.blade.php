@@ -130,9 +130,9 @@
                 <h3 class="font-weight-bold mb-1 text-dark">{{ __('Exam Entrance / Admit Cards') }}</h3>
                 <p class="text-muted mb-0 font-size-sm">{{ __('Generate printable admission cards across one or all classes at once') }}</p>
             </div>
-            <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
-                <i class="icon-printer mr-1"></i>{{ __('Print Admit Cards') }}
-            </button>
+            <a href="{{ route('documents.admit_cards.pdf', request()->only(['exam_id', 'my_class_id', 'section_id'])) }}" target="_blank" class="btn btn-primary btn-sm">
+                <i class="icon-file-pdf mr-1"></i>{{ __('Print / Download PDF') }}
+            </a>
         </div>
         <div class="card-footer bg-transparent border-top pt-3">
             <form method="GET" action="{{ route('documents.admit_cards') }}" class="form-inline flex-wrap" style="gap: 0.75rem;">
@@ -168,18 +168,33 @@
         @forelse($students as $sr)
             @php
                 $classRoutines = $routinesByClass->get($sr->my_class_id, collect());
-                $firstRoutine = $classRoutines->first();
-                $lastRoutine = $classRoutines->last();
+                $datedRoutines = $classRoutines->filter(function ($r) {
+                    return !empty($r->exam_date_bs) || !empty($r->exam_date);
+                })->values();
 
-                $startDate = $firstRoutine ? ($firstRoutine->exam_date_bs ?: ($firstRoutine->exam_date ? $firstRoutine->exam_date->format('Y-m-d') : null)) : null;
-                $endDate = $lastRoutine ? ($lastRoutine->exam_date_bs ?: ($lastRoutine->exam_date ? $lastRoutine->exam_date->format('Y-m-d') : null)) : null;
+                $firstRoutine = $datedRoutines->first();
+                $lastRoutine = $datedRoutines->last();
+
+                $startDate = $firstRoutine
+                    ? ($firstRoutine->exam_date_bs ?: $firstRoutine->exam_date->format('Y-m-d'))
+                    : ($selectedExam ? ($selectedExam->start_date_bs ?: ($selectedExam->start_date ? $selectedExam->start_date->format('Y-m-d') : null)) : null);
+
+                $endDate = $lastRoutine
+                    ? ($lastRoutine->exam_date_bs ?: $lastRoutine->exam_date->format('Y-m-d'))
+                    : ($selectedExam ? ($selectedExam->end_date_bs ?: ($selectedExam->end_date ? $selectedExam->end_date->format('Y-m-d') : null)) : null);
 
                 $dateRange = $startDate
                     ? ($endDate && $endDate !== $startDate ? "FROM {$startDate} TO {$endDate}" : $startDate)
                     : '____________________';
 
-                $timeRange = ($firstRoutine && $firstRoutine->start_time)
-                    ? trim($firstRoutine->start_time . ($firstRoutine->end_time ? ' - ' . $firstRoutine->end_time : ''))
+                $timedRoutine = $classRoutines->first(function ($r) {
+                    return !empty($r->start_time);
+                }) ?: $routinesByClass->flatten(1)->first(function ($r) {
+                    return !empty($r->start_time);
+                });
+
+                $timeRange = $timedRoutine
+                    ? trim($timedRoutine->start_time . ($timedRoutine->end_time ? ' - ' . $timedRoutine->end_time : ''))
                     : '____________________';
             @endphp
             <div class="col-lg-6 mb-4 admit-card-col">

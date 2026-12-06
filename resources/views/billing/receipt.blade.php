@@ -133,11 +133,10 @@
 <body>
     @if(!app('dompdf.wrapper') || !request()->routeIs('*.pdf*'))
         <div class="no-print">
-            <button type="button" class="btn-action" onclick="window.print()">{{ __('Print Receipt') }}</button>
             @if(isset($receipt) && $receipt)
-                <a href="{{ route('billing.receipt.pdf', Qs::hash($receipt->id)) }}" class="btn-action btn-primary">{{ __('Download PDF') }}</a>
+                <a href="{{ route('billing.receipt.pdf', Qs::hash($receipt->id)) }}" target="_blank" class="btn-action btn-primary">{{ __('Print / Download PDF') }}</a>
             @elseif(isset($pr))
-                <a href="{{ route('payments.pdf_receipts', Qs::hash($pr->id)) }}" class="btn-action btn-primary">{{ __('Download PDF') }}</a>
+                <a href="{{ route('payments.pdf_receipts', Qs::hash($pr->id)) }}" target="_blank" class="btn-action btn-primary">{{ __('Print / Download PDF') }}</a>
             @endif
         </div>
     @endif

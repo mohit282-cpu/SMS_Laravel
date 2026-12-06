@@ -111,7 +111,7 @@ class CertificateDocumentController extends Controller
         return back()->with('flash_success', __('Certificate :num issued cleanly.', ['num' => $cert->certificate_number]));
     }
 
-    public function printCertificate($id)
+    public function printCertificate(Request $request, $id)
     {
         $cert = StudentCertificate::with(['studentRecord.user', 'studentRecord.my_class', 'studentRecord.section'])->findOrFail($id);
         if (!$this->erp->canAccessStudentRecord(Auth::user(), (int) $cert->student_record_id)) {
@@ -119,7 +119,17 @@ class CertificateDocumentController extends Controller
         }
 
         $school = SchoolProfile::current();
-        return view('pages.support_team.certificates.print', compact('cert', 'school'));
+        $isPdf = $request->boolean('pdf');
+
+        if ($isPdf) {
+            $pdf = PDF::loadView('pages.support_team.certificates.print', compact('cert', 'school', 'isPdf'))
+                ->setPaper('A4', 'landscape')
+                ->setOptions(['defaultFont' => 'DejaVu Serif', 'isHtml5ParserEnabled' => true]);
+
+            return $pdf->stream("certificate-{$cert->certificate_number}.pdf");
+        }
+
+        return view('pages.support_team.certificates.print', compact('cert', 'school', 'isPdf'));
     }
 
     public function storeDocument(Request $request)
@@ -244,7 +254,7 @@ class CertificateDocumentController extends Controller
                 'isHtml5ParserEnabled' => true,
             ]);
 
-        return $pdf->download("student-id-cards-{$sizeSpec['key']}-{$yearSlug}.pdf");
+        return $pdf->stream("student-id-cards-{$sizeSpec['key']}-{$yearSlug}.pdf");
     }
 
     /**
@@ -485,7 +495,8 @@ class CertificateDocumentController extends Controller
         if ($selectedExam) {
             $routineQuery = ExamRoutine::with('subject')
                 ->where('exam_id', $selectedExam->id)
-                ->orderByRaw('COALESCE(exam_date, "9999-12-31") ASC')
+                ->orderByRaw("COALESCE(exam_date, '9999-12-31') ASC")
+                ->orderBy('exam_date_bs')
                 ->orderBy('start_time');
 
             if ($selectedClassId) {
@@ -510,5 +521,75 @@ class CertificateDocumentController extends Controller
             'exams', 'classes', 'sections', 'selectedExam', 'selectedClassId', 'selectedSectionId',
             'students', 'routinesByClass', 'school', 'schoolAddress', 'schoolPhone', 'schoolLogo'
         ));
+    }
+
+    public function admitCardsPdf(Request $request)
+    {
+        if (!Qs::userIsTeamSA()) {
+            abort(403);
+        }
+
+        $exams = Exam::orderBy('id', 'desc')->get();
+        $selectedExam = $request->filled('exam_id') ? Exam::find((int) $request->input('exam_id')) : $exams->first();
+        $selectedClassId = $request->filled('my_class_id') ? (int) $request->input('my_class_id') : null;
+        $selectedSectionId = $request->filled('section_id') ? (int) $request->input('section_id') : null;
+
+        $query = StudentRecord::with(['user', 'my_class', 'section'])
+            ->where('grad', 0)
+            ->orderBy('my_class_id')
+            ->orderBy('adm_no');
+
+        if ($selectedClassId) {
+            $query->where('my_class_id', $selectedClassId);
+        }
+        if ($selectedSectionId) {
+            $query->where('section_id', $selectedSectionId);
+        }
+
+        $students = $query->get();
+        if ($students->isEmpty()) {
+            return back()->with('flash_danger', __('No students matched the selected admit card filters.'));
+        }
+
+        $routinesByClass = collect();
+        if ($selectedExam) {
+            $routineQuery = ExamRoutine::with('subject')
+                ->where('exam_id', $selectedExam->id)
+                ->orderByRaw("COALESCE(exam_date, '9999-12-31') ASC")
+                ->orderBy('exam_date_bs')
+                ->orderBy('start_time');
+
+            if ($selectedClassId) {
+                $routineQuery->where('my_class_id', $selectedClassId);
+            }
+            $routinesByClass = $routineQuery->get()->groupBy('my_class_id');
+        }
+
+        $school = SchoolProfile::current();
+        $schoolAddressParts = array_filter([
+            $school?->tole,
+            $school?->ward_no ? ('Ward ' . $school->ward_no) : null,
+            $school?->localLevel?->name ?? $school?->local_level_manual,
+            $school?->district?->name,
+        ]);
+        $schoolAddress = implode(', ', $schoolAddressParts) ?: (Qs::getSetting('address') ?: '');
+        $schoolPhone = $school?->phone ?? (Qs::getSetting('phone') ?: '');
+        $schoolLogoDataUri = IdCardCodeGenerator::imageToDataUri(Qs::getSetting('logo') ?: 'global_assets/images/logo.png');
+
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(120);
+
+        $pdf = PDF::loadView('pages.support_team.documents.admit_cards_pdf', compact(
+            'selectedExam', 'students', 'routinesByClass', 'school', 'schoolAddress', 'schoolPhone', 'schoolLogoDataUri'
+        ))
+            ->setPaper('A4', 'portrait')
+            ->setOptions([
+                'dpi' => 300,
+                'defaultFont' => 'DejaVu Serif',
+                'isRemoteEnabled' => false,
+                'isHtml5ParserEnabled' => true,
+            ]);
+
+        return $pdf->stream('admit-cards.pdf');
     }
 }
