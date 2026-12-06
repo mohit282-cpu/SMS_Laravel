@@ -7,6 +7,7 @@ use App\Helpers\Qs;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Exam;
+use App\Models\ExamRoutine;
 use App\Models\MyClass;
 use App\Models\PaymentRecord;
 use App\Models\SchoolProfile;
@@ -460,21 +461,54 @@ class CertificateDocumentController extends Controller
 
         $exams = Exam::orderBy('id', 'desc')->get();
         $classes = MyClass::orderBy('name')->get();
+        $sections = Section::with('my_class')->orderBy('name')->get();
         $selectedExam = $request->filled('exam_id') ? Exam::find((int) $request->input('exam_id')) : $exams->first();
-        $selectedClass = $request->filled('my_class_id') ? MyClass::find((int) $request->input('my_class_id')) : $classes->first();
+        $selectedClassId = $request->filled('my_class_id') ? (int) $request->input('my_class_id') : null;
+        $selectedSectionId = $request->filled('section_id') ? (int) $request->input('section_id') : null;
 
-        $students = ($selectedClass)
-            ? StudentRecord::with(['user', 'my_class', 'section'])
-                ->where('my_class_id', $selectedClass->id)
-                ->where('grad', 0)
-                ->orderBy('adm_no')
-                ->get()
-            : collect();
+        $query = StudentRecord::with(['user', 'my_class', 'section'])
+            ->where('grad', 0)
+            ->orderBy('my_class_id')
+            ->orderBy('adm_no');
+
+        if ($selectedClassId) {
+            $query->where('my_class_id', $selectedClassId);
+        }
+
+        if ($selectedSectionId) {
+            $query->where('section_id', $selectedSectionId);
+        }
+
+        $students = $query->get();
+
+        $routinesByClass = collect();
+        if ($selectedExam) {
+            $routineQuery = ExamRoutine::with('subject')
+                ->where('exam_id', $selectedExam->id)
+                ->orderByRaw('COALESCE(exam_date, "9999-12-31") ASC')
+                ->orderBy('start_time');
+
+            if ($selectedClassId) {
+                $routineQuery->where('my_class_id', $selectedClassId);
+            }
+
+            $routinesByClass = $routineQuery->get()->groupBy('my_class_id');
+        }
 
         $school = SchoolProfile::current();
+        $schoolAddressParts = array_filter([
+            $school?->tole,
+            $school?->ward_no ? ('Ward ' . $school->ward_no) : null,
+            $school?->localLevel?->name ?? $school?->local_level_manual,
+            $school?->district?->name,
+        ]);
+        $schoolAddress = implode(', ', $schoolAddressParts) ?: (Qs::getSetting('address') ?: '');
+        $schoolPhone = $school?->phone ?? (Qs::getSetting('phone') ?: '');
+        $schoolLogo = asset(ltrim((string) (Qs::getSetting('logo') ?: 'global_assets/images/logo.png'), '/'));
 
         return view('pages.support_team.documents.admit_cards', compact(
-            'exams', 'classes', 'selectedExam', 'selectedClass', 'students', 'school'
+            'exams', 'classes', 'sections', 'selectedExam', 'selectedClassId', 'selectedSectionId',
+            'students', 'routinesByClass', 'school', 'schoolAddress', 'schoolPhone', 'schoolLogo'
         ));
     }
 }
