@@ -18,6 +18,13 @@
     </script>
     <title>@yield('title', 'Apex Model Secondary School - Excellence in Academics, Leadership & Integrity')</title>
     <meta name="description" content="@yield('meta_description', 'Apex Model Secondary School established 2052 B.S. in Koshi Province, Nepal. Premier academic institution offering Early Childhood to Senior Secondary 10+2 programs.')">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', 'Apex Model Secondary School - Excellence in Academics, Leadership & Integrity')">
+    <meta property="og:description" content="@yield('meta_description', 'Apex Model Secondary School established 2052 B.S. in Koshi Province, Nepal. Premier academic institution offering Early Childhood to Senior Secondary 10+2 programs.')">
+    <meta property="og:image" content="{{ asset(!empty($settings['landing_logo']) ? $settings['landing_logo'] : 'landing_assets/images/logo.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0A1931">
 
     <!-- Favicon -->
