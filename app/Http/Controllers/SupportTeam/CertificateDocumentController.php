@@ -176,6 +176,11 @@ class CertificateDocumentController extends Controller
 
         $studentCards = collect();
         $staffCards = collect();
+        $school = SchoolProfile::current();
+        $cardSize = $this->resolveCardSize($request->input('card_size'));
+        $academicYear = $request->filled('academic_year_id')
+            ? AcademicYear::find((int) $request->input('academic_year_id'))
+            : AcademicYear::current();
 
         if ($cardMode === 'staff') {
             if (!Qs::userIsTeamSA()) {
@@ -183,21 +188,23 @@ class CertificateDocumentController extends Controller
             }
             $staffCards = User::whereIn('user_type', Qs::getStaff())->orderBy('name')->get();
         } else {
-            $studentCards = $this->authorizedIdCardStudentQuery($request)
+            $students = $this->authorizedIdCardStudentQuery($request)
                 ->orderBy('adm_no')
                 ->take(60)
                 ->get();
+
+            $studentCards = $students->map(function (StudentRecord $sr) use ($school, $academicYear) {
+                return $this->buildIdCardPayload($sr, $school, $academicYear, false);
+            });
         }
 
-        $school = SchoolProfile::current();
-
         return view('pages.support_team.documents.id_cards', compact(
-            'classes', 'sections', 'academicYears', 'cardMode', 'studentCards', 'staffCards', 'school'
+            'classes', 'sections', 'academicYears', 'cardMode', 'studentCards', 'staffCards', 'school', 'cardSize'
         ));
     }
 
     /**
-     * Generate print-ready A4 (2x2 CR80) PDF of student ID cards.
+     * Generate print-ready A4 single-sided PDF of student ID cards (CR79, CR80, or CR100).
      */
     public function generateIdCards(Request $request)
     {
@@ -217,13 +224,17 @@ class CertificateDocumentController extends Controller
         $academicYear = $request->filled('academic_year_id')
             ? AcademicYear::find((int) $request->input('academic_year_id'))
             : AcademicYear::current();
+        $sizeSpec = $this->resolveCardSize($request->input('card_size'));
 
         $cards = $students->map(function (StudentRecord $sr) use ($school, $academicYear) {
-            return $this->buildIdCardPayload($sr, $school, $academicYear);
+            return $this->buildIdCardPayload($sr, $school, $academicYear, true);
         });
 
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(120);
+
         $yearSlug = Str::slug($academicYear->name ?? Qs::getCurrentSession() ?: 'current');
-        $pdf = PDF::loadView('id-cards.pdf', compact('cards'))
+        $pdf = PDF::loadView('id-cards.pdf', compact('cards', 'sizeSpec'))
             ->setPaper('A4', 'portrait')
             ->setOptions([
                 'dpi' => 300,
@@ -232,11 +243,11 @@ class CertificateDocumentController extends Controller
                 'isHtml5ParserEnabled' => true,
             ]);
 
-        return $pdf->download("student-id-cards-{$yearSlug}.pdf");
+        return $pdf->download("student-id-cards-{$sizeSpec['key']}-{$yearSlug}.pdf");
     }
 
     /**
-     * Single student CR80 ID card reprint preview.
+     * Single student single-sided ID card reprint preview.
      */
     public function generateSingleIdCard(Request $request, $studentId)
     {
@@ -254,10 +265,50 @@ class CertificateDocumentController extends Controller
         $academicYear = $request->filled('academic_year_id')
             ? AcademicYear::find((int) $request->input('academic_year_id'))
             : AcademicYear::current();
+        $sizeSpec = $this->resolveCardSize($request->input('card_size'));
 
-        $card = $this->buildIdCardPayload($student, $school, $academicYear);
+        $card = $this->buildIdCardPayload($student, $school, $academicYear, false);
 
-        return view('id-cards.single', compact('card'));
+        return view('id-cards.single', compact('card', 'sizeSpec'));
+    }
+
+    protected function resolveCardSize(?string $size): array
+    {
+        $specs = [
+            'cr79' => [
+                'key' => 'cr79',
+                'label' => 'CR79 ID Card',
+                'inches' => '2.051" × 3.303"',
+                'width_mm' => 52.0,
+                'height_mm' => 83.9,
+                'cols' => 3,
+                'per_page' => 9,
+                'scale_class' => 'size-cr79',
+            ],
+            'cr80' => [
+                'key' => 'cr80',
+                'label' => 'CR80 ID Card',
+                'inches' => '2.125" × 3.375"',
+                'width_mm' => 54.0,
+                'height_mm' => 85.6,
+                'cols' => 3,
+                'per_page' => 9,
+                'scale_class' => 'size-cr80',
+            ],
+            'cr100' => [
+                'key' => 'cr100',
+                'label' => 'CR100 ID Card',
+                'inches' => '2.63" × 3.88"',
+                'width_mm' => 66.8,
+                'height_mm' => 98.6,
+                'cols' => 2,
+                'per_page' => 4,
+                'scale_class' => 'size-cr100',
+            ],
+        ];
+
+        $key = strtolower(trim((string) $size));
+        return $specs[$key] ?? $specs['cr80'];
     }
 
     protected function canGenerateIdCards(): bool
@@ -335,12 +386,19 @@ class CertificateDocumentController extends Controller
         return $query;
     }
 
-    protected function buildIdCardPayload(StudentRecord $sr, ?SchoolProfile $school, ?AcademicYear $academicYear): array
+    protected function buildIdCardPayload(StudentRecord $sr, ?SchoolProfile $school, ?AcademicYear $academicYear, bool $forPdf = true): array
     {
         $schoolName = $school?->name ?? (Qs::getSystemName() ?: 'SMS Academy');
         $tagline = Qs::getSetting('school_tagline') ?: __('Excellence in Education');
-        $logoUri = IdCardCodeGenerator::imageToDataUri(Qs::getSetting('logo') ?: 'global_assets/images/logo.png');
-        $photoUri = IdCardCodeGenerator::imageToDataUri($sr->user?->photo);
+        $logoPath = Qs::getSetting('logo') ?: 'global_assets/images/logo.png';
+        $photoPath = $sr->user?->photo ?: asset('global_assets/images/user.png');
+
+        $logoUri = $forPdf
+            ? IdCardCodeGenerator::imageToDataUri($logoPath)
+            : (str_starts_with((string) $logoPath, 'http') ? $logoPath : asset(ltrim((string) $logoPath, '/')));
+        $photoUri = $forPdf
+            ? IdCardCodeGenerator::imageToDataUri($photoPath)
+            : (str_starts_with((string) $photoPath, 'http') ? $photoPath : asset(ltrim((string) $photoPath, '/')));
 
         $ayId = $academicYear?->id ?? 0;
         $ayLabel = $academicYear?->name ?? ($sr->session ?: Qs::getCurrentSession());
@@ -381,13 +439,13 @@ class CertificateDocumentController extends Controller
             'blood_group' => $sr->user?->blood_group?->name ?? '-',
             'dob' => $sr->dob_bs ?: ($sr->user?->dob ?? '-'),
             'qr_payload' => $qrPayload,
-            'qr_uri' => IdCardCodeGenerator::qrDataUri($qrPayload, 120),
-            'barcode_uri' => IdCardCodeGenerator::barcodeDataUri($admNo, 28),
+            'qr_html' => IdCardCodeGenerator::qrHtml($qrPayload),
+            'barcode_html' => IdCardCodeGenerator::barcodeHtml($admNo),
             'father_line' => trim(($sr->father_name ?: '-') . ' — ' . $fatherPhone),
             'mother_line' => trim(($sr->mother_name ?: '-') . ' — ' . $motherPhone),
             'address' => implode(', ', $addressParts) ?: '-',
             'valid_until' => $validUntil,
-            'school_address' => implode(', ', $schoolAddressParts),
+            'school_address' => implode(', ', $schoolAddressParts) ?: (Qs::getSetting('address') ?: ''),
             'school_phone' => $school?->phone ?? (Qs::getSetting('phone') ?: '-'),
             'school_email' => $school?->email ?? (Qs::getSetting('system_email') ?: ''),
             'school_website' => $school?->website ?? '',

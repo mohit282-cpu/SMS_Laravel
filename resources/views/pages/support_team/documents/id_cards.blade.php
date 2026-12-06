@@ -10,8 +10,8 @@
             </div>
             <div class="d-flex flex-wrap" style="gap: 0.5rem;">
                 @if($cardMode !== 'staff')
-                    <a href="{{ route('documents.id_cards.pdf', request()->only(['my_class_id', 'section_id', 'academic_year_id', 'admitted_from', 'admitted_to'])) }}" class="btn btn-success btn-sm">
-                        <i class="icon-file-pdf mr-1"></i>{{ __('Download A4 PDF (4-up CR80)') }}
+                    <a href="{{ route('documents.id_cards.pdf', request()->only(['my_class_id', 'section_id', 'academic_year_id', 'admitted_from', 'admitted_to', 'card_size'])) }}" class="btn btn-success btn-sm">
+                        <i class="icon-file-pdf mr-1"></i>{{ __('Download A4 PDF') }} ({{ strtoupper($cardSize['key'] ?? 'CR80') }})
                     </a>
                 @endif
                 <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="icon-printer mr-1"></i>{{ __('Print Cards') }}</button>
@@ -25,6 +25,11 @@
                     <option value="staff" {{ $cardMode === 'staff' ? 'selected' : '' }}>{{ __('Teachers & Staff') }}</option>
                 </select>
                 @endif
+                <select name="card_size" class="form-control form-control-sm">
+                    <option value="cr79" {{ ($cardSize['key'] ?? 'cr80') === 'cr79' ? 'selected' : '' }}>CR79 (52 &times; 83.9 mm)</option>
+                    <option value="cr80" {{ ($cardSize['key'] ?? 'cr80') === 'cr80' ? 'selected' : '' }}>CR80 (54 &times; 85.6 mm)</option>
+                    <option value="cr100" {{ ($cardSize['key'] ?? 'cr80') === 'cr100' ? 'selected' : '' }}>CR100 (66.8 &times; 98.6 mm)</option>
+                </select>
                 <select name="academic_year_id" class="form-control form-control-sm">
                     <option value="">{{ __('All Academic Years') }}</option>
                     @foreach($academicYears as $ay)
@@ -67,31 +72,25 @@
                 </div>
             @endforeach
         @else
-            @forelse($studentCards as $sr)
-                <div class="col-md-4 col-sm-6 mb-4">
-                    <div class="card sms-card border shadow-sm">
-                        <div class="card-header text-white py-2 text-center font-weight-bold" style="background: #0F172A;">{{ $school->name ?? Qs::getSystemName() }} — STUDENT ID</div>
-                        <div class="card-body p-3">
-                            <div class="d-flex align-items-center mb-2">
-                                <img src="{{ $sr->user->photo ?? Qs::getDefaultUserImage() }}" width="56" height="56" class="rounded-circle mr-3" style="object-fit: cover;" alt="{{ $sr->user->name ?? 'Student' }}">
-                                <div>
-                                    <h6 class="font-weight-bold mb-0">{{ $sr->user->name ?? '-' }}</h6>
-                                    <div class="font-size-xs text-primary font-weight-semibold">{{ $sr->my_class->name ?? '' }} {{ $sr->section ? '(' . $sr->section->name . ')' : '' }}</div>
+            <div class="col-12">
+                @include('id-cards._styles', ['sizeSpec' => $cardSize])
+                @if($studentCards->isNotEmpty())
+                    <div class="print-preview-grid">
+                        @foreach($studentCards as $card)
+                            <div class="print-card-slot">
+                                @include('id-cards.front', ['card' => $card, 'sizeSpec' => $cardSize])
+                                <div class="mt-2 no-print">
+                                    <a href="{{ route('documents.id_cards.single', ['student' => $card['student_id'], 'card_size' => $cardSize['key']]) }}" class="btn btn-xs btn-outline-primary">
+                                        {{ strtoupper($cardSize['key']) }} {{ __('Reprint / PDF') }}
+                                    </a>
                                 </div>
                             </div>
-                            <div class="font-size-xs"><strong>ADM / ID:</strong> {{ $sr->adm_no }}</div>
-                            <div class="font-size-xs"><strong>DOB (BS):</strong> {{ $sr->dob_bs ?: ($sr->user->dob ?? '-') }}</div>
-                            <div class="font-size-xs"><strong>Blood Group:</strong> {{ $sr->user->blood_group->name ?? '-' }}</div>
-                            <div class="font-size-xs"><strong>Verify Code:</strong> <code>{{ $sr->user->code ?? $sr->adm_no }}</code></div>
-                            <div class="mt-2 no-print">
-                                <a href="{{ route('documents.id_cards.single', $sr->id) }}" class="btn btn-xs btn-outline-primary">{{ __('CR80 Reprint / PDF') }}</a>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
-                </div>
-            @empty
-                <div class="col-12"><div class="card sms-card"><div class="card-body text-center text-muted py-4">{{ __('No student records matched this filter.') }}</div></div></div>
-            @endforelse
+                @else
+                    <div class="card sms-card"><div class="card-body text-center text-muted py-4">{{ __('No student records matched this filter.') }}</div></div>
+                @endif
+            </div>
         @endif
     </div>
 @endsection

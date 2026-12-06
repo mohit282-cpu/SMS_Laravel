@@ -2,15 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Student ID Cards — Print Sheet</title>
+    <title>Student ID Cards — {{ $sizeSpec['label'] }}</title>
     <style>
         @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 8mm;
         }
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 0;
@@ -18,308 +16,144 @@
             color: #0F172A;
             background: #FFFFFF;
         }
-        .sheet-page {
-            width: 190mm;
-            page-break-after: always;
-        }
-        .sheet-page:last-child {
-            page-break-after: auto;
-        }
+        .sheet-page { width: 194mm; page-break-after: always; }
+        .sheet-page:last-child { page-break-after: auto; }
         .sheet-title {
             font-size: 7pt;
             color: #64748B;
-            margin-bottom: 2.5mm;
+            margin-bottom: 2mm;
             text-transform: uppercase;
             letter-spacing: 0.4px;
         }
-        .grid-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 5mm;
-        }
+        .grid-table { border-collapse: separate; border-spacing: 3mm; }
         .grid-cell {
-            width: 91.60mm;
-            height: 59.98mm;
-            padding: 3mm; /* 3mm bleed around 85.60 x 53.98 mm CR80 trim */
+            padding: 1.5mm;
             border: 0.25pt dashed #94A3B8;
             vertical-align: top;
             background: #FFFFFF;
         }
-        .cr80-card {
-            width: 85.60mm;
-            height: 53.98mm;
+
+        .id-card-portrait {
+            width: {{ $sizeSpec['width_mm'] }}mm;
+            height: {{ $sizeSpec['height_mm'] }}mm;
             position: relative;
             overflow: hidden;
-            border: 0.3pt solid #CBD5E1;
+            border: 0.35pt solid #CBD5E1;
             border-radius: 2mm;
-            background: #FFFFFF;
-        }
-        .card-accent-bar {
-            height: 1.6mm;
-            background: #1D4ED8;
-            width: 100%;
-        }
-        .card-header-table {
-            width: 100%;
-            padding: 1.4mm 2.2mm 0.8mm 2.2mm;
-            border-bottom: 0.3pt solid #E2E8F0;
-        }
-        .logo-cell {
-            width: 8.5mm;
-            vertical-align: middle;
-        }
-        .school-logo {
-            width: 7.5mm;
-            height: 7.5mm;
-            object-fit: contain;
-        }
-        .school-logo-fallback {
-            width: 7.5mm;
-            height: 7.5mm;
-            background: #1D4ED8;
-            color: #FFFFFF;
-            font-size: 7pt;
-            font-weight: bold;
+            background: #F8FAFC;
             text-align: center;
-            line-height: 7.5mm;
-            border-radius: 1.2mm;
         }
-        .brand-cell {
-            vertical-align: middle;
-            padding-left: 1.5mm;
+        .id-top-band {
+            background: #A62B2B;
+            color: #FFFFFF;
+            height: 23mm;
+            padding: 1.8mm 2mm 0 2mm;
+            position: relative;
+            text-align: center;
         }
         .school-name {
-            font-size: 10.5pt;
-            font-weight: bold;
-            color: #1D4ED8;
-            line-height: 1.05;
-        }
-        .school-tagline {
-            font-size: 6.5pt;
-            color: #64748B;
-            line-height: 1.1;
-        }
-        .year-pill-cell {
-            text-align: right;
-            vertical-align: middle;
-            width: 19mm;
-        }
-        .year-pill {
-            display: inline-block;
-            background: #EFF6FF;
-            color: #1E40AF;
-            border: 0.3pt solid #BFDBFE;
-            font-size: 6.5pt;
-            font-weight: bold;
-            padding: 0.6mm 1.4mm;
-            border-radius: 1mm;
-        }
-        .front-body-table {
-            width: 100%;
-            padding: 1.5mm 2.2mm;
-        }
-        .front-info-col {
-            vertical-align: top;
-            padding-right: 1.5mm;
-        }
-        .front-photo-col {
-            width: 24mm;
-            vertical-align: top;
-            text-align: center;
-        }
-        .student-name {
-            font-size: 11pt;
-            font-weight: bold;
-            color: #0F172A;
-            line-height: 1.15;
-            margin-bottom: 0.8mm;
-        }
-        .student-class {
             font-size: 8.5pt;
-            font-weight: 600;
-            color: #334155;
-            margin-bottom: 0.8mm;
-        }
-        .adm-no {
-            font-family: 'DejaVu Sans Mono', monospace;
-            font-size: 8pt;
-            color: #0F172A;
-            margin-bottom: 1.2mm;
-        }
-        .meta-row {
-            margin-bottom: 1.2mm;
-        }
-        .blood-badge {
-            display: inline-block;
-            background: #DC2626;
+            font-weight: bold;
             color: #FFFFFF;
-            font-size: 7.5pt;
-            font-weight: bold;
-            padding: 0.4mm 1.5mm;
-            border-radius: 1mm;
-            margin-right: 1.5mm;
+            line-height: 1.15;
         }
-        .qr-caption {
-            font-size: 5.5pt;
-            color: #64748B;
-            font-family: 'DejaVu Sans Mono', monospace;
-        }
-        .barcode-wrap {
-            margin-top: 1.2mm;
-        }
-        .barcode-img {
-            width: 48mm;
-            height: 6.5mm;
-            display: block;
-        }
-        .photo-frame {
-            width: 20mm;
-            height: 23mm;
-            margin: 0 auto 1.2mm auto;
-            border: 1.5px solid #FFFFFF;
-            outline: 0.4pt solid #CBD5E1;
-            border-radius: 1.5mm;
-            overflow: hidden;
-            background: #F1F5F9;
-        }
-        .student-photo {
-            width: 20mm;
-            height: 23mm;
-            object-fit: cover;
-        }
-        .photo-placeholder {
-            line-height: 23mm;
-            font-size: 7pt;
-            color: #94A3B8;
-        }
-        .qr-box {
-            width: 14mm;
-            height: 14mm;
-            margin: 0 auto;
-        }
-        .qr-img {
-            width: 14mm;
-            height: 14mm;
-        }
-
-        /* Back Side */
-        .back-top-bar {
-            background: #0F172A;
-            color: #FFFFFF;
-            font-size: 7pt;
-            font-weight: bold;
-            letter-spacing: 0.5px;
-            text-align: center;
-            padding: 1.4mm 2mm;
-        }
-        .back-body {
-            padding: 1.8mm 2.4mm 0 2.4mm;
-        }
-        .back-details-table {
-            width: 100%;
-            font-size: 7.5pt;
-            line-height: 1.25;
-        }
-        .back-label {
-            width: 17mm;
-            font-weight: bold;
-            color: #475569;
-            vertical-align: top;
-            padding-bottom: 0.7mm;
-        }
-        .back-value {
-            color: #0F172A;
-            vertical-align: top;
-            padding-bottom: 0.7mm;
-        }
-        .validity-text {
-            font-weight: bold;
-            color: #1D4ED8;
-        }
-        .school-contact-box {
-            margin-top: 1.2mm;
-            padding: 1.2mm 1.5mm;
-            background: #F8FAFC;
-            border: 0.3pt solid #E2E8F0;
-            border-radius: 1mm;
-            font-size: 6.5pt;
-            color: #334155;
-            line-height: 1.25;
-        }
-        .signature-row {
-            width: 100%;
-            margin-top: 2mm;
-        }
-        .sig-left {
-            vertical-align: bottom;
-            font-size: 6.5pt;
-            color: #64748B;
-        }
-        .sig-right {
-            width: 30mm;
-            text-align: center;
-            vertical-align: bottom;
-        }
-        .sig-line {
-            border-top: 0.5pt solid #334155;
-            margin-bottom: 0.6mm;
-        }
-        .sig-caption {
-            font-size: 6.5pt;
-            color: #334155;
-            font-weight: 600;
-        }
-        .back-footer {
+        .logo-wrap {
             position: absolute;
-            bottom: 0;
+            left: 2.2mm;
+            bottom: 2.5mm;
+            width: 9.5mm;
+            height: 9.5mm;
+        }
+        .school-logo { width: 9.5mm; height: 9.5mm; object-fit: contain; }
+        .school-logo-fallback {
+            width: 9.5mm;
+            height: 9.5mm;
+            border-radius: 50%;
+            border: 0.6pt solid #FFFFFF;
+            color: #FFFFFF;
+            font-size: 7pt;
+            font-weight: bold;
+            line-height: 9mm;
+            text-align: center;
+        }
+        .photo-overlap-wrap {
+            margin-top: -11mm;
+            position: relative;
+            text-align: center;
+        }
+        .photo-circle {
+            width: 22mm;
+            height: 22mm;
+            margin: 0 auto;
+            border-radius: 11mm;
+            border: 1.5pt solid #FFFFFF;
+            outline: 0.5pt solid #64748B;
+            overflow: hidden;
+            background: #E2E8F0;
+        }
+        .student-photo { width: 22mm; height: 22mm; object-fit: cover; display: block; }
+        .photo-placeholder { line-height: 22mm; font-size: 6.5pt; color: #64748B; font-weight: bold; }
+        .card-body-center { padding: 1.2mm 2.2mm 0 2.2mm; text-align: center; }
+        .student-name { font-size: 9.5pt; font-weight: bold; color: #2B326B; line-height: 1.15; }
+        .student-class { font-size: 6.4pt; font-weight: bold; color: #1E293B; margin-top: 0.4mm; line-height: 1.15; }
+        .info-lines { margin-top: 1.2mm; font-size: 6pt; color: #1E293B; line-height: 1.38; }
+        .bottom-verify-table {
+            width: 100%;
+            padding: 1.2mm 2.5mm 0 2.5mm;
+            position: absolute;
+            bottom: 12.2mm;
             left: 0;
             right: 0;
-            background: #F1F5F9;
-            border-top: 0.3pt solid #E2E8F0;
-            text-align: center;
-            font-size: 6.5pt;
-            font-weight: 600;
-            color: #475569;
-            padding: 1mm 2mm;
         }
+        .barcode-col { width: 62%; vertical-align: bottom; text-align: center; }
+        .barcode-box { width: 100%; height: 6.2mm; display: block; }
+        .barcode-num { font-size: 5pt; font-family: 'DejaVu Sans Mono', monospace; color: #334155; letter-spacing: 1px; margin-top: 0.2mm; }
+        .bc-tbl { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; background: #FFFFFF; }
+        .bc-tbl td { padding: 0; margin: 0; border: 0; }
+        .bc-tbl td.d { background: #0F172A; }
+        .bc-tbl td.w { background: #FFFFFF; }
+        .sig-col { width: 38%; vertical-align: bottom; text-align: center; padding-left: 2mm; }
+        .sig-line { border-top: 0.6pt solid #334155; width: 100%; margin-bottom: 0.4mm; }
+        .sig-label { font-size: 6.2pt; font-weight: bold; color: #1E293B; }
+        .id-bottom-wrap { position: absolute; bottom: 0; left: 0; right: 0; }
+        .school-contact-band { background: #A62B2B; color: #FFFFFF; font-size: 5.2pt; line-height: 1.25; padding: 0.9mm 1.5mm; text-align: center; }
+        .card-type-strip { background: #3B0D0C; color: #E2E8F0; font-size: 7pt; font-weight: bold; letter-spacing: 0.7px; padding: 0.9mm 1.5mm; text-align: center; }
+
+        .size-cr100 .id-top-band { height: 27mm; padding-top: 2.2mm; }
+        .size-cr100 .school-name { font-size: 10.5pt; }
+        .size-cr100 .logo-wrap,
+        .size-cr100 .school-logo,
+        .size-cr100 .school-logo-fallback { width: 11.5mm; height: 11.5mm; line-height: 11mm; }
+        .size-cr100 .photo-overlap-wrap { margin-top: -13mm; }
+        .size-cr100 .photo-circle,
+        .size-cr100 .student-photo { width: 26mm; height: 26mm; line-height: 26mm; border-radius: 13mm; }
+        .size-cr100 .student-name { font-size: 11.5pt; }
+        .size-cr100 .student-class { font-size: 7.8pt; }
+        .size-cr100 .info-lines { font-size: 7.2pt; margin-top: 1.6mm; }
+        .size-cr100 .bottom-verify-table { bottom: 14.5mm; }
+        .size-cr100 .barcode-box { height: 7.5mm; }
+        .size-cr100 .sig-label { font-size: 7.2pt; }
+        .size-cr100 .school-contact-band { font-size: 6pt; padding: 1.1mm 2mm; }
+        .size-cr100 .card-type-strip { font-size: 8.2pt; padding: 1.1mm 2mm; }
     </style>
 </head>
 <body>
-@foreach($cards->chunk(4) as $pageIndex => $chunk)
-    {{-- Front Page (2x2 Grid) --}}
+@foreach($cards->chunk($sizeSpec['per_page']) as $pageIndex => $chunk)
     <div class="sheet-page">
-        <div class="sheet-title">Page {{ $pageIndex + 1 }} — Front Side (CR80 85.60 &times; 53.98 mm + 3mm Bleed)</div>
+        <div class="sheet-title">
+            Page {{ $pageIndex + 1 }} &mdash; {{ $sizeSpec['label'] }} ({{ $sizeSpec['width_mm'] }} &times; {{ $sizeSpec['height_mm'] }} mm / {{ $sizeSpec['inches'] }}) &mdash; Single-Sided
+        </div>
         <table class="grid-table">
-            @foreach($chunk->chunk(2) as $row)
+            @foreach($chunk->chunk($sizeSpec['cols']) as $row)
                 <tr>
                     @foreach($row as $card)
                         <td class="grid-cell">
-                            @include('id-cards.front', ['card' => $card])
+                            @include('id-cards.front', ['card' => $card, 'sizeSpec' => $sizeSpec])
                         </td>
                     @endforeach
-                    @if($row->count() === 1)
+                    @for($empty = $row->count(); $empty < $sizeSpec['cols']; $empty++)
                         <td class="grid-cell" style="border-color: transparent;"></td>
-                    @endif
-                </tr>
-            @endforeach
-        </table>
-    </div>
-
-    {{-- Back Page (Mirrored 2x2 Grid for Duplex Alignment) --}}
-    <div class="sheet-page">
-        <div class="sheet-title">Page {{ $pageIndex + 1 }} — Back Side (Duplex Mirrored)</div>
-        <table class="grid-table">
-            @foreach($chunk->chunk(2) as $row)
-                @php $mirrored = $row->values()->reverse(); @endphp
-                <tr>
-                    @if($row->count() === 1)
-                        <td class="grid-cell" style="border-color: transparent;"></td>
-                    @endif
-                    @foreach($mirrored as $card)
-                        <td class="grid-cell">
-                            @include('id-cards.back', ['card' => $card])
-                        </td>
-                    @endforeach
+                    @endfor
                 </tr>
             @endforeach
         </table>

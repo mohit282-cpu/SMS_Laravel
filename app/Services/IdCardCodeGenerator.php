@@ -36,6 +36,88 @@ class IdCardCodeGenerator
     ];
 
     /**
+     * Generate a Code128B barcode as a pure-HTML/CSS vector table (zero GD/SVG-img dependency).
+     */
+    public static function barcodeHtml(string $text): string
+    {
+        $text = preg_replace('/[^\x20-\x7E]/', '', trim($text)) ?: '0000';
+
+        $codes = [104]; // Start B
+        $checksum = 104;
+        $len = strlen($text);
+
+        for ($i = 0; $i < $len; $i++) {
+            $val = ord($text[$i]) - 32;
+            $codes[] = $val;
+            $checksum += $val * ($i + 1);
+        }
+
+        $codes[] = $checksum % 103;
+        $codes[] = 106; // Stop
+
+        $runs = [];
+        $totalUnits = 0;
+        foreach ($codes as $code) {
+            $pattern = self::CODE128_PATTERNS[$code] ?? '';
+            $pLen = strlen($pattern);
+            for ($j = 0; $j < $pLen; $j++) {
+                $w = (int) $pattern[$j];
+                if ($w > 0) {
+                    $runs[] = ['dark' => ($j % 2 === 0), 'w' => $w];
+                    $totalUnits += $w;
+                }
+            }
+        }
+
+        if ($totalUnits <= 0) {
+            return '';
+        }
+
+        $cells = '';
+        foreach ($runs as $run) {
+            $pct = round(($run['w'] / $totalUnits) * 100, 3);
+            $cls = $run['dark'] ? 'd' : 'w';
+            $cells .= '<td class="' . $cls . '" style="width:' . $pct . '%"></td>';
+        }
+
+        return '<table class="bc-tbl" cellpadding="0" cellspacing="0"><tr>' . $cells . '</tr></table>';
+    }
+
+    /**
+     * Generate a QR code as a run-length-encoded HTML table (minimal DOM & CSS overhead).
+     */
+    public static function qrHtml(string $payload): string
+    {
+        $grid = self::buildQrMatrix($payload);
+        $n = count($grid);
+        if ($n <= 0) {
+            return '';
+        }
+
+        $rows = '';
+        for ($r = 0; $r < $n; $r++) {
+            $rows .= '<tr>';
+            $c = 0;
+            while ($c < $n) {
+                $val = $grid[$r][$c];
+                $span = 1;
+                while (($c + $span) < $n && $grid[$r][$c + $span] === $val) {
+                    $span++;
+                }
+                $cls = ($val === 1) ? 'd' : 'w';
+                $rows .= '<td class="' . $cls . '"' . ($span > 1 ? ' colspan="' . $span . '"' : '') . '></td>';
+                $c += $span;
+            }
+            $rows .= '</tr>';
+        }
+
+        return '<table class="qr-tbl" cellpadding="0" cellspacing="0">'
+            . str_repeat('<col>', $n)
+            . $rows
+            . '</table>';
+    }
+
+    /**
      * Generate a Code128B barcode PNG data URI (DomPDF getimagesize compatible).
      */
     public static function barcodeDataUri(string $text, int $height = 36): string
@@ -380,7 +462,12 @@ class IdCardCodeGenerator
             return null;
         }
 
+        $gdAvailable = function_exists('imagecreatefrompng');
+
         if (str_starts_with($pathOrUrl, 'data:image/') && !str_starts_with($pathOrUrl, 'data:image/svg')) {
+            if (!$gdAvailable && str_starts_with($pathOrUrl, 'data:image/png')) {
+                return null;
+            }
             return $pathOrUrl;
         }
 
@@ -394,6 +481,9 @@ class IdCardCodeGenerator
             if (is_file($file) && is_readable($file)) {
                 $info = @getimagesize($file);
                 if (!is_array($info) || empty($info['mime'])) {
+                    continue;
+                }
+                if (!$gdAvailable && $info['mime'] === 'image/png') {
                     continue;
                 }
                 return 'data:' . $info['mime'] . ';base64,' . base64_encode((string) file_get_contents($file));
