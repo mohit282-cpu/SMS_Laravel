@@ -7,6 +7,26 @@ Route::group(['middleware' => 'no_store'], function () {
 
 Route::get('/privacy-policy', 'HomeController@privacy_policy')->name('privacy_policy');
 Route::get('/terms-of-use', 'HomeController@terms_of_use')->name('terms_of_use');
+Route::get('/sitemap.xml', function () {
+    $urls = [
+        route('landing.home'),
+        route('landing.about'),
+        route('landing.events'),
+        route('landing.contact'),
+        route('admissions.results'),
+        route('privacy_policy'),
+        route('terms_of_use'),
+    ];
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($urls as $loc) {
+        $xml .= '  <url><loc>' . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc></url>\n";
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200)->header('Content-Type', 'application/xml; charset=utf-8');
+})->name('sitemap');
 Route::get('/locale/{lang}', 'HomeController@set_locale')->name('set_locale');
 Route::get('/health', 'HealthCheckController@check')->name('health');
 Route::get('/health/liveness', 'HealthCheckController@liveness')->name('health.liveness');
@@ -175,7 +195,7 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
             Route::get('/', 'PinController@index')->name('pins.index');
             Route::post('/', 'PinController@store')->name('pins.store');
             Route::get('enter/{id}', 'PinController@enter_pin')->name('pins.enter');
-            Route::post('verify/{id}', 'PinController@verify')->name('pins.verify');
+            Route::post('verify/{id}', 'PinController@verify')->name('pins.verify')->middleware('throttle:10,1');
             Route::delete('/', 'PinController@destroy')->name('pins.destroy');
         });
 

@@ -32,6 +32,7 @@ class ForgotPasswordController extends Controller
     public function __construct()
     {
         $this->middleware('guest');
+        $this->middleware('throttle:6,1')->only('sendResetLinkEmail');
     }
 
     /**
