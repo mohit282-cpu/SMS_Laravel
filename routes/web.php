@@ -375,6 +375,10 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::get('documents/admit-cards', 'CertificateDocumentController@admitCards')->name('documents.admit_cards');
         Route::get('documents/admit-cards/pdf', 'CertificateDocumentController@admitCardsPdf')->name('documents.admit_cards.pdf');
 
+        /* Progressive (no-refresh) smart filters for document listings */
+        Route::get('documents/id-cards/filter', 'CertificateDocumentController@idCardsFilter')->name('documents.id_cards.filter');
+        Route::get('documents/admit-cards/filter', 'CertificateDocumentController@admitCardsFilter')->name('documents.admit_cards.filter');
+
         /* Accounting Ledger, Concessions, Payroll & Inventory */
         Route::get('accounting', 'AccountingController@index')->name('accounting.index');
         Route::post('accounting/ledger', 'AccountingController@storeLedger')->name('accounting.ledger.store');

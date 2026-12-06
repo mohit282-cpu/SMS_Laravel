@@ -17,7 +17,7 @@
             </div>
         </div>
         <div class="card-footer bg-transparent border-top pt-3">
-            <form method="GET" action="{{ route('documents.id_cards') }}" class="form-inline flex-wrap" style="gap: 0.75rem;">
+            <form id="id-cards-filter-form" method="GET" action="{{ route('documents.id_cards') }}" class="form-inline flex-wrap" style="gap: 0.75rem;">
                 @if(Qs::userIsTeamSA())
                 <select name="mode" class="form-control form-control-sm">
                     <option value="student" {{ $cardMode === 'student' ? 'selected' : '' }}>{{ __('Students') }}</option>
@@ -54,42 +54,25 @@
         </div>
     </div>
 
-    <div class="row">
-        @if($cardMode === 'staff')
-            @foreach($staffCards as $st)
-                <div class="col-md-4 col-sm-6 mb-4">
-                    <div class="card sms-card border shadow-sm">
-                        <div class="card-header bg-dark text-white py-2 text-center font-weight-bold">{{ $school->name ?? Qs::getSystemName() }} — STAFF ID</div>
-                        <div class="card-body text-center p-3">
-                            <img src="{{ $st->photo }}" width="64" height="64" class="rounded-circle mb-2" style="object-fit: cover;" alt="{{ $st->name }}">
-                            <h5 class="font-weight-bold mb-1">{{ $st->name }}</h5>
-                            <span class="badge badge-primary mb-2 text-uppercase">{{ str_replace('_', ' ', $st->user_type) }}</span>
-                            <div class="font-size-xs text-muted">ID Code: <strong>{{ $st->code }}</strong></div>
-                            <div class="font-size-xs text-muted">Phone: {{ $st->phone ?: '-' }}</div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        @else
-            <div class="col-12">
-                @include('id-cards._styles', ['sizeSpec' => $cardSize])
-                @if($studentCards->isNotEmpty())
-                    <div class="print-preview-grid">
-                        @foreach($studentCards as $card)
-                            <div class="print-card-slot">
-                                @include('id-cards.front', ['card' => $card, 'sizeSpec' => $cardSize])
-                                <div class="mt-2 no-print">
-                                    <a href="{{ route('documents.id_cards.single', ['student' => $card['student_id'], 'card_size' => $cardSize['key']]) }}" class="btn btn-xs btn-outline-primary">
-                                        {{ strtoupper($cardSize['key']) }} {{ __('Reprint / PDF') }}
-                                    </a>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="card sms-card"><div class="card-body text-center text-muted py-4">{{ __('No student records matched this filter.') }}</div></div>
-                @endif
-            </div>
-        @endif
+    <div id="id-cards-results" class="sms-filter-region">
+        @include('id-cards._results', compact('cardMode', 'staffCards', 'studentCards', 'cardSize', 'school'))
     </div>
+
+    <style>
+        .sms-filter-region.sms-filter-loading { opacity: 0.55; pointer-events: none; position: relative; }
+        .sms-filter-region.sms-filter-loading::after {
+            content: "";
+            position: absolute; inset: 0; border-radius: 6px;
+            border: 2px solid #e2e8f0; border-top-color: #1a3d63;
+            animation: smsFilterSpin 0.7s linear infinite; z-index: 2;
+            background: rgba(255,255,255,0.55);
+        }
+        @keyframes smsFilterSpin { to { transform: rotate(360deg); } }
+    </style>
+
+    @section('scripts')
+    <script>
+        window.smsAutoFilter('#id-cards-filter-form', '#id-cards-results', '{{ route('documents.id_cards.filter') }}');
+    </script>
+    @endsection
 @endsection

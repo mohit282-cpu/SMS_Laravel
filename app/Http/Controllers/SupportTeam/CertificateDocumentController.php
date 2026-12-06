@@ -592,4 +592,124 @@ class CertificateDocumentController extends Controller
 
         return $pdf->stream('admit-cards.pdf');
     }
+
+    /* ------------------------------------------------------------------ */
+    /* Progressive (no-refresh) smart filter endpoints                    */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * AJAX filter for Smart ID Cards. Returns the rendered card-grid HTML
+     * so the page can update without a full reload.
+     */
+    public function idCardsFilter(Request $request)
+    {
+        if (!$this->canGenerateIdCards()) {
+            return response()->json(['error' => __('You are not authorized to generate ID cards.')], 403);
+        }
+
+        $school = SchoolProfile::current();
+        $cardSize = $this->resolveCardSize($request->input('card_size'));
+        $cardMode = $request->query('mode', 'student');
+
+        $academicYear = $request->filled('academic_year_id')
+            ? AcademicYear::find((int) $request->input('academic_year_id'))
+            : AcademicYear::current();
+
+        $staffCards = collect();
+        $studentCards = collect();
+
+        if ($cardMode === 'staff') {
+            if (!Qs::userIsTeamSA()) {
+                return response()->json(['error' => __('You are not authorized to view staff ID cards.')], 403);
+            }
+            $staffCards = User::whereIn('user_type', Qs::getStaff())->orderBy('name')->get();
+        } else {
+            $students = $this->authorizedIdCardStudentQuery($request)
+                ->orderBy('adm_no')
+                ->take(60)
+                ->get();
+
+            $studentCards = $students->map(function (StudentRecord $sr) use ($school, $academicYear) {
+                return $this->buildIdCardPayload($sr, $school, $academicYear, false);
+            });
+        }
+
+        $html = view('id-cards._results', compact(
+            'cardMode', 'staffCards', 'studentCards', 'cardSize', 'school'
+        ))->render();
+
+        return response()->json([
+            'html' => $html,
+            'count' => $studentCards->count(),
+        ]);
+    }
+
+    /**
+     * AJAX filter for Exam Admit Cards. Returns the rendered cards HTML
+     * so the page can update without a full reload.
+     */
+    public function admitCardsFilter(Request $request)
+    {
+        if (!Qs::userIsTeamSA()) {
+            return response()->json(['error' => __('You are not authorized to generate admit cards.')], 403);
+        }
+
+        $exams = Exam::orderBy('id', 'desc')->get();
+        $classes = MyClass::orderBy('name')->get();
+        $sections = Section::with('my_class')->orderBy('name')->get();
+        $selectedExam = $request->filled('exam_id') ? Exam::find((int) $request->input('exam_id')) : $exams->first();
+        $selectedClassId = $request->filled('my_class_id') ? (int) $request->input('my_class_id') : null;
+        $selectedSectionId = $request->filled('section_id') ? (int) $request->input('section_id') : null;
+
+        $query = StudentRecord::with(['user', 'my_class', 'section'])
+            ->where('grad', 0)
+            ->orderBy('my_class_id')
+            ->orderBy('adm_no');
+
+        if ($selectedClassId) {
+            $query->where('my_class_id', $selectedClassId);
+        }
+        if ($selectedSectionId) {
+            $query->where('section_id', $selectedSectionId);
+        }
+
+        $students = $query->get();
+
+        $routinesByClass = collect();
+        if ($selectedExam) {
+            $routineQuery = ExamRoutine::with('subject')
+                ->where('exam_id', $selectedExam->id)
+                ->orderByRaw("COALESCE(exam_date, '9999-12-31') ASC")
+                ->orderBy('exam_date_bs')
+                ->orderBy('start_time');
+
+            if ($selectedClassId) {
+                $routineQuery->where('my_class_id', $selectedClassId);
+            }
+
+            $routinesByClass = $routineQuery->get()->groupBy('my_class_id');
+        }
+
+        $school = SchoolProfile::current();
+        $schoolLogo = asset(ltrim((string) (Qs::getSetting('logo') ?: 'global_assets/images/logo.png'), '/'));
+
+        $schoolAddressParts = array_filter([
+            $school?->tole,
+            $school?->ward_no ? ('Ward ' . $school->ward_no) : null,
+            $school?->localLevel?->name ?? $school?->local_level_manual,
+            $school?->district?->name,
+        ]);
+        $schoolAddress = implode(', ', $schoolAddressParts) ?: (Qs::getSetting('address') ?: '');
+        $schoolPhone = $school?->phone ?? (Qs::getSetting('phone') ?: '');
+
+        $html = view('pages.support_team.documents._admit_results', compact(
+            'students', 'routinesByClass', 'selectedExam', 'selectedClassId', 'selectedSectionId',
+            'school', 'schoolLogo', 'schoolAddress', 'schoolPhone', 'exams', 'classes', 'sections'
+        ))->render();
+
+        return response()->json([
+            'html' => $html,
+            'count' => $students->count(),
+        ]);
+    }
 }

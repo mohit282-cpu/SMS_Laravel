@@ -769,4 +769,48 @@
             $btn.attr('title', isHidden ? '{{ __('Hide password') }}' : '{{ __('Show password') }}');
         });
     })();
+
+    /* =========================
+       Progressive (no-refresh) smart filter helper
+       ========================= */
+    window.smsAutoFilter = function(formSelector, resultsSelector, filterUrl) {
+        var $form = $(formSelector);
+        var $results = $(resultsSelector);
+        if (!$form.length || !$results.length) {
+            return;
+        }
+        var timer = null;
+        var busy = false;
+
+        function doFilter() {
+            if (busy) {
+                return;
+            }
+            busy = true;
+            $results.addClass('sms-filter-loading');
+            var ajaxUrl = filterUrl + (filterUrl.indexOf('?') === -1 ? '?' : '&') + '_ajax=1';
+            $.get(ajaxUrl, $form.serialize(), function(resp) {
+                busy = false;
+                $results.removeClass('sms-filter-loading');
+                if (resp && resp.html) {
+                    if (window.history && window.history.pushState) {
+                        window.history.pushState(null, '', filterUrl + '?' + $form.serialize());
+                    }
+                    $results.html(resp.html);
+                }
+            }).fail(function() {
+                busy = false;
+                $results.removeClass('sms-filter-loading');
+            });
+        }
+
+        $form.on('change', 'select', function() {
+            clearTimeout(timer);
+            timer = setTimeout(doFilter, 400);
+        });
+        $form.on('input', 'input[type="date"], input[type="text"]', function() {
+            clearTimeout(timer);
+            timer = setTimeout(doFilter, 400);
+        });
+    };
 </script>
