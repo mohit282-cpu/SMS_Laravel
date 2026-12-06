@@ -55,7 +55,7 @@
             </div>
             <div class="card-body p-0">
                 <div class="p-2 bg-light border-bottom font-size-xs text-muted">
-                    <i class="icon-info22 mr-1"></i> {{ __('Notice: Offline attendance batches are stored locally and are NOT yet confirmed by the server. Connect to the internet and click "Sync" to finalize.') }}
+                    <i class="icon-info22 mr-1"></i> {{ __('Notice: Offline attendance batches are stored locally and will sync automatically when you reconnect to the internet (or click "Sync All to Server").') }}
                 </div>
                 <div class="table-responsive">
                     <table class="table table-sm table-striped mb-0">
@@ -424,12 +424,12 @@
                         if (window.swal) {
                             swal({
                                 title: '{{ __("Offline Draft Stored Locally!") }}',
-                                text: '{{ __("Attendance has NOT yet been confirmed by the server. Please reconnect to the internet and click \"Sync All to Server\" to commit it to the school database.") }}',
-                                icon: 'warning',
-                                button: '{{ __("Acknowledge") }}'
+                                text: '{{ __("Your attendance has been saved offline and will automatically sync to the server as soon as your internet connection is restored.") }}',
+                                icon: 'info',
+                                button: '{{ __("OK") }}'
                             });
                         } else {
-                            alert('{{ __("Offline Draft Stored Locally! Attendance is NOT yet saved to the server. Please click Sync when back online.") }}');
+                            alert('{{ __("Offline Draft Stored Locally! It will sync automatically when you are back online.") }}');
                         }
 
                         if (window.PwaAttendanceUI) {

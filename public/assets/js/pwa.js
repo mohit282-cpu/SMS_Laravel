@@ -1152,6 +1152,14 @@
                     if (callback) callback(e, null);
                 } else {
                     console.log('[PWA Attendance] Draft saved successfully:', clientUuid);
+                    if ('serviceWorker' in navigator && 'SyncManager' in window) {
+                        navigator.serviceWorker.ready.then(function (reg) {
+                            if (reg && reg.sync) {
+                                reg.sync.register('sms-offline-sync').catch(function () {});
+                            }
+                        });
+                    }
+                    updateOfflinePill();
                     if (callback) callback(null, saved);
                 }
             });
@@ -1201,7 +1209,7 @@
                 // Mark draft syncing
                 draft.sync_status = 'syncing';
                 PwaAttendanceStore.put(draft, function () {
-                    var syncUrl = window.PWA_ATTENDANCE_SYNC_URL || './attendance/sync';
+                    var syncUrl = window.PWA_ATTENDANCE_SYNC_URL || '/attendance/sync';
                     var csrfToken = document.querySelector('meta[name="csrf-token"]') ?
                         document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
 
