@@ -57,6 +57,16 @@
                 </div>
             @endif
 
+            @if(session('flash_warning'))
+                <div class="alert alert-warning border-0 alert-dismissible shadow-sm fade show" role="alert">
+                    <i class="icon-warning22 mr-2 text-warning" style="font-size: 1.15rem;"></i>
+                    <span class="font-weight-medium">{{ session('flash_warning') }}</span>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
+
             @if(session('flash_danger') || session('flash_error'))
                 <div class="alert alert-danger border-0 alert-dismissible shadow-sm fade show" role="alert">
                     <i class="icon-cross2 mr-2 text-danger" style="font-size: 1.15rem;"></i>
@@ -86,6 +96,7 @@
 
             <div id="ajax-alert" style="display: none"></div>
 
+            @include('partials.password_reset_modal')
             @yield('content')
         </main>
         @include('partials.footer')

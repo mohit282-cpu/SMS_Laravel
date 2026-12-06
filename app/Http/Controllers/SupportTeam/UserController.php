@@ -8,6 +8,7 @@ use App\Repositories\LocationRepo;
 use App\Repositories\MyClassRepo;
 use App\Repositories\UserRepo;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -59,25 +60,31 @@ class UserController extends Controller
         return view('pages.support_team.users.edit', $d);
     }
 
-    public function reset_pass($id)
+    public function reset_pass(Request $request, $id)
     {
         if (!Qs::userIsSuperAdmin()) {
-            abort(403);
+            abort(403, __('Unauthorized: Only Super Admins can reset staff/user passwords.'));
         }
 
         $id = Qs::decodeHash($id) ?: (is_numeric($id) ? (int)$id : null);
         if (!$id) {
-            return back()->with('flash_danger', __('msg.rnf'));
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => __('msg.rnf')], 404)
+                : back()->with('flash_danger', __('msg.rnf'));
         }
 
         $targetUser = $this->user->find($id);
         if (!$targetUser) {
-            return back()->with('flash_danger', __('msg.rnf'));
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => __('msg.rnf')], 404)
+                : back()->with('flash_danger', __('msg.rnf'));
         }
 
         // Redirect if Making Changes to Head of Super Admins
-        if(Qs::headSA($id)){
-            return back()->with('flash_danger', __('msg.denied'));
+        if (Qs::headSA($id)) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => __('msg.denied')], 403)
+                : back()->with('flash_danger', __('msg.denied'));
         }
 
         // Prevent non-head super admin from resetting another super admin
@@ -85,23 +92,15 @@ class UserController extends Controller
             abort(403, __('Unauthorized to reset super admin accounts.'));
         }
 
-        $tempPass = Str::random(10);
-        $this->user->update($id, ['password' => Hash::make($tempPass)]);
+        $result = app(\App\Services\PasswordResetService::class)->resetToTemporaryPassword($targetUser, Auth::user());
 
-        \Illuminate\Support\Facades\Log::info("Password reset for user ID {$id} ({$targetUser->user_type}) by admin " . Auth::id());
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'success', 'data' => $result]);
+        }
 
-        app(\App\Services\AuditLogService::class)->log(
-            'auth.password_reset',
-            'security',
-            "Administrator reset password for user '{$targetUser->name}' ({$targetUser->user_type}, ID: {$id})",
-            $targetUser,
-            [],
-            ['target_user_id' => $id, 'role' => $targetUser->user_type],
-            'success'
-        );
-
-        return back()->with('flash_success', __('msg.pu_reset'))
-            ->with('temp_password', $tempPass);
+        return back()
+            ->with('flash_success', $result['message'])
+            ->with('password_reset_modal', $result);
     }
 
     public function store(UserRequest $req)

@@ -204,8 +204,10 @@
                                                             <a href="{{ route('attendance.student_history', $s->id) }}" class="dropdown-item"><i class="icon-user-check mr-2"></i>{{ __('Attendance History') }}</a>
                                                             @if($sUser)
                                                                 @if(Qs::userIsTeamSA())
-                                                                    <a href="#" onclick="event.preventDefault(); if(confirm('{{ __('Are you sure you want to reset this student\'s password?') }}')) { document.getElementById('item-st-reset-{{ Qs::hash($sUser->id) }}').submit(); }" class="dropdown-item"><i class="icon-lock mr-2"></i>{{ __('Reset password') }}</a>
-                                                                    <form method="post" id="item-st-reset-{{ Qs::hash($sUser->id) }}" action="{{ route('st.reset_pass', Qs::hash($sUser->id)) }}" class="hidden">@csrf</form>
+                                                                    <form method="post" action="{{ route('st.reset_pass', Qs::hash($sUser->id)) }}" onsubmit="return confirm({{ json_encode(__('Are you sure you want to reset this student password?')) }});" class="m-0">
+                                                                        @csrf
+                                                                        <button type="submit" class="dropdown-item"><i class="icon-lock mr-2"></i>{{ __('Reset password') }}</button>
+                                                                    </form>
                                                                 @endif
                                                                 <a target="_blank" href="{{ route('marks.year_selector', Qs::hash($sUser->id)) }}" class="dropdown-item"><i class="icon-check mr-2"></i>{{ __('Marksheet') }}</a>
                                                                 @if(Qs::userIsSuperAdmin())
@@ -271,8 +273,10 @@
                                                                 <a href="{{ route('attendance.student_history', $sr->id) }}" class="dropdown-item"><i class="icon-user-check mr-2"></i>{{ __('Attendance History') }}</a>
                                                                 @if($srUser)
                                                                     @if(Qs::userIsTeamSA())
-                                                                        <a href="#" onclick="event.preventDefault(); if(confirm('{{ __('Are you sure you want to reset this student\'s password?') }}')) { document.getElementById('item-st-sec-reset-{{ $se->id }}-{{ Qs::hash($srUser->id) }}').submit(); }" class="dropdown-item"><i class="icon-lock mr-2"></i>{{ __('Reset password') }}</a>
-                                                                        <form method="post" id="item-st-sec-reset-{{ $se->id }}-{{ Qs::hash($srUser->id) }}" action="{{ route('st.reset_pass', Qs::hash($srUser->id)) }}" class="hidden">@csrf</form>
+                                                                        <form method="post" action="{{ route('st.reset_pass', Qs::hash($srUser->id)) }}" onsubmit="return confirm({{ json_encode(__('Are you sure you want to reset this student password?')) }});" class="m-0">
+                                                                            @csrf
+                                                                            <button type="submit" class="dropdown-item"><i class="icon-lock mr-2"></i>{{ __('Reset password') }}</button>
+                                                                        </form>
                                                                     @endif
                                                                     <a target="_blank" href="{{ route('marks.year_selector', Qs::hash($srUser->id)) }}" class="dropdown-item"><i class="icon-check mr-2"></i>{{ __('Marksheet') }}</a>
                                                                     @if(Qs::userIsSuperAdmin())

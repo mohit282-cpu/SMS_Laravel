@@ -117,8 +117,10 @@
                                                     <a href="{{ route('users.edit', Qs::hash($u->id)) }}" class="dropdown-item"><i class="icon-pencil"></i> {{ __('Edit') }}</a>
                                                     @if(Qs::userIsSuperAdmin() && !Qs::headSA($u->id) && Auth::id() !== $u->id)
                                                         {{--Reset Password--}}
-                                                        <a href="#" onclick="event.preventDefault(); if(confirm('{{ __('Are you sure you want to reset this user\'s password?') }}')) { document.getElementById('item-reset-all-{{ Qs::hash($u->id) }}').submit(); }" class="dropdown-item"><i class="icon-lock"></i> {{ __('Reset Password') }}</a>
-                                                        <form method="post" id="item-reset-all-{{ Qs::hash($u->id) }}" action="{{ route('users.reset_pass', Qs::hash($u->id)) }}" class="hidden">@csrf</form>
+                                                        <form method="post" action="{{ route('users.reset_pass', Qs::hash($u->id)) }}" onsubmit="return confirm({{ json_encode(__('Are you sure you want to reset this user password?')) }});" class="m-0">
+                                                            @csrf
+                                                            <button type="submit" class="dropdown-item"><i class="icon-lock"></i> {{ __('Reset Password') }}</button>
+                                                        </form>
                                                         {{--Delete--}}
                                                         <a id="del-all-{{ Qs::hash($u->id) }}" onclick="confirmDelete(this.id)" href="#" class="dropdown-item text-danger"><i class="icon-trash"></i> {{ __('Delete') }}</a>
                                                         <form method="post" id="item-delete-del-all-{{ Qs::hash($u->id) }}" action="{{ route('users.destroy', Qs::hash($u->id)) }}" class="hidden">@csrf @method('delete')</form>
@@ -173,8 +175,10 @@
                                                         <a href="{{ route('users.edit', Qs::hash($u->id)) }}" class="dropdown-item"><i class="icon-pencil"></i> {{ __('Edit') }}</a>
                                                         @if(Qs::userIsSuperAdmin() && !Qs::headSA($u->id) && Auth::id() !== $u->id)
                                                             {{--Reset Password--}}
-                                                            <a href="#" onclick="event.preventDefault(); if(confirm('{{ __('Are you sure you want to reset this user\'s password?') }}')) { document.getElementById('item-reset-{{ Qs::hash($u->id) }}').submit(); }" class="dropdown-item"><i class="icon-lock"></i> {{ __('Reset Password') }}</a>
-                                                            <form method="post" id="item-reset-{{ Qs::hash($u->id) }}" action="{{ route('users.reset_pass', Qs::hash($u->id)) }}" class="hidden">@csrf</form>
+                                                            <form method="post" action="{{ route('users.reset_pass', Qs::hash($u->id)) }}" onsubmit="return confirm({{ json_encode(__('Are you sure you want to reset this user password?')) }});" class="m-0">
+                                                                @csrf
+                                                                <button type="submit" class="dropdown-item"><i class="icon-lock"></i> {{ __('Reset Password') }}</button>
+                                                            </form>
                                                             {{--Delete--}}
                                                             <a id="{{ Qs::hash($u->id) }}" onclick="confirmDelete(this.id)" href="#" class="dropdown-item text-danger"><i class="icon-trash"></i> {{ __('Delete') }}</a>
                                                             <form method="post" id="item-delete-{{ Qs::hash($u->id) }}" action="{{ route('users.destroy', Qs::hash($u->id)) }}" class="hidden">@csrf @method('delete')</form>

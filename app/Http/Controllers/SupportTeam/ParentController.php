@@ -8,6 +8,7 @@ use App\Models\StudentRecord;
 use App\Services\AuditLogService;
 use App\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -264,10 +265,15 @@ class ParentController extends Controller
     /**
      * Reset parent access and generate a fresh time-limited activation token.
      */
-    public function reset_access($id)
+    public function reset_access(Request $request, $id)
     {
         $id = Qs::decodeHash($id) ?: (is_numeric($id) ? (int)$id : null);
-        $parent = User::where('id', $id)->where('user_type', 'parent')->firstOrFail();
+        $parent = $id ? User::where('id', $id)->where('user_type', 'parent')->first() : null;
+        if (!$parent) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => __('msg.rnf')], 404)
+                : back()->with('flash_danger', __('msg.rnf'));
+        }
 
         $newToken = Str::random(64);
         $newTokenHash = hash('sha256', $newToken);
@@ -276,20 +282,18 @@ class ParentController extends Controller
             'activation_token_expires_at' => now()->addDays(7),
         ]);
 
-        $this->auditLog->log(
-            'parent.reset_access',
-            'security',
-            "Issued new account activation link for parent '{$parent->name}'",
-            $parent,
-            [],
-            ['parent_id' => $parent->id],
-            'success'
-        );
-
+        $result = app(\App\Services\PasswordResetService::class)->resetToTemporaryPassword($parent, Auth::user());
         $activationUrl = route('parent.activate', $newToken);
-        return back()->with('flash_success', __('Fresh activation link generated successfully.'))
-            ->with('activation_url', $activationUrl)
-            ->with('parent_name', $parent->name);
+        $result['activation_url'] = $activationUrl;
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'success', 'data' => $result]);
+        }
+
+        return back()
+            ->with('flash_success', $result['message'])
+            ->with('parent_activation_url', $activationUrl)
+            ->with('password_reset_modal', $result);
     }
 
     /**

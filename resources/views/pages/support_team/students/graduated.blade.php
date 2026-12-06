@@ -72,8 +72,10 @@
                                                     <div class="dropdown-menu dropdown-menu-right">
                                                         <a href="{{ route('students.show', Qs::hash($s->id)) }}" class="dropdown-item"><i class="icon-eye mr-2"></i>{{ __('View Profile') }}</a>
                                                         @if(Qs::userIsTeamSA() && $sUser)
-                                                            <a href="#" onclick="event.preventDefault(); if(confirm('{{ __('Reset this student\'s password?') }}')) { document.getElementById('item-st-reset-{{ Qs::hash($sUser->id) }}').submit(); }" class="dropdown-item"><i class="icon-lock mr-2"></i>{{ __('Reset password') }}</a>
-                                                            <form method="post" id="item-st-reset-{{ Qs::hash($sUser->id) }}" action="{{ route('st.reset_pass', Qs::hash($sUser->id)) }}" class="hidden">@csrf</form>
+                                                            <form method="post" action="{{ route('st.reset_pass', Qs::hash($sUser->id)) }}" onsubmit="return confirm({{ json_encode(__('Reset this student password?')) }});" class="m-0">
+                                                                @csrf
+                                                                <button type="submit" class="dropdown-item"><i class="icon-lock mr-2"></i>{{ __('Reset password') }}</button>
+                                                            </form>
                                                             <a id="{{ Qs::hash($s->id) }}" href="#" onclick="event.preventDefault(); $('form#ng-'+this.id).submit();" class="dropdown-item"><i class="icon-stairs-down mr-2"></i>{{ __('Not Graduated') }}</a>
                                                             <form method="post" id="ng-{{ Qs::hash($s->id) }}" action="{{ route('st.not_graduated', Qs::hash($s->id)) }}" class="hidden">@csrf @method('put')</form>
                                                         @endif

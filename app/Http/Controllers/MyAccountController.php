@@ -79,6 +79,9 @@ class MyAccountController extends Controller
 
         if(password_verify($old_pass, $my_pass)){
             $data['password'] = Hash::make($new_pass);
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'force_password_change')) {
+                $data['force_password_change'] = false;
+            }
             $this->user->update($user_id, $data);
 
             app(\App\Services\AuditLogService::class)->log(

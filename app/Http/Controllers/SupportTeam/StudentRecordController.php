@@ -11,6 +11,7 @@ use App\Repositories\MyClassRepo;
 use App\Repositories\StudentRepo;
 use App\Repositories\UserRepo;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\StudentRecord;
 use App\User;
@@ -47,43 +48,39 @@ class StudentRecordController extends Controller
         return view('pages.support_team.students.list', $d);
     }
 
-    public function reset_pass($st_id)
+    public function reset_pass(Request $request, $st_id)
     {
         if (!Qs::userIsTeamSA()) {
-            abort(403);
+            abort(403, __('Unauthorized: You do not have permission to reset student passwords.'));
         }
 
         $st_id = Qs::decodeHash($st_id) ?: (is_numeric($st_id) ? (int)$st_id : null);
         if (!$st_id) {
-            return back()->with('flash_danger', __('msg.rnf'));
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => __('msg.rnf')], 404)
+                : back()->with('flash_danger', __('msg.rnf'));
         }
 
         $targetUser = $this->user->find($st_id);
         if (!$targetUser) {
-            return back()->with('flash_danger', __('msg.rnf'));
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => __('msg.rnf')], 404)
+                : back()->with('flash_danger', __('msg.rnf'));
         }
 
         if ($targetUser->user_type !== 'student') {
             abort(403, __('Only student accounts can be reset here.'));
         }
 
-        $tempPass = Str::random(10);
-        $this->user->update($st_id, ['password' => Hash::make($tempPass)]);
+        $result = app(\App\Services\PasswordResetService::class)->resetToTemporaryPassword($targetUser, Auth::user());
 
-        \Illuminate\Support\Facades\Log::info("Student password reset for user ID {$st_id} by staff " . Auth::id());
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'success', 'data' => $result]);
+        }
 
-        app(\App\Services\AuditLogService::class)->log(
-            'auth.password_reset',
-            'security',
-            "Password reset for student '{$targetUser->name}' (ID: {$targetUser->id}) by staff.",
-            $targetUser,
-            [],
-            ['student_id' => $targetUser->id],
-            'success'
-        );
-
-        return back()->with('flash_success', __('msg.p_reset'))
-            ->with('temp_password', $tempPass);
+        return back()
+            ->with('flash_success', $result['message'])
+            ->with('password_reset_modal', $result);
     }
 
     public function create()
