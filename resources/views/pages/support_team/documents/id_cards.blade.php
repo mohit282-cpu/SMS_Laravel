@@ -8,19 +8,44 @@
                 <h3 class="font-weight-bold mb-1 text-dark">{{ __('Batch Smart ID Card Generator') }}</h3>
                 <p class="text-muted mb-0 font-size-sm">{{ __('Generate printable section-wise student & staff identity cards with gate verification codes') }}</p>
             </div>
-            <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="icon-printer mr-1"></i>{{ __('Print Cards') }}</button>
+            <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+                @if($cardMode !== 'staff')
+                    <a href="{{ route('documents.id_cards.pdf', request()->only(['my_class_id', 'section_id', 'academic_year_id', 'admitted_from', 'admitted_to'])) }}" class="btn btn-success btn-sm">
+                        <i class="icon-file-pdf mr-1"></i>{{ __('Download A4 PDF (4-up CR80)') }}
+                    </a>
+                @endif
+                <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="icon-printer mr-1"></i>{{ __('Print Cards') }}</button>
+            </div>
         </div>
         <div class="card-footer bg-transparent border-top pt-3">
-            <form method="GET" action="{{ route('documents.id_cards') }}" class="form-inline" style="gap: 0.75rem;">
+            <form method="GET" action="{{ route('documents.id_cards') }}" class="form-inline flex-wrap" style="gap: 0.75rem;">
+                @if(Qs::userIsTeamSA())
                 <select name="mode" class="form-control form-control-sm">
                     <option value="student" {{ $cardMode === 'student' ? 'selected' : '' }}>{{ __('Students') }}</option>
                     <option value="staff" {{ $cardMode === 'staff' ? 'selected' : '' }}>{{ __('Teachers & Staff') }}</option>
+                </select>
+                @endif
+                <select name="academic_year_id" class="form-control form-control-sm">
+                    <option value="">{{ __('All Academic Years') }}</option>
+                    @foreach($academicYears as $ay)
+                        <option value="{{ $ay->id }}" {{ (string) request('academic_year_id') === (string) $ay->id ? 'selected' : '' }}>{{ $ay->name }}</option>
+                    @endforeach
                 </select>
                 <select name="my_class_id" class="form-control form-control-sm">
                     <option value="">{{ __('All Classes') }}</option>
                     @foreach($classes as $c)<option value="{{ $c->id }}" {{ (string) request('my_class_id') === (string) $c->id ? 'selected' : '' }}>{{ $c->name }}</option>@endforeach
                 </select>
-                <button type="submit" class="btn btn-sm btn-primary">{{ __('Generate Cards') }}</button>
+                <select name="section_id" class="form-control form-control-sm">
+                    <option value="">{{ __('All Sections') }}</option>
+                    @foreach($sections as $sec)
+                        <option value="{{ $sec->id }}" {{ (string) request('section_id') === (string) $sec->id ? 'selected' : '' }}>
+                            {{ ($sec->my_class->name ?? '') . ' - ' . $sec->name }}
+                        </option>
+                    @endforeach
+                </select>
+                <input type="date" name="admitted_from" value="{{ request('admitted_from') }}" class="form-control form-control-sm" title="{{ __('Admitted From') }}">
+                <input type="date" name="admitted_to" value="{{ request('admitted_to') }}" class="form-control form-control-sm" title="{{ __('Admitted To') }}">
+                <button type="submit" class="btn btn-sm btn-primary">{{ __('Filter Cards') }}</button>
             </form>
         </div>
     </div>
@@ -58,6 +83,9 @@
                             <div class="font-size-xs"><strong>DOB (BS):</strong> {{ $sr->dob_bs ?: ($sr->user->dob ?? '-') }}</div>
                             <div class="font-size-xs"><strong>Blood Group:</strong> {{ $sr->user->blood_group->name ?? '-' }}</div>
                             <div class="font-size-xs"><strong>Verify Code:</strong> <code>{{ $sr->user->code ?? $sr->adm_no }}</code></div>
+                            <div class="mt-2 no-print">
+                                <a href="{{ route('documents.id_cards.single', $sr->id) }}" class="btn btn-xs btn-outline-primary">{{ __('CR80 Reprint / PDF') }}</a>
+                            </div>
                         </div>
                     </div>
                 </div>

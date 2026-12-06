@@ -370,6 +370,8 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
         Route::post('certificates/documents', 'CertificateDocumentController@storeDocument')->name('certificates.documents.store');
         Route::get('certificates/documents/{id}/download', 'CertificateDocumentController@downloadDocument')->name('certificates.documents.download');
         Route::get('documents/id-cards', 'CertificateDocumentController@idCards')->name('documents.id_cards');
+        Route::get('documents/id-cards/pdf', 'CertificateDocumentController@generateIdCards')->name('documents.id_cards.pdf');
+        Route::get('documents/id-cards/{student}/single', 'CertificateDocumentController@generateSingleIdCard')->where('student', '[0-9]+')->name('documents.id_cards.single');
         Route::get('documents/admit-cards', 'CertificateDocumentController@admitCards')->name('documents.admit_cards');
 
         /* Accounting Ledger, Concessions, Payroll & Inventory */

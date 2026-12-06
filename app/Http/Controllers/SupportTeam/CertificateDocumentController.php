@@ -5,19 +5,23 @@ namespace App\Http\Controllers\SupportTeam;
 use App\Helpers\NepaliHelper;
 use App\Helpers\Qs;
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Exam;
 use App\Models\MyClass;
+use App\Models\PaymentRecord;
 use App\Models\SchoolProfile;
 use App\Models\Section;
 use App\Models\StudentCertificate;
 use App\Models\StudentDocument;
 use App\Models\StudentRecord;
 use App\Services\ErpSupportService;
+use App\Services\IdCardCodeGenerator;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PDF;
 
 class CertificateDocumentController extends Controller
 {
@@ -161,35 +165,233 @@ class CertificateDocumentController extends Controller
 
     public function idCards(Request $request)
     {
-        if (!Qs::userIsTeamSA()) {
+        if (!$this->canGenerateIdCards()) {
             abort(403);
         }
 
         $classes = MyClass::orderBy('name')->get();
         $sections = Section::with('my_class')->orderBy('name')->get();
+        $academicYears = AcademicYear::orderBy('is_active', 'desc')->orderBy('id', 'desc')->get();
         $cardMode = $request->query('mode', 'student');
 
         $studentCards = collect();
         $staffCards = collect();
 
         if ($cardMode === 'staff') {
+            if (!Qs::userIsTeamSA()) {
+                abort(403);
+            }
             $staffCards = User::whereIn('user_type', Qs::getStaff())->orderBy('name')->get();
         } else {
-            $query = StudentRecord::with(['user.blood_group', 'my_class', 'section'])->where('grad', 0);
-            if ($request->filled('my_class_id')) {
-                $query->where('my_class_id', (int) $request->input('my_class_id'));
-            }
-            if ($request->filled('section_id')) {
-                $query->where('section_id', (int) $request->input('section_id'));
-            }
-            $studentCards = $query->orderBy('adm_no')->take(60)->get();
+            $studentCards = $this->authorizedIdCardStudentQuery($request)
+                ->orderBy('adm_no')
+                ->take(60)
+                ->get();
         }
 
         $school = SchoolProfile::current();
 
         return view('pages.support_team.documents.id_cards', compact(
-            'classes', 'sections', 'cardMode', 'studentCards', 'staffCards', 'school'
+            'classes', 'sections', 'academicYears', 'cardMode', 'studentCards', 'staffCards', 'school'
         ));
+    }
+
+    /**
+     * Generate print-ready A4 (2x2 CR80) PDF of student ID cards.
+     */
+    public function generateIdCards(Request $request)
+    {
+        if (!$this->canGenerateIdCards()) {
+            abort(403);
+        }
+
+        $students = $this->authorizedIdCardStudentQuery($request)
+            ->orderBy('adm_no')
+            ->get();
+
+        if ($students->isEmpty()) {
+            return back()->with('flash_danger', __('No eligible student records matched the selected ID card filters.'));
+        }
+
+        $school = SchoolProfile::current();
+        $academicYear = $request->filled('academic_year_id')
+            ? AcademicYear::find((int) $request->input('academic_year_id'))
+            : AcademicYear::current();
+
+        $cards = $students->map(function (StudentRecord $sr) use ($school, $academicYear) {
+            return $this->buildIdCardPayload($sr, $school, $academicYear);
+        });
+
+        $yearSlug = Str::slug($academicYear->name ?? Qs::getCurrentSession() ?: 'current');
+        $pdf = PDF::loadView('id-cards.pdf', compact('cards'))
+            ->setPaper('A4', 'portrait')
+            ->setOptions([
+                'dpi' => 300,
+                'defaultFont' => 'Inter',
+                'isRemoteEnabled' => false,
+                'isHtml5ParserEnabled' => true,
+            ]);
+
+        return $pdf->download("student-id-cards-{$yearSlug}.pdf");
+    }
+
+    /**
+     * Single student CR80 ID card reprint preview.
+     */
+    public function generateSingleIdCard(Request $request, $studentId)
+    {
+        if (!$this->canGenerateIdCards()) {
+            abort(403);
+        }
+
+        $request->merge(['student_id' => (int) $studentId]);
+        $student = $this->authorizedIdCardStudentQuery($request)->first();
+        if (!$student) {
+            abort(403, __('You are not authorized to generate an ID card for this student.'));
+        }
+
+        $school = SchoolProfile::current();
+        $academicYear = $request->filled('academic_year_id')
+            ? AcademicYear::find((int) $request->input('academic_year_id'))
+            : AcademicYear::current();
+
+        $card = $this->buildIdCardPayload($student, $school, $academicYear);
+
+        return view('id-cards.single', compact('card'));
+    }
+
+    protected function canGenerateIdCards(): bool
+    {
+        return Qs::userIsTeamSA() || Qs::userIsTeacher() || Qs::userIsAccountant();
+    }
+
+    /**
+     * Apply role-based scoping and batch filters for student ID card generation:
+     * - Super Admin / Admin (Principal/VP): All students
+     * - Class Teacher: Own assigned section(s) only
+     * - Accountant: Fee-paid students only (zero active unpaid balance)
+     */
+    protected function authorizedIdCardStudentQuery(Request $request)
+    {
+        $query = StudentRecord::with([
+            'user.blood_group',
+            'my_class',
+            'section',
+            'my_parent',
+            'district',
+            'localLevel',
+        ])->where('grad', 0);
+
+        $user = Auth::user();
+        if (Qs::userIsTeacher()) {
+            $sectionIds = Section::where('teacher_id', $user->id)->pluck('id');
+            if ($sectionIds->isEmpty()) {
+                $query->whereRaw('0 = 1');
+            } else {
+                $query->whereIn('section_id', $sectionIds);
+            }
+        } elseif (Qs::userIsAccountant() && !Qs::userIsTeamSA()) {
+            $query->whereIn('user_id', function ($sub) {
+                $sub->select('student_id')
+                    ->from('payment_records')
+                    ->whereNull('voided_at')
+                    ->where('paid', 1);
+            })->whereNotIn('user_id', function ($sub) {
+                $sub->select('student_id')
+                    ->from('payment_records')
+                    ->whereNull('voided_at')
+                    ->where('balance', '>', 0);
+            });
+        }
+
+        $classId = $request->input('my_class_id') ?: $request->input('class_id');
+        if (!empty($classId)) {
+            $query->where('my_class_id', (int) $classId);
+        }
+
+        if ($request->filled('section_id')) {
+            $query->where('section_id', (int) $request->input('section_id'));
+        }
+
+        if ($request->filled('academic_year_id')) {
+            $ay = AcademicYear::find((int) $request->input('academic_year_id'));
+            if ($ay) {
+                $query->where('session', $ay->name);
+            }
+        }
+
+        if ($request->filled('admitted_from')) {
+            $query->whereDate('created_at', '>=', $request->input('admitted_from'));
+        }
+
+        if ($request->filled('admitted_to')) {
+            $query->whereDate('created_at', '<=', $request->input('admitted_to'));
+        }
+
+        if ($request->filled('student_id')) {
+            $query->where('id', (int) $request->input('student_id'));
+        }
+
+        return $query;
+    }
+
+    protected function buildIdCardPayload(StudentRecord $sr, ?SchoolProfile $school, ?AcademicYear $academicYear): array
+    {
+        $schoolName = $school?->name ?? (Qs::getSystemName() ?: 'SMS Academy');
+        $tagline = Qs::getSetting('school_tagline') ?: __('Excellence in Education');
+        $logoUri = IdCardCodeGenerator::imageToDataUri(Qs::getSetting('logo') ?: 'global_assets/images/logo.png');
+        $photoUri = IdCardCodeGenerator::imageToDataUri($sr->user?->photo);
+
+        $ayId = $academicYear?->id ?? 0;
+        $ayLabel = $academicYear?->name ?? ($sr->session ?: Qs::getCurrentSession());
+        $validUntil = ($academicYear && $academicYear->end_date)
+            ? $academicYear->end_date->format('Y-m-d')
+            : ($academicYear?->end_date_bs ?? __('End of Session'));
+
+        $admNo = (string) ($sr->adm_no ?: ('STU-' . $sr->id));
+        $qrPayload = "SMS:STU:{$admNo}:{$ayId}";
+
+        $fatherPhone = $sr->my_parent?->phone ?? ($sr->user?->phone ?? '-');
+        $motherPhone = $sr->user?->phone2 ?? $fatherPhone;
+        $addressParts = array_filter([
+            $sr->user?->address,
+            $sr->tole ? ('Tole ' . $sr->tole) : null,
+            $sr->ward_no ? ('Ward ' . $sr->ward_no) : null,
+            $sr->municipality ?: $sr->localLevel?->name,
+            $sr->district?->name,
+        ]);
+
+        $schoolAddressParts = array_filter([
+            $school?->tole,
+            $school?->ward_no ? ('Ward ' . $school->ward_no) : null,
+            $school?->localLevel?->name ?? $school?->local_level_manual,
+            $school?->district?->name,
+        ]);
+
+        return [
+            'student_id' => $sr->id,
+            'school_name' => $schoolName,
+            'tagline' => $tagline,
+            'logo_uri' => $logoUri,
+            'photo_uri' => $photoUri,
+            'student_name' => $sr->user?->name ?? '-',
+            'adm_no' => $admNo,
+            'class_section' => trim(($sr->my_class?->name ?? '') . ($sr->section ? ' — Section ' . $sr->section->name : '')),
+            'academic_year_label' => $ayLabel,
+            'blood_group' => $sr->user?->blood_group?->name ?? '-',
+            'dob' => $sr->dob_bs ?: ($sr->user?->dob ?? '-'),
+            'qr_payload' => $qrPayload,
+            'qr_uri' => IdCardCodeGenerator::qrDataUri($qrPayload, 120),
+            'barcode_uri' => IdCardCodeGenerator::barcodeDataUri($admNo, 28),
+            'father_line' => trim(($sr->father_name ?: '-') . ' — ' . $fatherPhone),
+            'mother_line' => trim(($sr->mother_name ?: '-') . ' — ' . $motherPhone),
+            'address' => implode(', ', $addressParts) ?: '-',
+            'valid_until' => $validUntil,
+            'school_address' => implode(', ', $schoolAddressParts),
+            'school_phone' => $school?->phone ?? (Qs::getSetting('phone') ?: '-'),
+            'school_email' => $school?->email ?? (Qs::getSetting('system_email') ?: ''),
+            'school_website' => $school?->website ?? '',
+        ];
     }
 
     public function admitCards(Request $request)
