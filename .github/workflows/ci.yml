@@ -104,10 +104,12 @@ jobs:
           php artisan key:generate --ansi
           php artisan config:clear
 
-      - name: Verify configuration can be cached
+      - name: Verify configuration and routes can be cached
         run: |
           set -euo pipefail
           php artisan config:cache
+          php artisan route:cache
+          php artisan route:clear
           php artisan config:clear
 
       - name: Verify routes load before migrations (zero database schema dependency)

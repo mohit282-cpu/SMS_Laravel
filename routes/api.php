@@ -13,9 +13,7 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-});
+Route::middleware('auth:api')->get('/user', [\App\Http\Controllers\HomeController::class, 'apiUser']);
 
 Route::middleware('throttle:120,1')->group(function () {
     Route::get('/provinces', [\App\Http\Controllers\NepalLocationController::class, 'provinces'])->name('api.nepal.provinces');

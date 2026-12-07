@@ -130,4 +130,18 @@ class HomeController extends Controller
 
         return redirect()->back();
     }
+
+    public function showError($code)
+    {
+        $data = [];
+        if ($code === '503' && request()->filled('reason')) {
+            $data['reason'] = (string) request('reason');
+        }
+        return response()->view("errors.{$code}", $data, (int) $code);
+    }
+
+    public function apiUser(\Illuminate\Http\Request $request)
+    {
+        return $request->user();
+    }
 }
