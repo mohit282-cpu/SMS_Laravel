@@ -165,7 +165,7 @@
                             <div class="card pwa-push-card shadow-sm" id="pwa-push-card">
                                 <div class="card-header pwa-push-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                                     <div class="d-flex align-items-center">
-                                        <img src="{{ asset('assets/images/icons/icon-192x192.png') }}" alt="{{ Qs::getSystemName() }}" class="pwa-push-icon mr-3">
+                                        <img src="{{ Qs::getSiteFavicon() }}" alt="{{ Qs::getSystemName() }}" class="pwa-push-icon mr-3">
                                         <div>
                                             <h3 class="card-title font-weight-bold mb-0 pwa-push-title">{{ __('Push Notifications') }}</h3>
                                             <span class="pwa-push-subtitle">{{ __('Real-time school notices, events & alerts on this device') }}</span>

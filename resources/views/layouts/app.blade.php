@@ -9,6 +9,13 @@
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
+    @php
+        $_siteFavicon = Qs::getSiteFavicon();
+        $_siteFaviconMime = Qs::getSiteFaviconMime();
+    @endphp
+    <link rel="icon" type="{{ $_siteFaviconMime }}" href="{{ $_siteFavicon }}">
+    <link rel="shortcut icon" href="{{ $_siteFavicon }}">
+
     <!-- Scripts -->
     <script src="{{ asset('js/app.js') }}" defer></script>
 

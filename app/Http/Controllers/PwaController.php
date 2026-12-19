@@ -28,7 +28,7 @@ class PwaController extends Controller
 
         return response()->json($manifest)
             ->header('Content-Type', 'application/manifest+json; charset=utf-8')
-            ->header('Cache-Control', 'public, max-age=3600');
+            ->header('Cache-Control', 'public, max-age=0, must-revalidate');
     }
 
     /**

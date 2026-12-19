@@ -4,9 +4,7 @@
     $schoolName = !empty($settings['system_name']) ? $settings['system_name'] : 'Apex Model Secondary School';
     $estYear = !empty($settings['established_year']) ? $settings['established_year'] : '2052 B.S.';
     $statStudents = !empty($settings['stat_students']) ? $settings['stat_students'] : '1,400+';
-    $pamphletUrl = !empty($settings['pamphlet_image'])
-        ? (str_starts_with($settings['pamphlet_image'], 'http') ? $settings['pamphlet_image'] : asset($settings['pamphlet_image']))
-        : asset('landing_assets/images/school_pamphlet.jpg');
+    $pamphletUrl = Qs::resolveAssetUrl($settings['pamphlet_image'] ?? null, asset('landing_assets/images/school_pamphlet.jpg'));
 @endphp
 
 @section('title', 'About Us - ' . $schoolName)
@@ -130,8 +128,7 @@
                     </div>
                     <div class="leader-meta">
                         @php
-                            $principalImgPath = !empty($settings['principal_image']) ? $settings['principal_image'] : 'landing_assets/images/principal.jpg';
-                            $principalImgSrc = str_starts_with($principalImgPath, 'http') ? $principalImgPath : asset($principalImgPath);
+                            $principalImgSrc = Qs::resolveAssetUrl($settings['principal_image'] ?? null, asset('landing_assets/images/principal.jpg'));
                         @endphp
                         <img src="{{ $principalImgSrc }}" alt="{{ !empty($settings['principal_name']) ? $settings['principal_name'] : 'Principal' }}" class="leader-avatar">
                         <div>
@@ -147,8 +144,7 @@
                     </div>
                     <div class="leader-meta">
                         @php
-                            $directorImgPath = !empty($settings['director_image']) ? $settings['director_image'] : 'landing_assets/images/director.jpg';
-                            $directorImgSrc = str_starts_with($directorImgPath, 'http') ? $directorImgPath : asset($directorImgPath);
+                            $directorImgSrc = Qs::resolveAssetUrl($settings['director_image'] ?? null, asset('landing_assets/images/director.jpg'));
                         @endphp
                         <img src="{{ $directorImgSrc }}" alt="{{ !empty($settings['director_name']) ? $settings['director_name'] : 'Academic Director' }}" class="leader-avatar">
                         <div>

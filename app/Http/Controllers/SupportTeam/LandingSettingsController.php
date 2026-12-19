@@ -176,11 +176,29 @@ class LandingSettingsController extends Controller
             }
         }
 
+        if (array_key_exists('landing_logo', $validated)) {
+            $validated['logo'] = $validated['landing_logo'];
+        }
+
         foreach ($validated as $key => $val) {
             Setting::updateOrCreate(
                 ['type' => $key],
                 ['description' => is_null($val) ? '' : $val]
             );
+        }
+
+        // Keep static public/manifest.json in sync with updated PWA icon & school name
+        try {
+            $manifestPath = public_path('manifest.json');
+            if (is_writable($manifestPath)) {
+                $manifestData = app(\App\Services\PwaService::class)->getManifest();
+                file_put_contents(
+                    $manifestPath,
+                    json_encode($manifestData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL
+                );
+            }
+        } catch (\Throwable $e) {
+            // Non-fatal if static manifest cannot be written
         }
 
         return back()->with('flash_success', 'Landing Page & Admissions settings updated successfully.');

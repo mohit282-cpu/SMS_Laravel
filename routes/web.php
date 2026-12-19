@@ -15,7 +15,8 @@ Route::get('/health/readiness', 'HealthCheckController@readiness')->name('health
 Route::get('/health/diagnostic', 'HealthCheckController@diagnostic')->name('health.diagnostic');
 
 /* Progressive Web App (PWA) Routes */
-Route::get('/manifest.json', 'PwaController@manifest')->name('pwa.manifest');
+Route::get('/manifest.json', 'PwaController@manifest');
+Route::get('/pwa-manifest.json', 'PwaController@manifest')->name('pwa.manifest');
 Route::get('/offline', 'PwaController@offline')->name('pwa.offline');
 Route::get('/sw.js', 'PwaController@serviceWorker')->name('pwa.sw');
 
@@ -69,6 +70,14 @@ Route::group(['middleware' => ['auth', 'no_store']], function () {
             Route::get('promotion/{fc?}/{fs?}/{tc?}/{ts?}', 'PromotionController@promotion')->name('students.promotion');
             Route::post('promote/{fc}/{fs}/{tc}/{ts}', 'PromotionController@promote')->name('students.promote');
 
+        });
+
+        /*************** Bulk Import (Extensible) *****************/
+        Route::group(['prefix' => 'bulk-import', 'middleware' => 'teamSA'], function () {
+            Route::get('/{type?}', 'BulkImportController@index')->name('bulk_import.index');
+            Route::get('/{type}/template', 'BulkImportController@downloadTemplate')->name('bulk_import.template');
+            Route::get('/{type}/failed-rows', 'BulkImportController@downloadFailedRows')->name('bulk_import.failed_rows');
+            Route::post('/{type}', 'BulkImportController@store')->name('bulk_import.store');
         });
 
         /*************** Users *****************/

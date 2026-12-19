@@ -42,6 +42,9 @@
                         </div>
                     @endif
                     @if(Qs::userIsTeamSA())
+                        <a href="{{ route('bulk_import.index', ['type' => 'students']) }}" class="btn btn-outline-success btn-sm font-weight-semibold">
+                            <i class="icon-file-spreadsheet mr-1"></i>{{ __('Bulk Import') }}
+                        </a>
                         <a href="{{ route('documents.id_cards', ['mode' => 'student', 'my_class_id' => optional($my_class)->id]) }}" class="btn btn-outline-primary btn-sm font-weight-semibold">
                             <i class="icon-vcard mr-1"></i>{{ __('ID Cards') }}
                         </a>

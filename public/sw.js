@@ -257,6 +257,7 @@ function isApprovedStaticAsset(url) {
         url.pathname.includes('/assets/') ||
         url.pathname.includes('/global_assets/') ||
         url.pathname.endsWith('/manifest.json') ||
+        url.pathname.endsWith('/pwa-manifest.json') ||
         url.pathname.endsWith('/favicon.ico') ||
         url.pathname.endsWith('/apple-touch-icon.png')
     );

@@ -8,6 +8,9 @@
             <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">{{ __('Admit New Student') }}</h2>
         </div>
         <div class="d-flex align-items-center flex-wrap mt-3 mt-md-0" style="gap: 0.5rem;">
+            <a href="{{ route('bulk_import.index', ['type' => 'students']) }}" class="btn btn-sm btn-success font-weight-semibold">
+                <i class="icon-file-spreadsheet mr-1" aria-hidden="true"></i> {{ __('Bulk Import (Excel)') }}
+            </a>
             <a href="{{ route('students.index') }}" class="btn btn-sm btn-outline-primary">
                 <i class="icon-users4 mr-1" aria-hidden="true"></i> {{ __('Student Directory') }}
             </a>

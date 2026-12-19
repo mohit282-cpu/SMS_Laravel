@@ -15,18 +15,6 @@
             </nav>
         </div>
 
-        <div class="d-none d-sm-flex align-items-center mt-2 mt-sm-0">
-            @if(Qs::userIsSuperAdmin())
-                <a href="{{ route('academic_years.index') }}" class="sms-session-context">
-                    {{ __('Session') }}: <strong class="text-dark">{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong>
-                </a>
-            @else
-                <span class="sms-session-context">
-                    {{ __('Session') }}: <strong class="text-dark">{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong>
-                </span>
-            @endif
-        </div>
-
         {{-- Universal Search (Super Admin & Admin only) --}}
         @if(Qs::userIsSuperAdmin() || Qs::userIsAdmin())
         <div class="d-none d-sm-flex ml-3">
@@ -59,5 +47,17 @@
             </div>
         </div>
         @endif
+
+        <div class="d-none d-sm-flex align-items-center mt-2 mt-sm-0">
+            @if(Qs::userIsSuperAdmin())
+                <a href="{{ route('academic_years.index') }}" class="sms-session-context">
+                    {{ __('Session') }}: <strong class="text-dark">{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong>
+                </a>
+            @else
+                <span class="sms-session-context">
+                    {{ __('Session') }}: <strong class="text-dark">{{ Qs::formatNumber(Qs::getCurrentSession()) }}</strong>
+                </span>
+            @endif
+        </div>
     </div>
 </div>

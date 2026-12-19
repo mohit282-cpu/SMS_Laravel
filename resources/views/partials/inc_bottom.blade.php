@@ -56,7 +56,7 @@
     window.PWA_USER_HASH = "{{ Auth::check() ? Qs::hash(Auth::id()) : '' }}";
     window.PWA_CURRENT_SESSION = "{{ Qs::getCurrentSession() }}";
     window.PWA_ATTENDANCE_SYNC_URL = "{{ route('attendance.sync') }}";
-    window.PWA_ICON_PATH = "{{ asset('assets/images/icons/icon-192x192.png') }}";
+    window.PWA_ICON_PATH = "{{ Qs::getSiteFavicon() }}";
     window.PWA_APP_NAME = "{{ Qs::getSystemName() }}";
     window.PWA_I18N_UPDATE = "{{ __('A new version of the school portal is ready.') }}";
     window.PWA_I18N_UPDATE_BTN = "{{ __('Update Now') }}";

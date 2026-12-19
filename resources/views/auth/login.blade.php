@@ -4,12 +4,9 @@
 <div class="sms-auth-page">
     <div class="sms-auth-card">
         <div class="text-center mb-4">
-            @php
-                $_authLogo = Qs::getSetting('landing_logo');
-            @endphp
             <div class="sms-auth-icon" aria-hidden="true" style="background: #ffffff; border: 1px solid #e2e8f0; overflow: hidden;">
-                <img src="{{ asset($_authLogo ?: 'assets/images/brand/sovryx-icon.png') }}"
-                     alt="{{ Qs::getSystemName() ?: 'Sovryx Tech' }}"
+                <img src="{{ Qs::getSchoolLogo() }}"
+                     alt="{{ Qs::getSystemName() ?: 'School Logo' }}"
                      style="width: 38px; height: 38px; object-fit: contain;">
             </div>
             <div class="text-uppercase font-weight-bold text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.06em;">
@@ -104,10 +101,12 @@
         <div class="text-center mt-4 pt-3 border-top text-muted" style="font-size: 0.76rem;">
             <div><i class="icon-lock2 mr-1" aria-hidden="true"></i> {{ __('Encrypted school portal session') }}</div>
             <div class="mt-2 d-inline-flex align-items-center justify-content-center" style="gap: 0.45rem;">
-                <img src="{{ asset('assets/images/brand/sovryx-logo.png') }}"
-                     alt="Sovryx Tech"
-                     style="height: 28px; width: auto; object-fit: contain;">
-                <span>{{ __('Powered by') }} <strong>Sovryx Tech Pvt. Ltd.</strong></span>
+                <a href="https://www.sovryxtech.com.np/" target="_blank" rel="noopener noreferrer" title="Sovryx Tech Pvt. Ltd." style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem;">
+                    <img src="{{ asset('assets/images/brand/sovryx-logo.png') }}"
+                         alt="Sovryx Tech"
+                         style="height: 28px; width: auto; object-fit: contain;">
+                    <span>{{ __('Powered by') }} <strong>Sovryx Tech Pvt. Ltd.</strong></span>
+                </a>
             </div>
         </div>
     </div>

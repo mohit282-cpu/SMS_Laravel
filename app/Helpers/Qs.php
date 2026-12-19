@@ -36,9 +36,38 @@ class Qs
 
     public static function getSchoolLogo(?string $logo = null): string
     {
-        $value = $logo ?? self::getSetting('logo');
+        $value = $logo ?: (self::getSetting('landing_logo') ?: self::getSetting('logo'));
         $default = asset('landing_assets/images/logo.png');
 
+        return self::resolveAssetUrl($value, $default);
+    }
+
+    public static function getSiteFavicon(?string $favicon = null): string
+    {
+        $value = $favicon ?: self::getSetting('landing_favicon');
+        $default = asset('landing_assets/icons/icon-192.png');
+
+        return self::resolveAssetUrl($value, $default);
+    }
+
+    public static function getSiteFaviconMime(?string $favicon = null): string
+    {
+        $url = self::getSiteFavicon($favicon);
+        $path = parse_url($url, PHP_URL_PATH) ?: $url;
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'ico' => 'image/x-icon',
+            default => 'image/png',
+        };
+    }
+
+    public static function resolveAssetUrl(?string $value, string $default): string
+    {
         if (empty($value)) {
             return $default;
         }

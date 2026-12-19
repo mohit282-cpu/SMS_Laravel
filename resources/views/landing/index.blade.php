@@ -6,10 +6,8 @@
 @section('content')
     <!-- Dynamic Hero Section with Real Campus Drone Video (Exact School-Demo) -->
     @php
-        $heroVideoPath = !empty($settings['hero_video_url']) ? $settings['hero_video_url'] : 'landing_assets/videos/hero-drone.mp4';
-        $heroPosterPath = !empty($settings['hero_poster_url']) ? $settings['hero_poster_url'] : 'landing_assets/images/facilities/robotics_lab.jpg';
-        $heroVideoSrc = str_starts_with($heroVideoPath, 'http') ? $heroVideoPath : asset($heroVideoPath);
-        $heroPosterSrc = str_starts_with($heroPosterPath, 'http') ? $heroPosterPath : asset($heroPosterPath);
+        $heroVideoSrc = Qs::resolveAssetUrl($settings['hero_video_url'] ?? null, asset('landing_assets/videos/hero-drone.mp4'));
+        $heroPosterSrc = Qs::resolveAssetUrl($settings['hero_poster_url'] ?? null, asset('landing_assets/images/facilities/robotics_lab.jpg'));
         $heroBadgeText = !empty($settings['hero_badge_text']) ? $settings['hero_badge_text'] : 'Admissions open for academic session 2083/84 B.S.';
         $heroCtaPrimary = !empty($settings['hero_cta_primary_text']) ? $settings['hero_cta_primary_text'] : 'Explore campus life & events';
         $heroCtaSecondary = !empty($settings['hero_cta_secondary_text']) ? $settings['hero_cta_secondary_text'] : 'Admissions inquiry';
@@ -128,8 +126,7 @@
                         $pTitle = !empty($settings["program_{$idx}_title"]) ? $settings["program_{$idx}_title"] : $def['title'];
                         $pDesc = !empty($settings["program_{$idx}_desc"]) ? $settings["program_{$idx}_desc"] : $def['desc'];
                         $pGrade = !empty($settings["program_{$idx}_grade"]) ? $settings["program_{$idx}_grade"] : $def['grade'];
-                        $pImgPath = !empty($settings["program_{$idx}_image"]) ? $settings["program_{$idx}_image"] : $def['image'];
-                        $pImgSrc = str_starts_with($pImgPath, 'http') ? $pImgPath : asset($pImgPath);
+                        $pImgSrc = Qs::resolveAssetUrl($settings["program_{$idx}_image"] ?? null, asset($def['image']));
                     @endphp
                     <div class="stream-card scroll-anim" data-anim="{{ $def['anim'] }}">
                         <img src="{{ $pImgSrc }}" alt="{{ $pTitle }}" class="stream-card-img">
@@ -170,8 +167,7 @@
                     @php
                         $fTitle = !empty($settings["facility_{$idx}_title"]) ? $settings["facility_{$idx}_title"] : $def['title'];
                         $fDesc = !empty($settings["facility_{$idx}_desc"]) ? $settings["facility_{$idx}_desc"] : $def['desc'];
-                        $fImgPath = !empty($settings["facility_{$idx}_image"]) ? $settings["facility_{$idx}_image"] : $def['image'];
-                        $fImgSrc = str_starts_with($fImgPath, 'http') ? $fImgPath : asset($fImgPath);
+                        $fImgSrc = Qs::resolveAssetUrl($settings["facility_{$idx}_image"] ?? null, asset($def['image']));
                     @endphp
                     <div class="facility-card scroll-anim" data-anim="{{ $def['anim'] }}">
                         <div class="facility-img-wrap">
@@ -191,10 +187,8 @@
     <!-- School Leadership Vision Section (Exact School-Demo) -->
     @if(($settings['show_leadership_section'] ?? '1') === '1')
     @php
-        $principalImgPath = !empty($settings['principal_image']) ? $settings['principal_image'] : 'landing_assets/images/principal.jpg';
-        $principalImgSrc = str_starts_with($principalImgPath, 'http') ? $principalImgPath : asset($principalImgPath);
-        $directorImgPath = !empty($settings['director_image']) ? $settings['director_image'] : 'landing_assets/images/director.jpg';
-        $directorImgSrc = str_starts_with($directorImgPath, 'http') ? $directorImgPath : asset($directorImgPath);
+        $principalImgSrc = Qs::resolveAssetUrl($settings['principal_image'] ?? null, asset('landing_assets/images/principal.jpg'));
+        $directorImgSrc = Qs::resolveAssetUrl($settings['director_image'] ?? null, asset('landing_assets/images/director.jpg'));
     @endphp
     <section class="section">
         <div class="container">

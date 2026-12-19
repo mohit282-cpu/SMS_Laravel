@@ -401,7 +401,7 @@ class CertificateDocumentController extends Controller
     {
         $schoolName = $school?->name ?? (Qs::getSystemName() ?: 'SMS Academy');
         $tagline = Qs::getSetting('school_tagline') ?: __('Excellence in Education');
-        $logoPath = Qs::getSetting('logo') ?: 'global_assets/images/logo.png';
+        $logoPath = Qs::getSchoolLogo();
         $photoPath = $sr->user?->photo ?: asset('global_assets/images/user.png');
 
         $logoUri = $forPdf
@@ -515,7 +515,7 @@ class CertificateDocumentController extends Controller
         ]);
         $schoolAddress = implode(', ', $schoolAddressParts) ?: (Qs::getSetting('address') ?: '');
         $schoolPhone = $school?->phone ?? (Qs::getSetting('phone') ?: '');
-        $schoolLogo = asset(ltrim((string) (Qs::getSetting('logo') ?: 'global_assets/images/logo.png'), '/'));
+        $schoolLogo = Qs::getSchoolLogo();
 
         return view('pages.support_team.documents.admit_cards', compact(
             'exams', 'classes', 'sections', 'selectedExam', 'selectedClassId', 'selectedSectionId',
@@ -574,7 +574,7 @@ class CertificateDocumentController extends Controller
         ]);
         $schoolAddress = implode(', ', $schoolAddressParts) ?: (Qs::getSetting('address') ?: '');
         $schoolPhone = $school?->phone ?? (Qs::getSetting('phone') ?: '');
-        $schoolLogoDataUri = IdCardCodeGenerator::imageToDataUri(Qs::getSetting('logo') ?: 'global_assets/images/logo.png');
+        $schoolLogoDataUri = IdCardCodeGenerator::imageToDataUri(Qs::getSchoolLogo());
 
         @ini_set('memory_limit', '1024M');
         @set_time_limit(120);
@@ -691,7 +691,7 @@ class CertificateDocumentController extends Controller
         }
 
         $school = SchoolProfile::current();
-        $schoolLogo = asset(ltrim((string) (Qs::getSetting('logo') ?: 'global_assets/images/logo.png'), '/'));
+        $schoolLogo = Qs::getSchoolLogo();
 
         $schoolAddressParts = array_filter([
             $school?->tole,

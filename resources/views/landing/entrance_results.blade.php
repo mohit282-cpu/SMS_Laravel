@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Examination Result Portal - {{ $settings['system_name'] ?? 'Apex Model Secondary School' }}</title>
     <meta name="theme-color" content="#091b33">
-    <link rel="icon" type="image/png" href="{{ asset('landing_assets/icons/icon-192.png') }}">
+    @php
+        $_landingFavicon = Qs::getSiteFavicon($settings['landing_favicon'] ?? null);
+        $_landingFaviconMime = Qs::getSiteFaviconMime($settings['landing_favicon'] ?? null);
+        $_landingLogo = Qs::getSchoolLogo($settings['landing_logo'] ?? null);
+    @endphp
+    <link rel="icon" type="{{ $_landingFaviconMime }}" href="{{ $_landingFavicon }}">
+    <link rel="shortcut icon" href="{{ $_landingFavicon }}">
+    <link rel="apple-touch-icon" href="{{ $_landingFavicon }}">
 
     <!-- Tailwind CSS CDN (Exact School-Demo Results Engine) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -77,7 +84,7 @@
         <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <a href="{{ route('landing.home') }}" class="flex items-center gap-3 text-white no-underline">
-                    <img src="{{ asset('landing_assets/images/logo.png') }}" alt="Apex Logo" class="w-12 h-12 object-contain bg-white/10 rounded-full p-1 border border-white/20">
+                    <img src="{{ $_landingLogo }}" alt="{{ $settings['system_name'] ?? 'School' }} Logo" class="w-12 h-12 object-contain bg-white/10 rounded-full p-1 border border-white/20">
                     <div>
                         <h1 class="text-xl font-bold tracking-tight text-white leading-tight">{{ $settings['system_name'] ?? 'Apex Model Secondary School' }}</h1>
                         <p class="text-xs text-amber-300 font-medium tracking-wide">Educating Minds, Empowering Futures</p>
@@ -241,7 +248,7 @@
             <!-- Header Block with Double Line Accent -->
             <div class="text-center border-b-4 border-double border-navy-800 pb-4 mb-6">
                 <div class="flex items-center justify-center gap-4 mb-2">
-                    <img src="{{ asset('landing_assets/images/logo.png') }}" alt="{{ $settings['system_name'] ?? 'School Emblem' }}" class="w-16 h-16 object-contain">
+                    <img src="{{ $_landingLogo }}" alt="{{ $settings['system_name'] ?? 'School Emblem' }}" class="w-16 h-16 object-contain">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-black text-navy-800 tracking-tight uppercase">{{ $settings['system_name'] ?? 'School Management System Academy' }}</h2>
                         @if(!empty($settings['address']))

@@ -23,12 +23,18 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="@yield('title', 'Apex Model Secondary School - Excellence in Academics, Leadership & Integrity')">
     <meta property="og:description" content="@yield('meta_description', 'Apex Model Secondary School established 2052 B.S. in Koshi Province, Nepal. Premier academic institution offering Early Childhood to Senior Secondary 10+2 programs.')">
-    <meta property="og:image" content="{{ asset(!empty($settings['landing_logo']) ? $settings['landing_logo'] : 'landing_assets/images/logo.png') }}">
+    <meta property="og:image" content="{{ Qs::getSchoolLogo($settings['landing_logo'] ?? null) }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0A1931">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset(!empty($settings['landing_favicon']) ? $settings['landing_favicon'] : 'landing_assets/icons/icon-192.png') }}">
+    @php
+        $_landingFavicon = Qs::getSiteFavicon($settings['landing_favicon'] ?? null);
+        $_landingFaviconMime = Qs::getSiteFaviconMime($settings['landing_favicon'] ?? null);
+    @endphp
+    <link rel="icon" type="{{ $_landingFaviconMime }}" href="{{ $_landingFavicon }}">
+    <link rel="shortcut icon" href="{{ $_landingFavicon }}">
+    <link rel="apple-touch-icon" href="{{ $_landingFavicon }}">
 
     <!-- Official Lucide Icon Pack & Original School-Demo Stylesheet -->
     <link rel="stylesheet" href="{{ asset('assets/vendor/lucide/font/lucide.css') }}">
@@ -42,7 +48,7 @@
     <header class="site-header">
         <div class="header-inner">
             <a href="{{ route('landing.home') }}" class="brand-block">
-                <img src="{{ asset(!empty($settings['landing_logo']) ? $settings['landing_logo'] : 'landing_assets/images/logo.png') }}" alt="{{ $settings['system_name'] ?? 'Apex Model Secondary School' }} Crest" class="brand-crest">
+                <img src="{{ Qs::getSchoolLogo($settings['landing_logo'] ?? null) }}" alt="{{ $settings['system_name'] ?? 'Apex Model Secondary School' }} Crest" class="brand-crest">
                 <div class="brand-text-block">
                     <div class="brand-title">{{ $settings['system_name'] ?? 'Apex Model Secondary School' }}</div>
                     <span class="brand-subtitle">Estd. {{ !empty($settings['established_year']) ? $settings['established_year'] : '2052 B.S. (1995 A.D.)' }} • {{ !empty($settings['landing_location_tag']) ? $settings['landing_location_tag'] : 'Koshi Province' }}</span>
@@ -97,7 +103,7 @@
             <div class="footer-grid">
                 <div>
                     <div class="footer-brand">
-                        <img src="{{ asset(!empty($settings['landing_logo']) ? $settings['landing_logo'] : 'landing_assets/images/logo.png') }}" alt="{{ $settings['system_name'] ?? 'Apex Model School' }} Logo">
+                        <img src="{{ Qs::getSchoolLogo($settings['landing_logo'] ?? null) }}" alt="{{ $settings['system_name'] ?? 'Apex Model School' }} Logo">
                         <h2>{{ $settings['system_name'] ?? 'Apex Model School' }}</h2>
                     </div>
                     <p class="footer-p prose-constrained-sm">{{ !empty($settings['landing_footer_bio']) ? $settings['landing_footer_bio'] : (($settings['system_name'] ?? 'Apex Model Secondary School') . ' (Estd. ' . (!empty($settings['established_year']) ? $settings['established_year'] : '2052 B.S.') . ') is committed to academic rigor, leadership formation, and character integrity approved by NEB and Ministry of Education, Nepal.') }}</p>
@@ -139,11 +145,11 @@
             <div class="footer-bottom">
                 <div>
                     &copy; {{ date('Y') }} {{ $settings['system_name'] ?? 'Apex Model Secondary School' }}. All Rights Reserved.
-                    <span class="d-inline-flex align-items-center" style="display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; opacity: 0.9;">
+                    <a href="https://www.sovryxtech.com.np/" target="_blank" rel="noopener noreferrer" title="Sovryx Tech" style="display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; opacity: 0.9; color: inherit; text-decoration: none;">
                         <span>&bull; Powered by</span>
                         <img src="{{ asset('assets/images/brand/sovryx-icon.png') }}" alt="Sovryx Tech" style="height: 18px; width: auto; background: #ffffff; border-radius: 4px; padding: 1px 2px;">
                         <strong>Sovryx Tech</strong>
-                    </span>
+                    </a>
                 </div>
                 <div>
                     @auth

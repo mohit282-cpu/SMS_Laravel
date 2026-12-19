@@ -7,10 +7,14 @@
     <meta name="theme-color" content="#1e2b37">
     <title>{{ __('Offline Mode') }} | {{ Qs::getSystemName() ?: config('app.name', 'School Management System Academy') }}</title>
 
-    <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('assets/images/icons/icon-maskable-512x512.png') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/images/icons/icon-192x192.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('global_assets/images/favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('assets/images/icons/icon-maskable-512x512.png') }}">
+    @php
+        $_siteFavicon = Qs::getSiteFavicon();
+        $_siteFaviconMime = Qs::getSiteFaviconMime();
+    @endphp
+    <link rel="icon" type="{{ $_siteFaviconMime }}" sizes="512x512" href="{{ $_siteFavicon }}">
+    <link rel="icon" type="{{ $_siteFaviconMime }}" sizes="192x192" href="{{ $_siteFavicon }}">
+    <link rel="icon" type="{{ $_siteFaviconMime }}" sizes="32x32" href="{{ $_siteFavicon }}">
+    <link rel="shortcut icon" href="{{ $_siteFavicon }}">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/pwa.css') }}" rel="stylesheet">

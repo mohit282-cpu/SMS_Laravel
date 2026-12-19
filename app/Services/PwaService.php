@@ -20,21 +20,38 @@ class PwaService
         $basePath = parse_url($baseUrl, PHP_URL_PATH) ?: '';
         $startUrl = rtrim($baseUrl, '/') . '/dashboard?pwa=1';
         $scope = rtrim($baseUrl, '/') . '/';
+        $customFavicon = Qs::getSetting('landing_favicon');
+        $pwaIconUrl = Qs::getSiteFavicon($customFavicon ?: null);
+        $pwaIconMime = Qs::getSiteFaviconMime($customFavicon ?: null);
 
-        return [
-            'name' => $systemName,
-            'short_name' => $shortName,
-            'description' => 'Comprehensive localized School Management System for Nepal with offline readiness, attendance, and student tracking.',
-            'start_url' => $startUrl,
-            'scope' => $scope,
-            'display' => 'standalone',
-            'orientation' => 'any',
-            'theme_color' => '#1e2b37',
-            'background_color' => '#ffffff',
-            'dir' => 'ltr',
-            'lang' => app()->getLocale() === 'ne' ? 'ne-NP' : 'en-US',
-            'categories' => ['education', 'productivity'],
-            'icons' => [
+        $icons = !empty($customFavicon)
+            ? [
+                [
+                    'src' => $pwaIconUrl,
+                    'sizes' => '192x192',
+                    'type' => $pwaIconMime,
+                    'purpose' => 'any',
+                ],
+                [
+                    'src' => $pwaIconUrl,
+                    'sizes' => '512x512',
+                    'type' => $pwaIconMime,
+                    'purpose' => 'any',
+                ],
+                [
+                    'src' => $pwaIconUrl,
+                    'sizes' => '192x192',
+                    'type' => $pwaIconMime,
+                    'purpose' => 'maskable',
+                ],
+                [
+                    'src' => $pwaIconUrl,
+                    'sizes' => '512x512',
+                    'type' => $pwaIconMime,
+                    'purpose' => 'maskable',
+                ],
+            ]
+            : [
                 [
                     'src' => asset('assets/images/icons/icon-72x72.png'),
                     'sizes' => '72x72',
@@ -95,46 +112,55 @@ class PwaService
                     'type' => 'image/png',
                     'purpose' => 'maskable'
                 ],
-            ],
+            ];
+
+        $shortcutIcon = !empty($customFavicon)
+            ? [
+                'src' => $pwaIconUrl,
+                'sizes' => '192x192',
+                'type' => $pwaIconMime,
+            ]
+            : [
+                'src' => asset('assets/images/icons/icon-96x96.png'),
+                'sizes' => '96x96',
+                'type' => 'image/png',
+            ];
+
+        return [
+            'name' => $systemName,
+            'short_name' => $shortName,
+            'description' => 'Comprehensive localized School Management System for Nepal with offline readiness, attendance, and student tracking.',
+            'start_url' => $startUrl,
+            'scope' => $scope,
+            'display' => 'standalone',
+            'orientation' => 'any',
+            'theme_color' => '#1e2b37',
+            'background_color' => '#ffffff',
+            'dir' => 'ltr',
+            'lang' => app()->getLocale() === 'ne' ? 'ne-NP' : 'en-US',
+            'categories' => ['education', 'productivity'],
+            'icons' => $icons,
             'shortcuts' => [
                 [
                     'name' => 'Dashboard',
                     'short_name' => 'Dashboard',
                     'description' => 'Open school overview dashboard',
                     'url' => route('dashboard'),
-                    'icons' => [
-                        [
-                            'src' => asset('assets/images/icons/icon-96x96.png'),
-                            'sizes' => '96x96',
-                            'type' => 'image/png'
-                        ]
-                    ]
+                    'icons' => [$shortcutIcon]
                 ],
                 [
                     'name' => 'Library Catalogue',
                     'short_name' => 'Library',
                     'description' => 'Search and browse library books',
                     'url' => route('books.catalogue'),
-                    'icons' => [
-                        [
-                            'src' => asset('assets/images/icons/icon-96x96.png'),
-                            'sizes' => '96x96',
-                            'type' => 'image/png'
-                        ]
-                    ]
+                    'icons' => [$shortcutIcon]
                 ],
                 [
                     'name' => 'My Account',
                     'short_name' => 'Profile',
                     'description' => 'View profile and personal settings',
                     'url' => route('my_account'),
-                    'icons' => [
-                        [
-                            'src' => asset('assets/images/icons/icon-96x96.png'),
-                            'sizes' => '96x96',
-                            'type' => 'image/png'
-                        ]
-                    ]
+                    'icons' => [$shortcutIcon]
                 ]
             ]
         ];
@@ -159,8 +185,8 @@ class PwaService
             asset('global_assets/js/main/jquery.min.js'),
             asset('global_assets/js/main/bootstrap.bundle.min.js'),
             asset('assets/js/pwa.js'),
-            asset('global_assets/images/logo.png'),
-            asset('global_assets/images/favicon.png'),
+            Qs::getSchoolLogo(),
+            Qs::getSiteFavicon(),
             asset('assets/images/icons/icon-192x192.png'),
             asset('assets/images/icons/icon-512x512.png'),
             asset('assets/images/icons/icon-maskable-512x512.png'),
@@ -246,8 +272,8 @@ class PwaService
         $payload = json_encode([
             'title' => strip_tags($title),
             'body' => strip_tags($body),
-            'icon' => asset('assets/images/icons/icon-192x192.png'),
-            'badge' => asset('assets/images/icons/icon-72x72.png'),
+            'icon' => Qs::getSiteFavicon(),
+            'badge' => Qs::getSiteFavicon(),
             'url' => $safeUrl,
             'timestamp' => now()->timestamp,
         ], JSON_UNESCAPED_SLASHES);

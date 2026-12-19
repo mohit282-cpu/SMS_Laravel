@@ -17,6 +17,10 @@ class Setting extends Eloquent
                 return $default;
             }
 
+            if (file_exists(public_path(ltrim($value, '/')))) {
+                return asset(ltrim($value, '/'));
+            }
+
             if (str_contains($value, 'logo.png') && !str_contains($value, 'storage/')) {
                 return $default;
             }

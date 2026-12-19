@@ -66,6 +66,7 @@ class SettingController extends Controller
             $f['path'] = $logo->storeAs(Qs::getPublicUploadPath(), $f['name']);
             $logo_path = 'storage/' . $f['path'];
             $this->setting->update('logo', $logo_path);
+            $this->setting->update('landing_logo', $logo_path);
             $sets['logo'] = $logo_path;
         }
 

@@ -90,7 +90,7 @@
 
                 {{--Manage Students--}}
                 @if(Qs::userIsTeamSAT())
-                    <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['students.create', 'students.list', 'students.edit', 'students.show', 'students.promotion', 'students.promotion_manage', 'students.graduated']) ? 'nav-item-expanded nav-item-open' : '' }} ">
+                    <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['students.create', 'students.list', 'students.edit', 'students.show', 'students.promotion', 'students.promotion_manage', 'students.graduated', 'bulk_import.index']) ? 'nav-item-expanded nav-item-open' : '' }} ">
                         <a href="#" class="nav-link"><i class="icon-users"></i> <span> {{ __('Students') }}</span></a>
 
                         <ul class="nav nav-group-sub" data-submenu-title="{{ __('Manage Students') }}">
@@ -99,6 +99,10 @@
                                 <li class="nav-item">
                                     <a href="{{ route('students.create') }}"
                                        class="nav-link {{ (Route::is('students.create')) ? 'active' : '' }}">{{ __('Admit Student') }}</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('bulk_import.index', ['type' => 'students']) }}"
+                                       class="nav-link {{ (Route::is('bulk_import.*')) ? 'active' : '' }}">{{ __('Bulk Import (Excel)') }}</a>
                                 </li>
                             @endif
 

@@ -8,14 +8,7 @@
     <div class="navbar-brand-wrapper mr-auto mr-md-4 d-flex align-items-center">
         <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center text-decoration-none">
             <span class="sms-brand-mark mr-2" aria-hidden="true">
-                @php
-                    $_logo = Qs::getSetting('landing_logo');
-                @endphp
-                @if($_logo)
-                    <img src="{{ asset($_logo) }}" alt="{{ Qs::getSystemName() }} Logo" class="sms-brand-logo" style="height: 2rem; width: auto; object-fit: contain;">
-                @else
-                    <img src="{{ asset('assets/images/brand/sovryx-icon.png') }}" alt="Sovryx Tech" class="sms-brand-logo" style="height: 1.85rem; width: auto; object-fit: contain; background: #ffffff; border-radius: 6px; padding: 2px;">
-                @endif
+                <img src="{{ Qs::getSchoolLogo() }}" alt="{{ Qs::getSystemName() }} Logo" class="sms-brand-logo" style="height: 2rem; width: auto; object-fit: contain;">
             </span>
             <span class="sms-brand-title">
                 {{ Qs::getSystemName() }}
