@@ -2,30 +2,15 @@
 @section('page_title', 'Parent Account Management')
 @section('content')
 
-    {{-- Executive Header --}}
-    <div class="card sms-card mb-4">
-        <div class="card-body p-3 p-md-4">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-                <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
-                        <i class="icon-users4 icon-2x" style="color: #1A3D63;"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
-                            {{ __('Parent Account Management') }}
-                        </h3>
-                        <p class="text-muted mb-0 font-size-sm">
-                            {{ __('Guardian directory, student linkage, account activation & SMS credentials') }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <button type="button" class="btn btn-primary btn-sm font-weight-semibold shadow-sm ml-md-2" data-toggle="modal" data-target="#modal-add-parent" style="border-radius: 8px;">
-                        <i class="icon-user-plus mr-1"></i>{{ __('Create Parent Account') }}
-                    </button>
-                </div>
-            </div>
+    {{-- Compact Toolbar Header --}}
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 pb-2 border-bottom" style="gap: 0.5rem;">
+        <p class="text-muted mb-0 font-size-sm">
+            {{ __('Guardian directory, student linkage, account activation & SMS credentials') }}
+        </p>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+            <button type="button" class="btn btn-primary btn-sm font-weight-semibold" data-toggle="modal" data-target="#modal-add-parent">
+                <i class="icon-user-plus mr-1"></i>{{ __('Create Parent Account') }}
+            </button>
         </div>
     </div>
 

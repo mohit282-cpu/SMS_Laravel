@@ -2,24 +2,17 @@
 @section('page_title', __('Student Payments & Invoice Management'))
 @section('content')
 
-    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 pb-3 border-bottom">
-        <div>
-            <span class="badge badge-primary mb-1">
-                <i class="icon-cash2 mr-1" aria-hidden="true"></i> {{ __('Accounts Billing Desk') }}
-            </span>
-            <h2 class="font-weight-bold text-dark mb-0" style="font-size: 1.35rem;">
-                {{ __('Student Payments & Invoice Management') }}
-            </h2>
-            <p class="text-muted small mb-0 mt-1">
-                {{ __('Select a class to view student billing ledgers, edit fee items, record payments, and issue official receipts.') }}
-            </p>
-        </div>
+    {{-- Compact Toolbar Header --}}
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 pb-2 border-bottom" style="gap: 0.5rem;">
+        <p class="text-muted small mb-0">
+            {{ __('Select a class to view student billing ledgers, edit fee items, record payments, and issue official receipts.') }}
+        </p>
 
-        <div class="d-flex align-items-center flex-wrap mt-3 mt-md-0" style="gap: 0.5rem;">
-            <a href="{{ route('payments.monthly_billing') }}" class="btn btn-sm btn-outline-primary">
+        <div class="d-flex align-items-center flex-wrap" style="gap: 0.5rem;">
+            <a href="{{ route('payments.monthly_billing') }}" class="btn btn-sm btn-outline-primary font-weight-semibold">
                 <i class="icon-calendar52 mr-1" aria-hidden="true"></i> {{ __('Monthly Billing (BS)') }}
             </a>
-            <a href="{{ route('payments.index') }}" class="btn btn-sm btn-outline-secondary">
+            <a href="{{ route('payments.index') }}" class="btn btn-sm btn-outline-secondary font-weight-semibold">
                 <i class="icon-list mr-1" aria-hidden="true"></i> {{ __('Fee Structures') }}
             </a>
         </div>
@@ -40,8 +33,8 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <button type="button" id="quick-student-go" class="btn btn-success btn-block font-weight-semibold" disabled>
-                        <i class="icon-cash3 mr-1" aria-hidden="true"></i> {{ __('Open Ledger') }}
+                    <button type="button" id="quick-student-go" class="btn btn-primary btn-block font-weight-semibold" disabled>
+                        <i class="icon-search4 mr-1" aria-hidden="true"></i> {{ __('Open Ledger') }}
                     </button>
                 </div>
             </div>

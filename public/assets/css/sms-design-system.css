@@ -391,9 +391,11 @@ a:hover {
 .sms-nav-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
-  padding: 0.42rem 0.78rem;
-  min-height: 38px;
+  padding: 0.45rem 0.82rem;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: var(--sms-radius-sm);
   color: #E2ECF5 !important;
   font-size: 0.8125rem;
@@ -402,6 +404,25 @@ a:hover {
   border: 0;
   text-decoration: none !important;
   transition: background-color var(--sms-transition), color var(--sms-transition);
+}
+
+a.sms-stat-card {
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+a.sms-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-mist-300, #B3CFE5);
+  box-shadow: 0 8px 20px rgba(10, 25, 49, 0.08);
+  text-decoration: none;
+}
+
+@media (max-width: 767.98px) {
+  .content {
+    padding-bottom: 96px !important;
+  }
 }
 
 .sms-nav-pill:hover,

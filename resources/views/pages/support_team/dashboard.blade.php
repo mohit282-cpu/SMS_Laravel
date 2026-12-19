@@ -32,7 +32,7 @@
         {{-- Primary Metric Cards (People & Roles) --}}
         <div class="row">
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('students.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber($total_students ?? (isset($users) ? $users->where('user_type', 'student')->count() : 0)) }}</div>
                         <div class="stat-label">{{ __('Total Students') }}</div>
@@ -40,11 +40,11 @@
                     <div class="stat-icon-wrapper stat-icon-orange">
                         <i class="icon-users4" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('users.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber(isset($users) ? $users->where('user_type', 'teacher')->count() : 0) }}</div>
                         <div class="stat-label">{{ __('Total Teachers') }}</div>
@@ -52,11 +52,11 @@
                     <div class="stat-icon-wrapper stat-icon-navy">
                         <i class="icon-user" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('users.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber(isset($users) ? ($users->where('user_type', 'admin')->count() + $users->where('user_type', 'super_admin')->count()) : 0) }}</div>
                         <div class="stat-label">{{ __('Administrators') }}</div>
@@ -64,11 +64,11 @@
                     <div class="stat-icon-wrapper stat-icon-blue">
                         <i class="icon-user-tie" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('parents.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber(isset($users) ? $users->where('user_type', 'parent')->count() : 0) }}</div>
                         <div class="stat-label">{{ __('Total Parents') }}</div>
@@ -76,14 +76,14 @@
                     <div class="stat-icon-wrapper stat-icon-indigo">
                         <i class="icon-users" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
 
         {{-- Secondary Metric Cards (Academic & Infrastructure) --}}
         <div class="row mt-1">
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('classes.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber($total_classes ?? 0) }}</div>
                         <div class="stat-label">{{ __('Classes') }}</div>
@@ -91,11 +91,11 @@
                     <div class="stat-icon-wrapper stat-icon-emerald">
                         <i class="icon-windows2" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('sections.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber($total_sections ?? 0) }}</div>
                         <div class="stat-label">{{ __('Sections') }}</div>
@@ -103,11 +103,11 @@
                     <div class="stat-icon-wrapper stat-icon-blue">
                         <i class="icon-grid5" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('books.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber($total_books ?? 0) }}</div>
                         <div class="stat-label">{{ __('Library Books') }}</div>
@@ -115,11 +115,11 @@
                     <div class="stat-icon-wrapper stat-icon-orange">
                         <i class="icon-books" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="sms-stat-card">
+                <a href="{{ route('exams.index') }}" class="sms-stat-card text-decoration-none">
                     <div>
                         <div class="stat-number">{{ Qs::formatNumber($total_exams ?? 0) }}</div>
                         <div class="stat-label">{{ __('Examinations') }}</div>
@@ -127,7 +127,7 @@
                     <div class="stat-icon-wrapper stat-icon-rose">
                         <i class="icon-file-text" aria-hidden="true"></i>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
 

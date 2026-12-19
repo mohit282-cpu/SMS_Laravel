@@ -2,35 +2,20 @@
 @section('page_title', __('Student Daily Attendance (BS)'))
 @section('content')
 
-    {{-- Executive Header --}}
-    <div class="card sms-card mb-4">
-        <div class="card-body p-3 p-md-4">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-                <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
-                        <i class="icon-user-check icon-2x" style="color: #1A3D63;"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
-                            {{ __('Student Daily Attendance (Bikram Sambat)') }}
-                        </h3>
-                        <p class="text-muted mb-0 font-size-sm">
-                            {{ __('Daily class-wise roll call, offline sync support & Bikram Sambat holiday validation') }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <a href="{{ route('attendance.monthly', ['my_class_id' => $selected_class, 'section_id' => $selected_section]) }}" class="btn btn-outline-primary btn-sm font-weight-semibold shadow-sm ml-md-2" style="border-radius: 8px;">
-                        <i class="icon-calendar52 mr-1"></i>{{ __('Monthly Sheet') }}
-                    </a>
-                    @if(Qs::userIsTeamSA())
-                        <a href="{{ route('attendance.class_report') }}" class="btn btn-outline-secondary btn-sm font-weight-semibold shadow-sm" style="border-radius: 8px;">
-                            <i class="icon-stats-growth mr-1"></i>{{ __('Class Report') }}
-                        </a>
-                    @endif
-                </div>
-            </div>
+    {{-- Compact Toolbar Header --}}
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 pb-2 border-bottom" style="gap: 0.5rem;">
+        <p class="text-muted mb-0 font-size-sm">
+            {{ __('Daily class-wise roll call, offline sync support & Bikram Sambat holiday validation') }}
+        </p>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+            <a href="{{ route('attendance.monthly', ['my_class_id' => $selected_class, 'section_id' => $selected_section]) }}" class="btn btn-outline-primary btn-sm font-weight-semibold">
+                <i class="icon-calendar52 mr-1"></i>{{ __('Monthly Sheet') }}
+            </a>
+            @if(Qs::userIsTeamSA())
+                <a href="{{ route('attendance.class_report') }}" class="btn btn-outline-secondary btn-sm font-weight-semibold">
+                    <i class="icon-stats-growth mr-1"></i>{{ __('Class Report') }}
+                </a>
+            @endif
         </div>
     </div>
 

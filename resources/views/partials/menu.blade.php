@@ -3,33 +3,6 @@
     <!-- Sidebar content -->
     <div class="sidebar-content">
 
-        <!-- User menu -->
-        <div class="sidebar-user sms-sidebar-user">
-            <div class="media align-items-center">
-                <div class="mr-3 position-relative">
-                    <a href="{{ route('my_account') }}" aria-label="{{ __('Account Settings') }}">
-                        <img src="{{ Auth::user()->photo }}" width="40" height="40" class="rounded-circle" style="object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.25);" alt="{{ Auth::user()->name }}">
-                    </a>
-                </div>
-
-                <div class="media-body">
-                    <div class="media-title font-weight-semibold text-white mb-0" style="font-size: 0.88rem;">
-                        {{ Auth::user()->name }}
-                    </div>
-                    <div class="text-white-50" style="font-size: 0.72rem; margin-top: 1px;">
-                        {{ __(ucwords(str_replace('_', ' ', Auth::user()->user_type))) }}
-                    </div>
-                </div>
-
-                <div class="ml-2">
-                    <a href="{{ route('my_account') }}" class="text-white-50" title="{{ __('Account Settings') }}" aria-label="{{ __('Account Settings') }}">
-                        <i class="icon-cog3" style="font-size: 1.05rem;" aria-hidden="true"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <!-- /user menu -->
-
         <!-- Sidebar Quick Filter -->
         <div class="sms-sidebar-filter-wrap position-relative">
             <i class="icon-search4 sms-sidebar-filter-icon" aria-hidden="true"></i>

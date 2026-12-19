@@ -79,6 +79,7 @@ function smsCustomBoot() {
     });
 
     // Prevent DataTable / .table-responsive containers from clipping action dropdown menus
+    // and ensure DataTables controls always expose accessible aria-labels
     if (typeof $ !== 'undefined') {
         $(document).on('show.bs.dropdown', '.table-responsive .dropdown, .dataTables_wrapper .dropdown', function() {
             var $toggle = $(this).find('[data-toggle="dropdown"]');
@@ -86,6 +87,12 @@ function smsCustomBoot() {
                 $toggle.attr('data-boundary', 'window');
             }
         });
+        var labelDataTableControls = function() {
+            $('.dataTables_length select').not('[aria-label]').attr('aria-label', 'Rows per page');
+            $('.dataTables_filter input').not('[aria-label]').attr('aria-label', 'Filter table rows');
+        };
+        $(document).on('init.dt draw.dt', labelDataTableControls);
+        setTimeout(labelDataTableControls, 300);
     }
 
     // Desktop Sidebar Hover: expand sub-options on hover in minimized (sidebar-xs) view only

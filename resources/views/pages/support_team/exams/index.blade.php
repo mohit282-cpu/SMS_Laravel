@@ -2,102 +2,64 @@
 @section('page_title', __('Manage Examinations'))
 @section('content')
 
-    {{-- Executive Header --}}
-    <div class="card sms-card mb-4">
-        <div class="card-body p-3 p-md-4">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-                <div class="d-flex align-items-center">
-                    <div class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 50px; height: 50px; border-radius: 14px; background: rgba(26, 61, 99, 0.08);">
-                        <i class="icon-pencil7 icon-2x" style="color: #1A3D63;"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 1.35rem; letter-spacing: -0.01em;">
-                            {{ __('Manage Examinations & Evaluations') }}
-                        </h3>
-                        <p class="text-muted mb-0 font-size-sm">
-                            {{ __('Terminal evaluations, Bikram Sambat schedules, result publication & academic assessments') }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
-                    <a href="{{ route('marks.index') }}" class="btn btn-outline-primary btn-sm font-weight-semibold shadow-sm ml-md-2" style="border-radius: 8px;">
-                        <i class="icon-calculator mr-1"></i>{{ __('Manage Marks') }}
-                    </a>
-                    <button type="button" class="btn btn-primary btn-sm font-weight-semibold shadow-sm ml-1" onclick="$('#tab-new-exam-link').tab('show');" style="border-radius: 8px;">
-                        <i class="icon-plus2 mr-1"></i>{{ __('Create Examination') }}
-                    </button>
-                </div>
-            </div>
+    {{-- Compact Toolbar Header --}}
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 pb-2 border-bottom" style="gap: 0.5rem;">
+        <p class="text-muted mb-0 font-size-sm">
+            {{ __('Terminal evaluations, Bikram Sambat schedules, result publication & academic assessments') }}
+        </p>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+            <a href="{{ route('marks.index') }}" class="btn btn-outline-primary btn-sm font-weight-semibold">
+                <i class="icon-calculator mr-1"></i>{{ __('Manage Marks') }}
+            </a>
         </div>
     </div>
 
-    {{-- 4 Metric KPI Stat Cards --}}
-    <div class="row mb-4">
-        <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <span class="text-muted font-size-xs text-uppercase font-weight-bold tracking-wider">{{ __('Total Examinations') }}</span>
-                            <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($total_exams ?? $exams->count()) }}</h3>
-                            <span class="font-size-xs text-muted">{{ __('Evaluations created') }}</span>
-                        </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
-                            <i class="icon-pencil7 icon-2x" style="color: #1A3D63;"></i>
-                        </div>
-                    </div>
+    {{-- 4 Compact Single-Line KPI Stat Cards --}}
+    <div class="row mb-3">
+        <div class="col-6 col-xl-3 mb-2 mb-xl-0">
+            <div class="sms-stat-card">
+                <div>
+                    <div class="stat-number">{{ number_format($total_exams ?? $exams->count()) }}</div>
+                    <div class="stat-label">{{ __('Total Exams') }}</div>
+                </div>
+                <div class="stat-icon-wrapper stat-icon-navy">
+                    <i class="icon-pencil7" aria-hidden="true"></i>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <span class="text-muted font-size-xs text-uppercase font-weight-bold tracking-wider">{{ __('Published Results') }}</span>
-                            <h3 class="font-weight-bold text-success mb-0 mt-1">{{ number_format($published_exams ?? 0) }}</h3>
-                            <span class="font-size-xs text-muted">{{ __('Visible on report cards') }}</span>
-                        </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.1);">
-                            <i class="icon-checkmark-circle2 icon-2x text-success"></i>
-                        </div>
-                    </div>
+        <div class="col-6 col-xl-3 mb-2 mb-xl-0">
+            <div class="sms-stat-card">
+                <div>
+                    <div class="stat-number text-success">{{ number_format($published_exams ?? 0) }}</div>
+                    <div class="stat-label">{{ __('Published') }}</div>
+                </div>
+                <div class="stat-icon-wrapper stat-icon-emerald">
+                    <i class="icon-checkmark-circle2" aria-hidden="true"></i>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3 mb-3 mb-xl-0">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <span class="text-muted font-size-xs text-uppercase font-weight-bold tracking-wider">{{ __('Active & Scheduled') }}</span>
-                            <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ number_format($ongoing_exams ?? 0) }}</h3>
-                            <span class="font-size-xs text-muted">{{ __('Ongoing / upcoming') }}</span>
-                        </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: #EAF0F5;">
-                            <i class="icon-calendar2 icon-2x" style="color: #06b6d4;"></i>
-                        </div>
-                    </div>
+        <div class="col-6 col-xl-3 mb-2 mb-xl-0">
+            <div class="sms-stat-card">
+                <div>
+                    <div class="stat-number">{{ number_format($ongoing_exams ?? 0) }}</div>
+                    <div class="stat-label">{{ __('Active') }}</div>
+                </div>
+                <div class="stat-icon-wrapper stat-icon-blue">
+                    <i class="icon-calendar2" aria-hidden="true"></i>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="card sms-stat-card border-0 shadow-sm h-100" style="border-radius: 12px;">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <span class="text-muted font-size-xs text-uppercase font-weight-bold tracking-wider">{{ __('Current Session') }}</span>
-                            <h3 class="font-weight-bold text-warning mb-0 mt-1">{{ number_format($session_exams ?? 0) }}</h3>
-                            <span class="font-size-xs text-muted">{{ __('In active school year') }}</span>
-                        </div>
-                        <div class="d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px; border-radius: 12px; background: rgba(245, 158, 11, 0.1);">
-                            <i class="icon-graduation icon-2x text-warning"></i>
-                        </div>
-                    </div>
+        <div class="col-6 col-xl-3">
+            <div class="sms-stat-card">
+                <div>
+                    <div class="stat-number text-warning">{{ number_format($session_exams ?? 0) }}</div>
+                    <div class="stat-label">{{ __('This Session') }}</div>
+                </div>
+                <div class="stat-icon-wrapper stat-icon-orange">
+                    <i class="icon-graduation" aria-hidden="true"></i>
                 </div>
             </div>
         </div>
@@ -126,17 +88,17 @@
                 {{-- TAB 1: All Examinations Table --}}
                 <div class="tab-pane fade show active" id="all-exams">
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped datatable-button-html5-columns">
+                        <table class="table table-sm table-hover table-striped datatable-button-html5-columns">
                             <thead class="thead-light">
                             <tr>
-                                <th style="width: 50px;">#</th>
-                                <th>{{ __('Examination Title') }}</th>
-                                <th>{{ __('Evaluation Type') }}</th>
-                                <th>{{ __('Academic Term') }}</th>
+                                <th style="width: 36px;">#</th>
+                                <th>{{ __('Title') }}</th>
+                                <th>{{ __('Type') }}</th>
+                                <th>{{ __('Term') }}</th>
                                 <th>{{ __('Session') }}</th>
                                 <th>{{ __('Schedule (BS)') }}</th>
-                                <th>{{ __('Result Status') }}</th>
-                                <th class="text-center" style="width: 120px;">{{ __('Action') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th class="text-center" style="width: 90px;">{{ __('Action') }}</th>
                             </tr>
                             </thead>
                             <tbody>

@@ -37,12 +37,14 @@
                 </a>
             </li>
 
-            <li class="nav-item">
-                <a href="{{ route('login') }}" class="navbar-nav-link d-flex align-items-center active font-weight-semibold">
-                    <i class="icon-user-lock mr-1" aria-hidden="true"></i>
-                    <span>{{ __('Sign In') }}</span>
-                </a>
-            </li>
+            @if(!request()->routeIs('login'))
+                <li class="nav-item">
+                    <a href="{{ route('login') }}" class="navbar-nav-link d-flex align-items-center active font-weight-semibold">
+                        <i class="icon-user-lock mr-1" aria-hidden="true"></i>
+                        <span>{{ __('Sign In') }}</span>
+                    </a>
+                </li>
+            @endif
         </ul>
     </div>
 </div>
