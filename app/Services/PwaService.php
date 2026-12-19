@@ -15,7 +15,22 @@ class PwaService
     public function getManifest(): array
     {
         $systemName = Qs::getSystemName() ?: config('app.name', 'School Management System Academy');
-        $shortName = Qs::getSetting('system_title') ?: 'SMS Academy';
+        $rawTitle = trim((string) Qs::getSetting('system_title'));
+        if ($rawTitle !== '' && mb_strlen($rawTitle) <= 15) {
+            $shortName = $rawTitle;
+        } else {
+            $words = preg_split('/\s+/', trim($systemName)) ?: [];
+            $acronym = '';
+            foreach ($words as $w) {
+                if ($w !== '' && ctype_alpha($w[0])) {
+                    $acronym .= strtoupper($w[0]);
+                }
+            }
+            $shortName = (strlen($acronym) >= 2 && strlen($acronym) <= 12)
+                ? $acronym
+                : Str::limit($systemName, 15, '');
+        }
+
         $baseUrl = url('/');
         $basePath = parse_url($baseUrl, PHP_URL_PATH) ?: '';
         $startUrl = rtrim($baseUrl, '/') . '/dashboard?pwa=1';
@@ -24,8 +39,11 @@ class PwaService
         $pwaIconUrl = Qs::getSiteFavicon($customFavicon ?: null);
         $pwaIconMime = Qs::getSiteFaviconMime($customFavicon ?: null);
 
-        $icons = !empty($customFavicon)
-            ? [
+        $customDims = $this->resolveLocalImageSize($pwaIconUrl);
+        $isLargeCustomIcon = $customDims !== null && $customDims[0] >= 192 && $customDims[1] >= 192;
+
+        if (!empty($customFavicon) && $isLargeCustomIcon) {
+            $icons = [
                 [
                     'src' => $pwaIconUrl,
                     'sizes' => '192x192',
@@ -50,8 +68,23 @@ class PwaService
                     'type' => $pwaIconMime,
                     'purpose' => 'maskable',
                 ],
-            ]
-            : [
+            ];
+            $shortcutIcon = [
+                'src' => $pwaIconUrl,
+                'sizes' => '192x192',
+                'type' => $pwaIconMime,
+            ];
+        } else {
+            $icons = [];
+            if (!empty($customFavicon) && $customDims !== null) {
+                $icons[] = [
+                    'src' => $pwaIconUrl,
+                    'sizes' => $customDims[0] . 'x' . $customDims[1],
+                    'type' => $pwaIconMime,
+                    'purpose' => 'any',
+                ];
+            }
+            $icons = array_merge($icons, [
                 [
                     'src' => asset('assets/images/icons/icon-72x72.png'),
                     'sizes' => '72x72',
@@ -112,19 +145,13 @@ class PwaService
                     'type' => 'image/png',
                     'purpose' => 'maskable'
                 ],
-            ];
-
-        $shortcutIcon = !empty($customFavicon)
-            ? [
-                'src' => $pwaIconUrl,
-                'sizes' => '192x192',
-                'type' => $pwaIconMime,
-            ]
-            : [
+            ]);
+            $shortcutIcon = [
                 'src' => asset('assets/images/icons/icon-96x96.png'),
                 'sizes' => '96x96',
                 'type' => 'image/png',
             ];
+        }
 
         return [
             'name' => $systemName,
@@ -164,6 +191,22 @@ class PwaService
                 ]
             ]
         ];
+    }
+
+    /**
+     * Resolve [width, height] for a local public image URL/path, or null if unknown.
+     */
+    protected function resolveLocalImageSize(string $url): ?array
+    {
+        $path = parse_url($url, PHP_URL_PATH) ?: $url;
+        $localFile = public_path(ltrim($path, '/'));
+        if (is_file($localFile)) {
+            $info = @getimagesize($localFile);
+            if (is_array($info) && !empty($info[0]) && !empty($info[1])) {
+                return [(int) $info[0], (int) $info[1]];
+            }
+        }
+        return null;
     }
 
     /**

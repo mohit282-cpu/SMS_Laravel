@@ -485,7 +485,7 @@
                     </button>
                 </div>
                 <div class="modal-body text-center bg-dark p-2 p-md-3">
-                    <img id="sm-photo-modal-img" src="" alt="" class="img-fluid rounded" style="max-height: 75vh; object-fit: contain;">
+                    <img id="sm-photo-modal-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="img-fluid rounded" style="max-height: 75vh; object-fit: contain;">
                 </div>
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-light btn-sm" data-dismiss="modal">{{ __('Close') }}</button>
